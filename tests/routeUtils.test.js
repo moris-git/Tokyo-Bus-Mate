@@ -128,14 +128,6 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
   );
 
   const route = generatedData.routes[0];
-  const allRouteStopIds = new Set();
-  for (const routeDestination of route.destinations) {
-    for (const boardingStop of routeDestination.boardingStops) {
-      for (const stop of boardingStop.itineraryStops) {
-        allRouteStopIds.add(stop.stopId);
-      }
-    }
-  }
 
   for (const destination of generatedData.destinations) {
     const destinationRoute = generatedData.routes.find(
@@ -155,15 +147,17 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
       destination.boardingStopIds
     );
 
-    const stopOptions = getBoardingStopOptions(destinationRoute, routeDestination);
+    const stopOptions = getBoardingStopOptions(routeDestination);
     assert.deepEqual(
-      stopOptions.filter((option) => option.isAvailable).map((option) => option.stop.stopId),
-      destination.boardingStopIds
+      stopOptions.map((stop) => stop.stopId),
+      [...routeDestination.boardingStops]
+        .sort((first, second) => first.stopSequence - second.stopSequence)
+        .map((stop) => stop.stopId)
     );
-    assert.ok(stopOptions.some((option) => !option.isAvailable));
-    for (const stopId of allRouteStopIds) {
-      assert.ok(stopOptions.some((option) => option.stop.stopId === stopId));
-    }
+    assert.deepEqual(
+      new Set(stopOptions.map((stop) => stop.stopId)),
+      new Set(destination.boardingStopIds)
+    );
 
     for (const stop of routeDestination.boardingStops) {
       assert.ok(stop.orderedTripCount > 0);
@@ -227,14 +221,6 @@ test("画面文言を日本語と英語で取得できる", () => {
   assert.equal(getTranslation("en", "guideHeading"), "Find Your Bus");
   assert.equal(getTranslation("ja", "arrivalTimeLabel"), "到着予定時刻");
   assert.equal(getTranslation("en", "arrivalTimeLabel"), "Estimated arrival time");
-  assert.equal(
-    getTranslation("ja", "boardingStopUnavailable"),
-    "この停留所からは選択した目的地へ行けません"
-  );
-  assert.equal(
-    getTranslation("en", "boardingStopUnavailable"),
-    "You cannot reach your destination from this stop"
-  );
   assert.equal(getTranslation("ja", "speakAlightingStop"), "停留所名を音声で聞く");
   assert.equal(
     getTranslation("ja", "speechStopUnavailable"),

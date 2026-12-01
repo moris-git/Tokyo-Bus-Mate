@@ -256,7 +256,7 @@ function getRouteDestination(destination) {
   return { route, routeDestination };
 }
 
-// 路線上の全停留所を表示し、選択目的地へ行けない停留所は無効にします。
+// 選択した目的地まで乗車できる停留所だけを表示します。
 function populateBoardingStops(selectedStopId = "") {
   const destination = getSelectedDestination();
   const { route, routeDestination } = getRouteDestination(destination);
@@ -272,21 +272,18 @@ function populateBoardingStops(selectedStopId = "") {
   destinationArtElement.className = `mini-art destination-art--${destination.id}`;
   destinationArtElement.textContent = destinationArt[destination.id] ?? "📍";
   boardingStopList.replaceChildren();
-  for (const { stop, isAvailable } of getBoardingStopOptions(route, routeDestination)) {
+  for (const stop of getBoardingStopOptions(routeDestination)) {
     const option = document.createElement("button");
     option.type = "button";
     option.className = "boarding-stop-option";
-    option.disabled = !isAvailable;
     option.dataset.stopId = stop.stopId;
     option.setAttribute("aria-pressed", String(stop.stopId === selectedStopId));
-    if (isAvailable) {
-      option.addEventListener("click", () => {
-        currentBoardingStopId = stop.stopId;
-        currentGuide = null;
-        renderBoardingStops();
-        updateActionState();
-      });
-    }
+    option.addEventListener("click", () => {
+      currentBoardingStopId = stop.stopId;
+      currentGuide = null;
+      renderBoardingStops();
+      updateActionState();
+    });
 
     const imagePath = stopImageById[stop.stopId];
     if (!imagePath) {
@@ -305,17 +302,10 @@ function populateBoardingStops(selectedStopId = "") {
     romanizedName.textContent = `${stop.nameJa} (${getRomanizedStopName(stop)})`;
     copy.append(romanizedName);
     option.append(thumbnail, copy);
-    if (isAvailable) {
-      const radio = document.createElement("span");
-      radio.className = "radio-mark";
-      radio.setAttribute("aria-hidden", "true");
-      option.append(radio);
-    } else {
-      const unavailableNote = document.createElement("small");
-      unavailableNote.className = "stop-unavailable-note";
-      unavailableNote.textContent = text("boardingStopUnavailable");
-      copy.append(unavailableNote);
-    }
+    const radio = document.createElement("span");
+    radio.className = "radio-mark";
+    radio.setAttribute("aria-hidden", "true");
+    option.append(radio);
     boardingStopList.append(option);
   }
 
