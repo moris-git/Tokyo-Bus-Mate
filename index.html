@@ -142,8 +142,8 @@
             <span class="checkmark" aria-hidden="true">✓</span>
             <span><strong data-i18n="busMatchQuestion">行き先表示は一致していますか？</strong><small data-i18n="busMatchHelp">バス前面の行き先表示を確認してください。</small></span>
           </label>
-          <!-- GTFSの所要時間を3/5画面を開いた時刻に加えた到着予定時刻を表示します。 -->
-          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻</span><strong id="arrival-time"></strong><small data-i18n="arrivalTimeNote">GTFS時刻表の所要時間を画面表示時刻に加えた目安です。実際の到着時刻や遅延は反映されません。</small></p>
+          <!-- 今すぐ乗車した場合のGTFS所要時間に基づく到着時刻目安です。 -->
+          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span><strong id="arrival-time"></strong><small data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small></p>
           <section class="route-details" aria-labelledby="route-stops-heading">
             <h2 id="route-stops-heading" class="route-list-heading" data-i18n="routeStopsHeading">乗車停留所から降車停留所まで</h2>
             <ol id="route-stop-list" class="route-stop-list"></ol>
@@ -163,7 +163,7 @@
           <button id="speak-alighting-soundwave" class="soundwave" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </button>
-          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻</span><strong id="aboard-arrival-time"></strong><small data-i18n="arrivalTimeNote">GTFS時刻表の所要時間を画面表示時刻に加えた目安です。実際の到着時刻や遅延は反映されません。</small></p>
+          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span><strong id="aboard-arrival-time"></strong><small data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small></p>
           <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
         </section>
 

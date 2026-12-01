@@ -856,7 +856,7 @@ button {
   list-style: none;
 }
 
-/* 3/5・4/5画面で共通の到着予定時刻をカードで示します。 */
+/* 3/5・4/5画面で共通の到着時刻目安をカードで示します。 */
 .ride-estimate,
 .arrival-time {
   display: grid;

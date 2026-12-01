@@ -427,7 +427,6 @@ function renderGuide() {
     additionalHeadsigns.append(item);
   }
   additionalHeadsigns.hidden = headsigns.length <= 1;
-  // 3/5と4/5に同じ到着予定時刻を表示します。
   const formattedArrivalTime = estimatedArrivalTime
     ? new Intl.DateTimeFormat(currentLanguage === "ja" ? "ja-JP" : "en-GB", {
       timeZone: "Asia/Tokyo",
@@ -705,7 +704,6 @@ function openBoardingScreen() {
 function openBusCheck() {
   try {
     currentGuide = getBusGuide(busData, currentDestinationId, currentBoardingStopId);
-    // 3/5画面を開いた時刻に、GTFSから算出した所要時間を加えて到着予定時刻を固定します。
     estimatedArrivalTime = getEstimatedArrivalTime(
       currentGuide.estimatedRideMinutes,
       new Date()

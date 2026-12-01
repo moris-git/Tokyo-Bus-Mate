@@ -63,7 +63,7 @@ test("欠損値や数値以外の停車順序は無効と判定する", () => {
   assert.equal(isAlightingStopAfter(21, Number.NaN), false);
 });
 
-test("GTFS所要時間を現在時刻に加えて到着予定時刻を計算する", () => {
+test("GTFS乗車時間を現在時刻に加えて到着時刻の目安を計算する", () => {
   const currentTime = new Date("2026-11-24T14:53:00+09:00");
   assert.equal(
     getEstimatedArrivalTime(11, currentTime)?.toISOString(),
@@ -234,7 +234,7 @@ test("画面文言を日本語と英語で取得できる", () => {
   assert.equal(getTranslation("en", "welcomeHeading"), "Ride the bus with confidence.");
   assert.equal(getTranslation("ja", "guideHeading"), "バスを見つける");
   assert.equal(getTranslation("en", "guideHeading"), "Find Your Bus");
-  assert.equal(getTranslation("ja", "arrivalTimeLabel"), "到着予定時刻");
+  assert.equal(getTranslation("ja", "arrivalTimeLabel"), "到着予定時刻の目安");
   assert.equal(getTranslation("en", "arrivalTimeLabel"), "Estimated arrival time");
   assert.equal(getTranslation("ja", "speakAlightingStop"), "停留所名を音声で聞く");
   assert.equal(
