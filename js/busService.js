@@ -155,6 +155,56 @@ export function matchesBoardingStopQuery(stop, query) {
 }
 
 /**
+ * 利用者の位置と停留所の直線距離をメートルで返します。
+ *
+ * @param {{latitude: number, longitude: number}} location 現在地
+ * @param {{latitude: number, longitude: number}} stop 停留所
+ * @returns {number | null} 距離。座標が無効な場合はnull
+ */
+export function getDistanceToStop(location, stop) {
+  if (!Number.isFinite(location?.latitude) || !Number.isFinite(location?.longitude)
+    || !Number.isFinite(stop?.latitude) || !Number.isFinite(stop?.longitude)
+    || Math.abs(location.latitude) > 90 || Math.abs(stop.latitude) > 90
+    || Math.abs(location.longitude) > 180 || Math.abs(stop.longitude) > 180) {
+    return null;
+  }
+
+  const radians = (degrees) => degrees * Math.PI / 180;
+  const latitudeDifference = radians(stop.latitude - location.latitude);
+  const longitudeDifference = radians(stop.longitude - location.longitude);
+  const haversine = Math.sin(latitudeDifference / 2) ** 2
+    + Math.cos(radians(location.latitude))
+    * Math.cos(radians(stop.latitude))
+    * Math.sin(longitudeDifference / 2) ** 2;
+  return 6_371_000 * 2 * Math.atan2(Math.sqrt(haversine), Math.sqrt(1 - haversine));
+}
+
+/**
+ * 目的地まで乗車できる停留所から、現在地に最も近い停留所を返します。
+ *
+ * @param {object} routeDestination 選択中の目的地に対応する検証済みデータ
+ * @param {{latitude: number, longitude: number} | null} location 現在地
+ * @returns {object | null} 最寄り停留所。現在地や座標が無効な場合はnull
+ */
+export function getNearestBoardingStop(routeDestination, location) {
+  if (!location) {
+    return null;
+  }
+
+  let nearestStop = null;
+  let nearestDistance = Number.POSITIVE_INFINITY;
+  for (const stop of routeDestination?.boardingStops ?? []) {
+    const distance = getDistanceToStop(location, stop);
+    if (distance !== null && distance < nearestDistance) {
+      nearestStop = stop;
+      nearestDistance = distance;
+    }
+  }
+
+  return nearestStop;
+}
+
+/**
  * 目的地まで乗車可能な停留所を停車順に並べます。
  *
  * @param {object} routeDestination 選択中の目的地に対応する検証済みデータ

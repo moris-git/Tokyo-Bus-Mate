@@ -751,8 +751,56 @@ button {
   min-width: 0;
 }
 
+.nearest-stop-display {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 8px;
+}
+
+.boarding-stop-card.is-nearest {
+  width: min(100%, 380px);
+  margin: 0 auto;
+}
+
+.nearest-stop-badge {
+  display: inline-flex;
+  width: fit-content;
+  margin-bottom: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: #123b27;
+  background: #b9f1d0;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
 #boarding-search-slot .search-box {
   margin: 0 0 18px;
+}
+
+.nearby-stops-button {
+  width: 100%;
+  margin: 0 0 4px;
+}
+
+.nearby-stops-status {
+  min-height: 1.5em;
+  margin: 0 0 12px;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.stop-distance {
+  display: block;
+  margin-top: 3px;
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stop-copy .stop-distance {
+  color: #fff;
 }
 
 .boarding-stop-option {
@@ -856,12 +904,17 @@ button {
   z-index: 3;
   top: 10px;
   left: 10px;
-  width: 30px;
+  right: 10px;
+  width: auto;
   height: 30px;
+  pointer-events: none;
 }
 
 .stop-location-toggle {
-  position: relative;
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
   display: grid;
   width: 30px;
   height: 30px;
@@ -874,6 +927,7 @@ button {
   background: rgba(255, 255, 255, 0.94);
   font-size: 1rem;
   font-weight: 750;
+  pointer-events: auto;
 }
 
 .stop-location-toggle:focus-visible {
@@ -884,10 +938,10 @@ button {
 .stop-location-tooltip {
   position: absolute;
   z-index: 5;
-  bottom: calc(100% + 8px);
+  top: 40px;
   left: 0;
   width: max-content;
-  max-width: min(280px, calc(100vw - 48px));
+  max-width: min(280px, calc(100vw - 80px));
   padding: 10px 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 9px;
@@ -901,6 +955,11 @@ button {
   transform: translateY(4px);
   transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
   visibility: hidden;
+}
+
+.boarding-stop-card.is-right-column .stop-location-tooltip {
+  right: 0;
+  left: auto;
 }
 
 .stop-location-hint:hover .stop-location-tooltip,

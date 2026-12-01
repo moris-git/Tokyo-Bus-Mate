@@ -5,7 +5,9 @@ import { isAlightingStopAfter } from "../js/routeUtils.js";
 import {
   getBoardingStopOptions,
   getBusGuide,
+  getDistanceToStop,
   getEstimatedArrivalTime,
+  getNearestBoardingStop,
   getNextScheduledBus,
   matchesBoardingStopQuery,
   matchesDestinationQuery
@@ -64,6 +66,28 @@ test("降車停留所は乗車停留所より後の順序でなければなら�
 test("欠損値や数値以外の停車順序は無効と判定する", () => {
   assert.equal(isAlightingStopAfter(undefined, 28), false);
   assert.equal(isAlightingStopAfter(21, Number.NaN), false);
+});
+
+test("現在地に最も近い停留所を特定し、他の候補の停車順は維持する", () => {
+  const routeDestination = {
+    boardingStops: [
+      { stopId: "far", stopSequence: 1, latitude: 35.7, longitude: 139.8 },
+      { stopId: "near", stopSequence: 2, latitude: 35.681, longitude: 139.767 },
+      { stopId: "middle", stopSequence: 3, latitude: 35.69, longitude: 139.78 }
+    ]
+  };
+  const location = { latitude: 35.6812, longitude: 139.7671 };
+
+  assert.equal(getNearestBoardingStop(routeDestination, location).stopId, "near");
+  assert.ok(getDistanceToStop(location, routeDestination.boardingStops[1]) < 30);
+  assert.deepEqual(
+    getBoardingStopOptions(routeDestination).map((stop) => stop.stopId),
+    ["far", "near", "middle"]
+  );
+  assert.equal(
+    getNearestBoardingStop(routeDestination, { latitude: Number.NaN, longitude: 0 }),
+    null
+  );
 });
 
 test("GTFS乗車時間を現在時刻に加えて到着時刻の目安を計算する", () => {
@@ -307,6 +331,8 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
     for (const stop of routeDestination.boardingStops) {
       assert.ok(stop.orderedTripCount > 0);
       assert.ok(stop.headsigns.length > 0);
+      assert.ok(Number.isFinite(stop.latitude) && Math.abs(stop.latitude) <= 90);
+      assert.ok(Number.isFinite(stop.longitude) && Math.abs(stop.longitude) <= 180);
       assert.equal(typeof stop.locationDescription, "string");
       assert.match(stop.locationUrl, /^https:\/\/tobus\.jp\//);
       assert.equal(guideForStop(destination, stop.stopId).headsignJa, stop.headsigns[0].headsignJa);
@@ -403,6 +429,8 @@ test("画面文言を日本語と英語で取得できる", () => {
   assert.equal(getTranslation("en", "guideHeading"), "Find Your Bus");
   assert.equal(getTranslation("ja", "arrivalTimeLabel"), "到着予定時刻の目安");
   assert.equal(getTranslation("en", "arrivalTimeLabel"), "Estimated arrival time");
+  assert.equal(getTranslation("ja", "nearestStop"), "最寄りの停留所");
+  assert.equal(getTranslation("en", "nearestStop"), "Nearest stop");
   assert.equal(getTranslation("ja", "previousBusButton"), "前の時刻に戻す");
   assert.equal(getTranslation("en", "previousBusButton"), "Show previous time");
   assert.equal(getTranslation("ja", "speakAlightingStop"), "停留所名を音声で聞く");
@@ -449,6 +477,16 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   }
   assert.match(htmlFile, /id="flow-progress"/);
   assert.match(htmlFile, /id="boarding-search-slot"/);
+  assert.match(htmlFile, /id="nearby-stops-button"[^>]*data-i18n="findNearbyStops"/);
+  assert.ok(
+    htmlFile.indexOf('id="nearest-stop-display"')
+      > htmlFile.indexOf('id="nearby-stops-button"')
+  );
+  assert.ok(
+    htmlFile.indexOf('id="nearest-stop-display"')
+      < htmlFile.indexOf('id="nearby-stops-status"')
+  );
+  assert.match(htmlFile, /id="nearby-stops-status"[^>]*aria-live="polite"/);
   assert.equal([...htmlFile.matchAll(/type="search"/g)].length, 1);
   assert.doesNotMatch(htmlFile, /id="additional-headsigns"/);
   assert.match(
