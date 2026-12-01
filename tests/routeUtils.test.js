@@ -6,6 +6,7 @@ import {
   getBoardingStopOptions,
   getBusGuide,
   getEstimatedArrivalTime,
+  matchesBoardingStopQuery,
   matchesDestinationQuery
 } from "../js/busService.js";
 import { getTranslation } from "../js/translations.js";
@@ -209,6 +210,18 @@ test("目的地検索は降車停留所名と表記ゆれも照合する", () =>
   assert.equal(matches("ameyoko", ""), true);
 });
 
+test("乗車停留所検索は日本語・ローマ字に一致し、空白区切りの語も照合する", () => {
+  const stop = generatedData.routes[0].destinations[0].boardingStops[0];
+  assert.equal(matchesBoardingStopQuery(stop, stop.nameJa), true);
+  assert.equal(matchesBoardingStopQuery(stop, stop.nameRomanized), true);
+  assert.equal(
+    matchesBoardingStopQuery(stop, `${stop.nameJa} ${stop.nameRomanized.split(/\s+/)[0]}`),
+    true
+  );
+  assert.equal(matchesBoardingStopQuery(stop, "not a stop"), false);
+  assert.equal(matchesBoardingStopQuery(stop, ""), true);
+});
+
 // 目的地を通る便の表示と時刻表上の所要時間が生成データから取得できることを確認します。
 function guideForStop(destination, stopId) {
   return getBusGuide(generatedData, destination.id, stopId);
@@ -264,6 +277,8 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
     );
   }
   assert.match(htmlFile, /id="flow-progress"/);
+  assert.match(htmlFile, /id="boarding-search-slot"/);
+  assert.equal([...htmlFile.matchAll(/type="search"/g)].length, 1);
   assert.match(htmlFile, /id="additional-headsigns"/);
   const arrivalTimeIndex = htmlFile.indexOf('id="arrival-time"');
   const checkScreenIndex = htmlFile.indexOf('id="screen-check"');

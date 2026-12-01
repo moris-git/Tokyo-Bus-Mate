@@ -66,6 +66,20 @@ function normalizeSearchText(value) {
     .trim();
 }
 
+function matchesSearchValues(searchValues, query) {
+  const queryTokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (queryTokens.length === 0) {
+    return true;
+  }
+
+  const normalizedValues = searchValues
+    .filter((value) => typeof value === "string")
+    .map(normalizeSearchText);
+  return queryTokens.every((token) =>
+    normalizedValues.some((value) => value.includes(token))
+  );
+}
+
 /**
  * 目的地名・乗降停留所名に対して、区切りやローマ字のアクセントに寛容な検索を行います。
  *
@@ -75,11 +89,6 @@ function normalizeSearchText(value) {
  * @returns {boolean} 検索語に合致する目的地か
  */
 export function matchesDestinationQuery(destination, routeDestination, query) {
-  const queryTokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
-  if (queryTokens.length === 0) {
-    return true;
-  }
-
   const stops = [
     ...(routeDestination?.boardingStops ?? []),
     routeDestination?.alightingStop
@@ -95,12 +104,20 @@ export function matchesDestinationQuery(destination, routeDestination, query) {
       stop.nameRomanized
     ])
   ];
-  const normalizedValues = searchValues
-    .filter((value) => typeof value === "string")
-    .map(normalizeSearchText);
+  return matchesSearchValues(searchValues, query);
+}
 
-  return queryTokens.every((token) =>
-    normalizedValues.some((value) => value.includes(token))
+/**
+ * 停留所名の日本語・英語・ローマ字を使って乗車停留所を検索します。
+ *
+ * @param {object} stop 乗車停留所
+ * @param {string} query 利用者が入力した検索語
+ * @returns {boolean} 検索語に合致する停留所か
+ */
+export function matchesBoardingStopQuery(stop, query) {
+  return matchesSearchValues(
+    [stop.nameJa, stop.nameEn, stop.nameRomanized],
+    query
   );
 }
 

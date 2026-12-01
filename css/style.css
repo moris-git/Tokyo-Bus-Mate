@@ -584,6 +584,10 @@ button {
   gap: 12px;
 }
 
+#boarding-search-slot .search-box {
+  margin: 0 0 18px;
+}
+
 .boarding-stop-option {
   position: relative;
   isolation: isolate;
