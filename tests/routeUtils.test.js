@@ -478,6 +478,14 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="flow-progress"/);
   assert.match(htmlFile, /id="boarding-search-slot"/);
   assert.match(htmlFile, /id="nearby-stops-button"[^>]*data-i18n="findNearbyStops"/);
+  assert.ok(
+    htmlFile.indexOf('id="nearest-stop-display"')
+      > htmlFile.indexOf('id="nearby-stops-button"')
+  );
+  assert.ok(
+    htmlFile.indexOf('id="nearest-stop-display"')
+      < htmlFile.indexOf('id="nearby-stops-status"')
+  );
   assert.match(htmlFile, /id="nearby-stops-status"[^>]*aria-live="polite"/);
   assert.equal([...htmlFile.matchAll(/type="search"/g)].length, 1);
   assert.doesNotMatch(htmlFile, /id="additional-headsigns"/);

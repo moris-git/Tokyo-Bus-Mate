@@ -751,10 +751,15 @@ button {
   min-width: 0;
 }
 
+.nearest-stop-display {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: 8px;
+}
+
 .boarding-stop-card.is-nearest {
-  grid-column: 1 / -1;
   width: min(100%, 380px);
-  justify-self: center;
+  margin: 0 auto;
 }
 
 .nearest-stop-badge {
@@ -899,17 +904,17 @@ button {
   z-index: 3;
   top: 10px;
   left: 10px;
-  width: 30px;
-  height: 30px;
-}
-
-.boarding-stop-card.is-right-column .stop-location-hint {
   right: 10px;
-  left: auto;
+  width: auto;
+  height: 30px;
+  pointer-events: none;
 }
 
 .stop-location-toggle {
-  position: relative;
+  position: absolute;
+  z-index: 4;
+  top: 0;
+  left: 0;
   display: grid;
   width: 30px;
   height: 30px;
@@ -922,6 +927,7 @@ button {
   background: rgba(255, 255, 255, 0.94);
   font-size: 1rem;
   font-weight: 750;
+  pointer-events: auto;
 }
 
 .stop-location-toggle:focus-visible {
@@ -932,10 +938,10 @@ button {
 .stop-location-tooltip {
   position: absolute;
   z-index: 5;
-  bottom: calc(100% + 8px);
+  top: 40px;
   left: 0;
   width: max-content;
-  max-width: min(280px, calc(100vw - 48px));
+  max-width: min(280px, calc(100vw - 80px));
   padding: 10px 12px;
   border: 1px solid rgba(255, 255, 255, 0.22);
   border-radius: 9px;

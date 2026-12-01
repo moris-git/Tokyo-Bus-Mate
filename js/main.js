@@ -27,6 +27,7 @@ const destinationList = document.querySelector("#destination-list");
 const destinationCount = document.querySelector("#destination-count");
 const emptyDestinations = document.querySelector("#empty-destinations");
 const boardingStopList = document.querySelector("#boarding-stop-list");
+const nearestStopDisplay = document.querySelector("#nearest-stop-display");
 const emptyBoardingStops = document.querySelector("#empty-boarding-stops");
 const nearbyStopsButton = document.querySelector("#nearby-stops-button");
 const nearbyStopsStatus = document.querySelector("#nearby-stops-status");
@@ -332,12 +333,11 @@ function populateBoardingStops(selectedStopId = "") {
   destinationArtElement.className = `mini-art destination-art--${destination.id}`;
   destinationArtElement.textContent = destinationArt[destination.id] ?? "📍";
   boardingStopList.replaceChildren();
+  nearestStopDisplay.replaceChildren();
   const stopsInRouteOrder = getBoardingStopOptions(routeDestination);
   const nearestStop = getNearestBoardingStop(routeDestination, currentLocation);
-  boardingStopOptions = nearestStop
-    ? [nearestStop, ...stopsInRouteOrder.filter((stop) => stop.stopId !== nearestStop.stopId)]
-    : stopsInRouteOrder;
-  for (const stop of boardingStopOptions) {
+  boardingStopOptions = stopsInRouteOrder;
+  for (const stop of stopsInRouteOrder) {
     const card = document.createElement("div");
     card.className = "boarding-stop-card";
     const isNearestStop = stop.stopId === nearestStop?.stopId;
@@ -431,8 +431,13 @@ function populateBoardingStops(selectedStopId = "") {
     locationHint.append(locationToggle, locationDetails);
 
     card.append(option, locationHint);
-    boardingStopList.append(card);
+    if (stop.stopId === nearestStop?.stopId) {
+      nearestStopDisplay.append(card);
+    } else {
+      boardingStopList.append(card);
+    }
   }
+  nearestStopDisplay.hidden = !nearestStop;
 
   currentBoardingStopId = routeDestination.boardingStops.some((stop) =>
     stop.stopId === selectedStopId
@@ -442,7 +447,10 @@ function populateBoardingStops(selectedStopId = "") {
 
 // 停留所候補の選択状態を、現在選ばれているIDに合わせて表示します。
 function renderBoardingStops() {
-  const cards = boardingStopList.querySelectorAll(".boarding-stop-card");
+  const cards = [
+    ...nearestStopDisplay.querySelectorAll(".boarding-stop-card"),
+    ...boardingStopList.querySelectorAll(".boarding-stop-card")
+  ];
   const stopsById = new Map(
     boardingStopOptions.map((stop) => [stop.stopId, stop])
   );
@@ -466,6 +474,9 @@ function renderBoardingStops() {
     }
     button.setAttribute("aria-pressed", String(button.dataset.stopId === currentBoardingStopId));
   });
+  nearestStopDisplay.hidden = !nearestStopDisplay.querySelector(
+    ".boarding-stop-card:not([hidden])"
+  );
   if (currentBoardingStopId) {
     const selectedStop = stopsById.get(currentBoardingStopId);
     if (!selectedStop || !matchesBoardingStopQuery(selectedStop, destinationSearch.value)) {
