@@ -57,6 +57,53 @@ export async function loadBusData() {
   };
 }
 
+function normalizeSearchText(value) {
+  return value
+    .normalize("NFKD")
+    .replace(/([A-Za-z])\p{M}+/gu, "$1")
+    .replace(/[^\p{L}\p{N}]+/gu, " ")
+    .toLowerCase()
+    .trim();
+}
+
+/**
+ * 目的地名・乗降停留所名に対して、区切りやローマ字のアクセントに寛容な検索を行います。
+ *
+ * @param {object} destination 目的地対応表の項目
+ * @param {object | undefined} routeDestination GTFSから生成された目的地別路線データ
+ * @param {string} query 利用者が入力した検索語
+ * @returns {boolean} 検索語に合致する目的地か
+ */
+export function matchesDestinationQuery(destination, routeDestination, query) {
+  const queryTokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (queryTokens.length === 0) {
+    return true;
+  }
+
+  const stops = [
+    ...(routeDestination?.boardingStops ?? []),
+    routeDestination?.alightingStop
+  ].filter(Boolean);
+  const searchValues = [
+    destination.nameJa,
+    destination.nameEn,
+    destination.alightingNameJa,
+    destination.alightingNameRomanized,
+    ...stops.flatMap((stop) => [
+      stop.nameJa,
+      stop.nameEn,
+      stop.nameRomanized
+    ])
+  ];
+  const normalizedValues = searchValues
+    .filter((value) => typeof value === "string")
+    .map(normalizeSearchText);
+
+  return queryTokens.every((token) =>
+    normalizedValues.some((value) => value.includes(token))
+  );
+}
+
 /**
  * 路線データ内の全停留所を停車順に並べ、目的地まで乗車可能かを付けます。
  *

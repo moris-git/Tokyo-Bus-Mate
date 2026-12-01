@@ -2,7 +2,8 @@ import {
   getBoardingStopOptions,
   getBusGuide,
   getEstimatedArrivalTime,
-  loadBusData
+  loadBusData,
+  matchesDestinationQuery
 } from "./busService.js";
 import { getTranslation } from "./translations.js";
 
@@ -29,9 +30,10 @@ const screenNames = ["welcome", "home", "boarding", "check", "aboard", "complete
 const stepByScreen = { home: 1, boarding: 2, check: 3, aboard: 4, complete: 5 };
 const destinationArt = {
   "ueno-zoo": "🐼",
-  "ueno-park": "🌸",
   "ueno-station": "🚉",
-  "ueno-matsuzakaya": "🏬"
+  ameyoko: "🛍️",
+  "asakusa-shrine": "⛩️",
+  kaminarimon: "🏮"
 };
 const stopImageById = {
   "0032-04": "09_asakusa-raimon/A_horizontal_01.jpg",
@@ -42,7 +44,16 @@ const stopImageById = {
   "0601-01": "04_shitaya-jinja/A_horizontal_01.jpg",
   "0131-05": "03_ueno-station/A_horizontal_01.jpg",
   "0133-09": "02_ueno-koen-yamashita/A_vertical_01.jpg",
-  "2000-10": "01_ueno-matsuzakaya/A_horizontal_01.jpg"
+  "2000-10": "01_ueno-matsuzakaya/A_horizontal_01.jpg",
+  "2000-07": "01_ueno-matsuzakaya/B_vertical_01.jpg",
+  "0133-08": "02_ueno-koen-yamashita/B_vertical_01.jpg",
+  "0131-02": "03_ueno-station/B_vertical_01.jpg",
+  "0601-02": "04_shitaya-jinja/B_vertical_01.jpg",
+  "1268-01": "05_higashi-ueno-6/B_vertical_01.jpg",
+  "0396-01": "06_kuramae/B_vertical_01.jpg",
+  "0035-06": "07_asakusa-kotobukicho/A_horizontal_02.jpg",
+  "0038-02": "08_asakusa-1/B_vertical_01.jpg",
+  "0032-01": "09_asakusa-raimon/A_horizontal_02.jpg"
 };
 const actionLabels = {
   boarding: "confirmBoardingStop",
@@ -162,22 +173,13 @@ function readAlightingStop() {
   window.speechSynthesis.speak(utterance);
 }
 
-// 目的地名だけでなく、その目的地に向かえる乗車停留所名も検索対象にします。
+// 目的地名と乗降停留所名を使い、検索語の順序や表記ゆれを許容して絞り込みます。
 function destinationMatchesQuery(destination, query) {
-  const destinationNames = `${destination.nameJa} ${destination.nameEn ?? ""}`.toLocaleLowerCase();
-  if (destinationNames.includes(query)) {
-    return true;
-  }
-
   const { routeDestination } = getRouteDestination(destination);
-  return routeDestination?.boardingStops.some((stop) =>
-    `${stop.nameJa} ${stop.nameRomanized ?? ""} ${stop.nameEn ?? ""}`
-      .toLocaleLowerCase()
-      .includes(query)
-  ) ?? false;
+  return matchesDestinationQuery(destination, routeDestination, query);
 }
 
-// 検索条件に合う目的地だけを、写真差し替え用の仮画像付きカードとして描画します。
+// 検索条件に合う目的地だけを、登録された写真付きカードとして描画します。
 function renderDestinations() {
   if (!busData) {
     return;
@@ -210,8 +212,12 @@ function renderDestinations() {
       updateActionState();
     });
 
-    const image = document.createElement("span");
-    image.className = `destination-image destination-art--${destination.id}`;
+    const image = document.createElement("img");
+    image.className = "destination-image";
+    image.src = `./${destination.image}`;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
     image.setAttribute("aria-hidden", "true");
 
     const content = document.createElement("span");
@@ -227,11 +233,8 @@ function renderDestinations() {
     selection.textContent = destination.id === currentDestinationId
       ? text("selected")
       : text("choose");
-    const photoNote = document.createElement("span");
-    photoNote.className = "destination-photo-note";
-    photoNote.textContent = text("photoComingSoon");
     content.append(japaneseName, englishName, selection);
-    card.append(image, content, photoNote);
+    card.append(image, content);
     destinationList.append(card);
   }
 

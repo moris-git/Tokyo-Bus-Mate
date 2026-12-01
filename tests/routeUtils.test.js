@@ -1,11 +1,12 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { isAlightingStopAfter } from "../js/routeUtils.js";
 import {
   getBoardingStopOptions,
   getBusGuide,
-  getEstimatedArrivalTime
+  getEstimatedArrivalTime,
+  matchesDestinationQuery
 } from "../js/busService.js";
 import { getTranslation } from "../js/translations.js";
 
@@ -121,7 +122,10 @@ test("適合便の行き先表示がなければ理由を付けて失敗する",
 });
 
 test("生成したGTFSデータで設定済みの全目的地と乗車停留所から案内できる", () => {
-  assert.equal(generatedData.destinations.length, 4);
+  assert.deepEqual(
+    generatedData.destinations.map((destination) => destination.id),
+    ["ueno-zoo", "ueno-station", "ameyoko", "asakusa-shrine", "kaminarimon"]
+  );
 
   const route = generatedData.routes[0];
   const allRouteStopIds = new Set();
@@ -183,6 +187,32 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
       assert.doesNotThrow(() => getBusGuide(generatedData, destination.id, stop.stopId));
     }
   }
+});
+
+test("全目的地の写真パスがimages/spots内の画像を指している", async () => {
+  for (const destination of generatedData.destinations) {
+    assert.match(destination.image, /^images\/spots\/.+\.jpg$/);
+    await access(new URL(`../${destination.image}`, import.meta.url));
+  }
+});
+
+test("目的地検索は降車停留所名と表記ゆれも照合する", () => {
+  const matches = (destinationId, query) => {
+    const destination = generatedData.destinations.find((item) => item.id === destinationId);
+    const route = generatedData.routes.find((item) => item.routeId === destination.routeId);
+    const routeDestination = route.destinations.find(
+      (item) => item.destinationId === destination.id
+    );
+    return matchesDestinationQuery(destination, routeDestination, query);
+  };
+
+  assert.equal(matches("ueno-zoo", "上野公園山下"), true);
+  assert.equal(matches("ueno-zoo", "yamashita ueno"), true);
+  assert.equal(matches("ueno-zoo", "asakusa itchome"), true);
+  assert.equal(matches("kaminarimon", "浅草雷門"), true);
+  assert.equal(matches("asakusa-shrine", "kaminarimon"), true);
+  assert.equal(matches("ameyoko", "存在しない場所"), false);
+  assert.equal(matches("ameyoko", ""), true);
 });
 
 // 目的地を通る便の表示と時刻表上の所要時間が生成データから取得できることを確認します。
@@ -271,5 +301,6 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="bus-match-checkbox"/);
   assert.match(htmlFile, /id="welcome-action-button"/);
   assert.match(htmlFile, /class="welcome-steps"/);
+  assert.doesNotMatch(htmlFile, /journey-flow|journeyFlow/);
   assert.doesNotMatch(htmlFile, /class="bus-illustration"/);
 });
