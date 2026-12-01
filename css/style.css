@@ -751,8 +751,51 @@ button {
   min-width: 0;
 }
 
+.boarding-stop-card.is-nearest {
+  grid-column: 1 / -1;
+  width: min(100%, 380px);
+  justify-self: center;
+}
+
+.nearest-stop-badge {
+  display: inline-flex;
+  width: fit-content;
+  margin-bottom: 5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  color: #123b27;
+  background: #b9f1d0;
+  font-size: 0.72rem;
+  font-weight: 750;
+}
+
 #boarding-search-slot .search-box {
   margin: 0 0 18px;
+}
+
+.nearby-stops-button {
+  width: 100%;
+  margin: 0 0 4px;
+}
+
+.nearby-stops-status {
+  min-height: 1.5em;
+  margin: 0 0 12px;
+  color: var(--color-muted);
+  font-size: 0.82rem;
+  line-height: 1.5;
+}
+
+.stop-distance {
+  display: block;
+  margin-top: 3px;
+  color: var(--color-primary);
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.stop-copy .stop-distance {
+  color: #fff;
 }
 
 .boarding-stop-option {

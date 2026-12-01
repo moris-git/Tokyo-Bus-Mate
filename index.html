@@ -122,6 +122,8 @@
             <span class="destination-flag" aria-hidden="true">⚑</span>
           </div>
           <p class="screen-intro" data-i18n="boardingScreenIntro">選択した目的地まで行ける停留所から、案内表示と同じ停留所名を選んでください。</p>
+          <button id="nearby-stops-button" class="secondary-button nearby-stops-button" type="button" data-i18n="findNearbyStops">現在地から近い順に表示</button>
+          <p id="nearby-stops-status" class="nearby-stops-status" role="status" aria-live="polite"></p>
           <div id="boarding-search-slot"></div>
           <div id="boarding-stop-list" class="boarding-stop-list" role="group" aria-label="乗車停留所一覧" data-i18n-aria-label="boardingStopListLabel"></div>
           <p id="empty-boarding-stops" class="empty-message" hidden data-i18n="noBoardingStops">一致する停留所がありません。</p>
