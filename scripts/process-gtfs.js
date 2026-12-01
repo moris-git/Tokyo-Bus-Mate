@@ -10,6 +10,7 @@ const projectRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "
 const gtfsDirectory = path.join(projectRoot, "ToeiBus-GTFS");
 const destinationsPath = path.join(projectRoot, "data", "destinations.json");
 const outputPath = path.join(projectRoot, "data", "bus-routes.json");
+const scheduleOutputPath = path.join(projectRoot, "data", "bus-schedules.json");
 
 /**
  * CSVの1行を、カンマや引用符の扱いに注意して列に分割します。
@@ -146,15 +147,15 @@ function getRomanizedName(englishTranslation) {
   return englishTranslation.split(/\s+\(/, 1)[0].trim();
 }
 
-// GTFSの時刻（24時を超える表記を含む）を、深夜からの分数へ変換します。
-function getMinutesFromGtfsTime(time) {
+// GTFSの時刻（24時を超える表記を含む）を、サービス日の開始からの秒数へ変換します。
+function getSecondsFromGtfsTime(time) {
   const match = /^(\d{1,2}):(\d{2}):(\d{2})$/.exec(time);
   if (!match) {
     return null;
   }
 
   const [, hours, minutes, seconds] = match;
-  return Number(hours) * 60 + Number(minutes) + Number(seconds) / 60;
+  return Number(hours) * 3600 + Number(minutes) * 60 + Number(seconds);
 }
 
 // 便ごとの所要時間の中央値を返し、外れた時刻の影響を抑えます。
@@ -215,6 +216,29 @@ async function main() {
       feedVersion: feed.feed_version
     },
     routes: []
+  };
+  const scheduleOutput = {
+    source: output.source,
+    serviceCalendar: {
+      calendar: calendar.map((service) => ({
+        service_id: service.service_id,
+        monday: service.monday,
+        tuesday: service.tuesday,
+        wednesday: service.wednesday,
+        thursday: service.thursday,
+        friday: service.friday,
+        saturday: service.saturday,
+        sunday: service.sunday,
+        start_date: service.start_date,
+        end_date: service.end_date
+      })),
+      calendarDates: calendarDates.map((serviceDate) => ({
+        service_id: serviceDate.service_id,
+        date: serviceDate.date,
+        exception_type: serviceDate.exception_type
+      }))
+    },
+    schedules: []
   };
 
   // GTFSフィード開始日の運行カレンダーを計算し、確認結果として記録します。
@@ -357,7 +381,8 @@ async function main() {
             itineraryStopIds: null,
             itineraryStops: null,
             headsignCounts: new Map(),
-            rideMinutes: []
+            rideMinutes: [],
+            scheduledTrips: []
           };
 
           // 乗車停留所から降車停留所までの順序どおりの経路を作ります。
@@ -365,14 +390,19 @@ async function main() {
             stop.stopSequence >= boardingSequence
             && stop.stopSequence <= alightingSequence
           );
-          const boardingTime = getMinutesFromGtfsTime(
+          const boardingTime = getSecondsFromGtfsTime(
             tripStops.find((stop) => stop.stopSequence === boardingSequence)?.departureTime ?? ""
           );
-          const alightingTime = getMinutesFromGtfsTime(
+          const alightingTime = getSecondsFromGtfsTime(
             tripStops.find((stop) => stop.stopSequence === alightingSequence)?.arrivalTime ?? ""
           );
           if (boardingTime !== null && alightingTime !== null && alightingTime > boardingTime) {
-            stats.rideMinutes.push(alightingTime - boardingTime);
+            stats.rideMinutes.push((alightingTime - boardingTime) / 60);
+            stats.scheduledTrips.push({
+              serviceId: tripById.get(tripId).service_id,
+              departureTimeSeconds: boardingTime,
+              arrivalTimeSeconds: alightingTime
+            });
           }
           const headsign = tripById.get(tripId).trip_headsign.normalize("NFKC");
           stats.headsignCounts.set(
@@ -459,6 +489,18 @@ async function main() {
         };
       });
 
+      for (const boardingStop of boardingStops) {
+        const stats = boardingStopStats.get(boardingStop.stopId);
+        scheduleOutput.schedules.push({
+          routeId,
+          destinationId: destination.id,
+          boardingStopId: boardingStop.stopId,
+          scheduledTrips: stats.scheduledTrips.sort(
+            (first, second) => first.departureTimeSeconds - second.departureTimeSeconds
+          )
+        });
+      }
+
       // GTFSで見つかった行き先表示と、停留所順序・所要時間の検証結果をまとめます。
       routeOutput.destinations.push({
         destinationId: destination.id,
@@ -501,8 +543,12 @@ async function main() {
     output.routes.push(routeOutput);
   }
 
-  await writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`, "utf8");
+  await Promise.all([
+    writeFile(outputPath, `${JSON.stringify(output, null, 2)}\n`, "utf8"),
+    writeFile(scheduleOutputPath, `${JSON.stringify(scheduleOutput, null, 2)}\n`, "utf8")
+  ]);
   console.log(`${path.relative(projectRoot, outputPath)} をGTFSから作成しました。`);
+  console.log(`${path.relative(projectRoot, scheduleOutputPath)} をGTFSから作成しました。`);
   for (const route of output.routes) {
     for (const destination of route.destinations) {
       const stopSummary = destination.boardingStops

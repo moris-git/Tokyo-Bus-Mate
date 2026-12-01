@@ -2,6 +2,8 @@ import {
   getBoardingStopOptions,
   getBusGuide,
   getEstimatedArrivalTime,
+  getNextScheduledBus,
+  loadBusScheduleData,
   loadBusData,
   matchesBoardingStopQuery,
   matchesDestinationQuery
@@ -30,6 +32,8 @@ const homeActionButton = document.querySelector("#home-action-button");
 const flowActionButton = document.querySelector("#flow-action-button");
 const flowActionLabel = document.querySelector("#flow-action-label");
 const busMatchCheckbox = document.querySelector("#bus-match-checkbox");
+const nextBusButton = document.querySelector("#next-bus-button");
+const previousBusButton = document.querySelector("#previous-bus-button");
 const speakAlightingSoundwave = document.querySelector("#speak-alighting-soundwave");
 const speechStatus = document.querySelector("#speech-status");
 const screenNames = ["welcome", "home", "boarding", "check", "aboard", "complete"];
@@ -76,6 +80,9 @@ let currentDestinationId = "";
 let currentBoardingStopId = "";
 let currentGuide = null;
 let estimatedArrivalTime = null;
+let selectedNextBus = null;
+let nextBusSearchAttempted = false;
+let previousArrivalStates = [];
 let currentError = null;
 let currentErrorIncludesServerHint = false;
 let homeSearchQuery = "";
@@ -84,6 +91,15 @@ let boardingStopOptions = [];
 // 選択中の言語で翻訳文を取得します。
 function text(key, values = {}) {
   return getTranslation(currentLanguage, key, values);
+}
+
+function formatClockTime(date) {
+  return new Intl.DateTimeFormat(currentLanguage === "ja" ? "ja-JP" : "en-GB", {
+    timeZone: "Asia/Tokyo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).format(date);
 }
 
 // HTMLの翻訳対象、入力ヒント、アクセシビリティラベルを選択言語に更新します。
@@ -427,16 +443,25 @@ function renderGuide() {
     additionalHeadsigns.append(item);
   }
   additionalHeadsigns.hidden = headsigns.length <= 1;
-  const formattedArrivalTime = estimatedArrivalTime
-    ? new Intl.DateTimeFormat(currentLanguage === "ja" ? "ja-JP" : "en-GB", {
-      timeZone: "Asia/Tokyo",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23"
-    }).format(estimatedArrivalTime)
-    : text("arrivalTimeUnavailable");
+  const formattedArrivalTime = nextBusSearchAttempted
+    ? selectedNextBus
+      ? formatClockTime(selectedNextBus.arrivalTime)
+      : text("nextBusUnavailable")
+    : estimatedArrivalTime
+      ? formatClockTime(estimatedArrivalTime)
+      : text("arrivalTimeUnavailable");
+  const arrivalTimeNote = nextBusSearchAttempted
+    ? selectedNextBus
+      ? text("nextBusArrivalNote", {
+        departureTime: formatClockTime(selectedNextBus.departureTime)
+      })
+      : text("nextBusUnavailableNote")
+    : text("arrivalTimeNote");
   document.querySelector("#arrival-time").textContent = formattedArrivalTime;
   document.querySelector("#aboard-arrival-time").textContent = formattedArrivalTime;
+  document.querySelector("#arrival-time-note").textContent = arrivalTimeNote;
+  document.querySelector("#aboard-arrival-time-note").textContent = arrivalTimeNote;
+  previousBusButton.disabled = previousArrivalStates.length === 0;
   const art = document.querySelector("#aboard-destination-art");
   art.className = `destination-photo destination-art--${destination.id}`;
   art.replaceChildren();
@@ -627,6 +652,7 @@ function renderStatusMessage() {
   const knownErrorCodes = [
     "destinationLoadError",
     "routeDataLoadError",
+    "nextBusDataLoadError",
     "invalidDataFormat",
     "destinationMissing",
     "routeMissing",
@@ -708,12 +734,19 @@ function openBusCheck() {
       currentGuide.estimatedRideMinutes,
       new Date()
     );
+    selectedNextBus = null;
+    nextBusSearchAttempted = false;
+    previousArrivalStates = [];
     currentError = null;
     busMatchCheckbox.checked = false;
     renderStatusMessage();
     setScreen("check");
   } catch (error) {
     currentGuide = null;
+    selectedNextBus = null;
+    nextBusSearchAttempted = false;
+    previousArrivalStates = [];
+    previousBusButton.disabled = true;
     showError(error);
   }
 }
@@ -788,6 +821,47 @@ flowActionButton.addEventListener("click", () => {
 });
 backButton.addEventListener("click", goBack);
 busMatchCheckbox.addEventListener("change", updateActionState);
+nextBusButton.addEventListener("click", async () => {
+  nextBusButton.disabled = true;
+  previousBusButton.disabled = true;
+  document.querySelector("#arrival-time-note").textContent = text("nextBusLoading");
+  document.querySelector("#aboard-arrival-time-note").textContent = text("nextBusLoading");
+  try {
+    const scheduleData = await loadBusScheduleData();
+    const now = new Date();
+    const nextBus = getNextScheduledBus(
+      currentGuide,
+      scheduleData,
+      now,
+      selectedNextBus?.departureTime ?? now
+    );
+    previousArrivalStates.push({
+      selectedNextBus,
+      nextBusSearchAttempted
+    });
+    selectedNextBus = nextBus;
+    nextBusSearchAttempted = true;
+    currentError = null;
+    renderGuide();
+    renderStatusMessage();
+  } catch (error) {
+    showError(error);
+    renderGuide();
+  } finally {
+    nextBusButton.disabled = false;
+    previousBusButton.disabled = previousArrivalStates.length === 0;
+  }
+});
+previousBusButton.addEventListener("click", () => {
+  const previousState = previousArrivalStates.pop();
+  if (!previousState) {
+    return;
+  }
+
+  selectedNextBus = previousState.selectedNextBus;
+  nextBusSearchAttempted = previousState.nextBusSearchAttempted;
+  renderGuide();
+});
 speakAlightingSoundwave.addEventListener("click", readAlightingStop);
 
 // アプリ起動時に、目的地と路線のデータを読み込みます。

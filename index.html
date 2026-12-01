@@ -143,7 +143,15 @@
             <span><strong data-i18n="busMatchQuestion">行き先表示は一致していますか？</strong><small data-i18n="busMatchHelp">バス前面の行き先表示を確認してください。</small></span>
           </label>
           <!-- 今すぐ乗車した場合のGTFS所要時間に基づく到着時刻目安です。 -->
-          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span><strong id="arrival-time"></strong><small data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small></p>
+          <div class="arrival-time">
+            <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
+            <strong id="arrival-time" aria-live="polite"></strong>
+            <small id="arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
+            <div class="next-bus-controls">
+              <button id="previous-bus-button" class="secondary-button" type="button" data-i18n="previousBusButton" disabled>前の時刻に戻す</button>
+              <button id="next-bus-button" class="secondary-button" type="button" data-i18n="nextBusButton">次のバスを表示</button>
+            </div>
+          </div>
           <section class="route-details" aria-labelledby="route-stops-heading">
             <h2 id="route-stops-heading" class="route-list-heading" data-i18n="routeStopsHeading">乗車停留所から降車停留所まで</h2>
             <ol id="route-stop-list" class="route-stop-list"></ol>
@@ -163,7 +171,11 @@
           <button id="speak-alighting-soundwave" class="soundwave" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </button>
-          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span><strong id="aboard-arrival-time"></strong><small data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small></p>
+          <div class="arrival-time">
+            <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
+            <strong id="aboard-arrival-time" aria-live="polite"></strong>
+            <small id="aboard-arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
+          </div>
           <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
         </section>
 

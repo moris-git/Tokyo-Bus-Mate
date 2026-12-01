@@ -2,6 +2,8 @@ import { isAlightingStopAfter } from "./routeUtils.js";
 
 const DESTINATIONS_URL = "./data/destinations.json";
 const ROUTES_URL = "./data/bus-routes.json";
+const SCHEDULES_URL = "./data/bus-schedules.json";
+let scheduleDataPromise;
 
 /**
  * エラーの分類コードと詳細情報を持つErrorを作ります。
@@ -55,6 +57,37 @@ export async function loadBusData() {
     destinations: destinationsData.destinations,
     routes: routesData.routes
   };
+}
+
+/**
+ * バス時刻表を必要になったときだけ読み込み、同じページ内で再利用します。
+ *
+ * @returns {Promise<object>} GTFS運行カレンダーと停留所別時刻表
+ */
+export function loadBusScheduleData() {
+  if (!scheduleDataPromise) {
+    scheduleDataPromise = fetch(SCHEDULES_URL)
+      .then((response) => {
+        if (!response.ok) {
+          throw createServiceError("nextBusDataLoadError", { status: response.status });
+        }
+        return response.json();
+      })
+      .then((scheduleData) => {
+        if (!Array.isArray(scheduleData.schedules)
+          || !Array.isArray(scheduleData.serviceCalendar?.calendar)
+          || !Array.isArray(scheduleData.serviceCalendar?.calendarDates)) {
+          throw createServiceError("invalidDataFormat");
+        }
+        return scheduleData;
+      })
+      .catch((error) => {
+        scheduleDataPromise = null;
+        throw error;
+      });
+  }
+
+  return scheduleDataPromise;
 }
 
 function normalizeSearchText(value) {
@@ -210,5 +243,120 @@ export function getEstimatedArrivalTime(estimatedRideMinutes, currentTime = new 
   }
 
   return new Date(currentTime.getTime() + estimatedRideMinutes * 60_000);
+}
+
+function getServiceDateParts(date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  return Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+}
+
+function shiftServiceDate(dateParts, offsetDays) {
+  const shifted = new Date(Date.UTC(
+    Number(dateParts.year),
+    Number(dateParts.month) - 1,
+    Number(dateParts.day) + offsetDays
+  ));
+  return shifted.toISOString().slice(0, 10).replaceAll("-", "");
+}
+
+function isServiceActiveOnDate(serviceId, serviceDate, serviceCalendar) {
+  const exception = serviceCalendar.calendarDates?.find((item) =>
+    item.service_id === serviceId && item.date === serviceDate
+  );
+  if (exception?.exception_type === "1") {
+    return true;
+  }
+  if (exception?.exception_type === "2") {
+    return false;
+  }
+
+  const service = serviceCalendar.calendar?.find((item) => item.service_id === serviceId);
+  if (!service || serviceDate < service.start_date || serviceDate > service.end_date) {
+    return false;
+  }
+
+  const weekdayNames = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday"
+  ];
+  const year = Number(serviceDate.slice(0, 4));
+  const month = Number(serviceDate.slice(4, 6)) - 1;
+  const day = Number(serviceDate.slice(6, 8));
+  const weekday = weekdayNames[new Date(Date.UTC(year, month, day)).getUTCDay()];
+  return service[weekday] === "1";
+}
+
+/**
+ * 選択中の停留所・目的地に合う、現在時刻以降のGTFS運行便を返します。
+ *
+ * @param {object} guide getBusGuideが返す案内
+ * @param {object} serviceCalendar GTFSのcalendar.txtとcalendar_dates.txt
+ * @param {Date} [currentTime] 現在時刻
+ * @param {Date} [afterTime] この時刻より後の便を検索するための下限
+ * @returns {{departureTime: Date, arrivalTime: Date} | null} 次の便。該当便がない場合はnull
+ */
+export function getNextScheduledBus(
+  guide,
+  scheduleData,
+  currentTime = new Date(),
+  afterTime = currentTime
+) {
+  const stopSchedule = scheduleData?.schedules?.find((item) =>
+    item.routeId === guide?.route?.routeId
+    && item.destinationId === guide?.destination?.id
+    && item.boardingStopId === guide?.boardingStop?.stopId
+  );
+  const serviceCalendar = scheduleData?.serviceCalendar;
+  if (!Array.isArray(stopSchedule?.scheduledTrips) || !serviceCalendar
+    || !(currentTime instanceof Date) || !Number.isFinite(currentTime.getTime())
+    || !(afterTime instanceof Date) || !Number.isFinite(afterTime.getTime())) {
+    return null;
+  }
+
+  const searchAfter = new Date(Math.max(currentTime.getTime(), afterTime.getTime()));
+  const dateParts = getServiceDateParts(searchAfter);
+  const serviceTrips = stopSchedule.scheduledTrips;
+  let nextBus = null;
+
+  // 前日の24時超えの便と、週次運行の次便も検索できるよう日付範囲を設けます。
+  for (let offsetDays = -1; offsetDays <= 8; offsetDays += 1) {
+    const serviceDate = shiftServiceDate(dateParts, offsetDays);
+    const serviceDayStart = Date.UTC(
+      Number(serviceDate.slice(0, 4)),
+      Number(serviceDate.slice(4, 6)) - 1,
+      Number(serviceDate.slice(6, 8))
+    ) - 9 * 60 * 60 * 1000;
+
+    for (const trip of serviceTrips) {
+      if (!isServiceActiveOnDate(trip.serviceId, serviceDate, serviceCalendar)) {
+        continue;
+      }
+
+      const departureTime = new Date(
+        serviceDayStart + trip.departureTimeSeconds * 1000
+      );
+      if (departureTime <= searchAfter
+        || (nextBus && departureTime >= nextBus.departureTime)) {
+        continue;
+      }
+
+      nextBus = {
+        departureTime,
+        arrivalTime: new Date(serviceDayStart + trip.arrivalTimeSeconds * 1000)
+      };
+    }
+  }
+
+  return nextBus;
 }
 

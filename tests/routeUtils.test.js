@@ -6,15 +6,17 @@ import {
   getBoardingStopOptions,
   getBusGuide,
   getEstimatedArrivalTime,
+  getNextScheduledBus,
   matchesBoardingStopQuery,
   matchesDestinationQuery
 } from "../js/busService.js";
 import { getTranslation } from "../js/translations.js";
 
 // 実際に画面が利用する加工済みデータを読み込み、データ更新時の不整合もテストします。
-const [destinationsFile, routesFile, htmlFile] = await Promise.all([
+const [destinationsFile, routesFile, schedulesFile, htmlFile] = await Promise.all([
   readFile(new URL("../data/destinations.json", import.meta.url), "utf8"),
   readFile(new URL("../data/bus-routes.json", import.meta.url), "utf8"),
+  readFile(new URL("../data/bus-schedules.json", import.meta.url), "utf8"),
   readFile(new URL("../index.html", import.meta.url), "utf8")
 ]);
 const htmlTranslationKeys = [...htmlFile.matchAll(/data-i18n(?:-aria-label|-placeholder)?="([^"]+)"/g)]
@@ -23,6 +25,7 @@ const generatedData = {
   destinations: JSON.parse(destinationsFile).destinations,
   routes: JSON.parse(routesFile).routes
 };
+const generatedScheduleData = JSON.parse(schedulesFile);
 
 const sampleData = {
   // 順序の異常などを独立して確認するための、最小限のテスト用データです。
@@ -71,6 +74,147 @@ test("GTFS乗車時間を現在時刻に加えて到着時刻の目安を計算�
   );
   assert.equal(getEstimatedArrivalTime(null, currentTime), null);
   assert.equal(getEstimatedArrivalTime(0, currentTime), null);
+});
+
+test("運行カレンダーに従い、次の時刻表便を選び、再操作で次便へ進める", () => {
+  const serviceCalendar = {
+    calendar: [{
+      service_id: "weekday",
+      monday: "1",
+      tuesday: "1",
+      wednesday: "1",
+      thursday: "1",
+      friday: "1",
+      saturday: "0",
+      sunday: "0",
+      start_date: "20261108",
+      end_date: "20291107"
+    }],
+    calendarDates: []
+  };
+  const guide = {
+    route: { routeId: "route" },
+    destination: { id: "destination" },
+    boardingStop: { stopId: "stop" }
+  };
+  const scheduleData = {
+    serviceCalendar,
+    schedules: [{
+      routeId: "route",
+      destinationId: "destination",
+      boardingStopId: "stop",
+      scheduledTrips: [
+        { serviceId: "weekday", departureTimeSeconds: 6 * 3600, arrivalTimeSeconds: 6 * 3600 + 600 },
+        { serviceId: "weekday", departureTimeSeconds: 7 * 3600, arrivalTimeSeconds: 7 * 3600 + 600 },
+        { serviceId: "weekday", departureTimeSeconds: 8 * 3600, arrivalTimeSeconds: 8 * 3600 + 600 }
+      ]
+    }]
+  };
+  const currentTime = new Date("2026-12-01T06:30:00+09:00");
+  const nextBus = getNextScheduledBus(guide, scheduleData, currentTime);
+
+  assert.equal(nextBus.departureTime.toISOString(), "2026-11-30T22:00:00.000Z");
+  assert.equal(nextBus.arrivalTime.toISOString(), "2026-11-30T22:10:00.000Z");
+  const followingBus = getNextScheduledBus(
+    guide,
+    scheduleData,
+    currentTime,
+    nextBus.departureTime
+  );
+  assert.equal(followingBus.departureTime.toISOString(), "2026-11-30T23:00:00.000Z");
+});
+
+test("GTFSの24時超え便は前日の運行サービスとして検索する", () => {
+  const serviceCalendar = {
+    calendar: [{
+      service_id: "daily",
+      monday: "1",
+      tuesday: "1",
+      wednesday: "1",
+      thursday: "1",
+      friday: "1",
+      saturday: "1",
+      sunday: "1",
+      start_date: "20261108",
+      end_date: "20291107"
+    }],
+    calendarDates: []
+  };
+  const guide = {
+    route: { routeId: "route" },
+    destination: { id: "destination" },
+    boardingStop: { stopId: "stop" }
+  };
+  const scheduleData = {
+    serviceCalendar,
+    schedules: [{
+      routeId: "route",
+      destinationId: "destination",
+      boardingStopId: "stop",
+      scheduledTrips: [{
+        serviceId: "daily",
+        departureTimeSeconds: 24 * 3600 + 20 * 60,
+        arrivalTimeSeconds: 24 * 3600 + 45 * 60
+      }]
+    }]
+  };
+  const nextBus = getNextScheduledBus(
+    guide,
+    scheduleData,
+    new Date("2026-12-02T00:10:00+09:00")
+  );
+
+  assert.equal(nextBus.departureTime.toISOString(), "2026-12-01T15:20:00.000Z");
+  assert.equal(nextBus.arrivalTime.toISOString(), "2026-12-01T15:45:00.000Z");
+});
+
+test("calendar_datesの運休・臨時運行例外を通常カレンダーより優先する", () => {
+  const serviceCalendar = {
+    calendar: [{
+      service_id: "weekday",
+      monday: "1",
+      tuesday: "1",
+      wednesday: "1",
+      thursday: "1",
+      friday: "1",
+      saturday: "0",
+      sunday: "0",
+      start_date: "20261108",
+      end_date: "20291107"
+    }],
+    calendarDates: [
+      { service_id: "weekday", date: "20261201", exception_type: "2" },
+      { service_id: "special", date: "20261201", exception_type: "1" }
+    ]
+  };
+  const guide = {
+    route: { routeId: "route" },
+    destination: { id: "destination" },
+    boardingStop: { stopId: "stop" }
+  };
+  const scheduleData = {
+    serviceCalendar,
+    schedules: [{
+      routeId: "route",
+      destinationId: "destination",
+      boardingStopId: "stop",
+      scheduledTrips: [
+        { serviceId: "weekday", departureTimeSeconds: 7 * 3600, arrivalTimeSeconds: 7 * 3600 + 600 },
+        { serviceId: "special", departureTimeSeconds: 7 * 3600 + 1800, arrivalTimeSeconds: 7 * 3600 + 2400 }
+      ]
+    }]
+  };
+  const currentTime = new Date("2026-12-01T06:00:00+09:00");
+  const nextBus = getNextScheduledBus(guide, scheduleData, currentTime);
+  const followingBus = getNextScheduledBus(
+    guide,
+    scheduleData,
+    currentTime,
+    nextBus.departureTime
+  );
+
+  assert.equal(nextBus.departureTime.toISOString(), "2026-11-30T22:30:00.000Z");
+  assert.equal(followingBus.departureTime.toISOString(), "2026-12-01T22:00:00.000Z");
 });
 
 test("目的地と検証済み路線・停留所を結び付けて案内を作る", () => {
@@ -166,6 +310,18 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
       assert.equal(typeof stop.locationDescription, "string");
       assert.match(stop.locationUrl, /^https:\/\/tobus\.jp\//);
       assert.equal(guideForStop(destination, stop.stopId).headsignJa, stop.headsigns[0].headsignJa);
+      const stopSchedule = generatedScheduleData.schedules.find((schedule) =>
+        schedule.routeId === destination.routeId
+        && schedule.destinationId === destination.id
+        && schedule.boardingStopId === stop.stopId
+      );
+      assert.ok(stopSchedule, `${destination.nameJa}の時刻表が必要です`);
+      assert.equal(stopSchedule.scheduledTrips.length, stop.scheduledTripCount);
+      assert.ok(stopSchedule.scheduledTrips.every((trip) =>
+        Number.isFinite(trip.departureTimeSeconds)
+        && Number.isFinite(trip.arrivalTimeSeconds)
+        && trip.arrivalTimeSeconds > trip.departureTimeSeconds
+      ));
       assert.equal(stop.estimatedRideMinutes === null, stop.scheduledTripCount === 0);
       if (stop.estimatedRideMinutes !== null) {
         assert.ok(Number.isInteger(stop.estimatedRideMinutes));
@@ -236,6 +392,8 @@ test("画面文言を日本語と英語で取得できる", () => {
   assert.equal(getTranslation("en", "guideHeading"), "Find Your Bus");
   assert.equal(getTranslation("ja", "arrivalTimeLabel"), "到着予定時刻の目安");
   assert.equal(getTranslation("en", "arrivalTimeLabel"), "Estimated arrival time");
+  assert.equal(getTranslation("ja", "previousBusButton"), "前の時刻に戻す");
+  assert.equal(getTranslation("en", "previousBusButton"), "Show previous time");
   assert.equal(getTranslation("ja", "speakAlightingStop"), "停留所名を音声で聞く");
   assert.equal(
     getTranslation("ja", "speechStopUnavailable"),
@@ -306,6 +464,8 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="speech-status"[^>]*aria-live="polite"/);
   assert.match(htmlFile, /id="destination-list"/);
   assert.match(htmlFile, /id="bus-match-checkbox"/);
+  assert.match(htmlFile, /id="next-bus-button"[^>]*data-i18n="nextBusButton"/);
+  assert.match(htmlFile, /id="previous-bus-button"[^>]*data-i18n="previousBusButton"[^>]*disabled/);
   assert.match(htmlFile, /id="welcome-action-button"/);
   assert.match(htmlFile, /class="welcome-steps"/);
   assert.doesNotMatch(htmlFile, /journey-flow|journeyFlow/);
