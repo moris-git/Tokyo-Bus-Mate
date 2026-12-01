@@ -386,7 +386,7 @@ test("バスの乗り方ガイドは共通ヘッダーから開け、使用す�
   assert.equal([...htmlFile.matchAll(/src="\.\/images\/other\//g)].length, 4);
 });
 
-test("目的地検索は降車停留所名と表記ゆれも照合する", () => {
+test("目的地検索は目的地・降車停留所だけを照合し、乗車停留所は含めない", () => {
   const matches = (destinationId, query) => {
     const destination = generatedData.destinations.find((item) => item.id === destinationId);
     const route = generatedData.routes.find((item) => item.routeId === destination.routeId);
@@ -398,11 +398,16 @@ test("目的地検索は降車停留所名と表記ゆれも照合する", () =>
 
   assert.equal(matches("ueno-zoo", "上野公園山下"), true);
   assert.equal(matches("ueno-zoo", "yamashita ueno"), true);
-  assert.equal(matches("ueno-zoo", "asakusa itchome"), true);
+  assert.equal(matches("ueno-zoo", "asakusa itchome"), false);
   assert.equal(matches("kaminarimon", "浅草雷門"), true);
   assert.equal(matches("asakusa-shrine", "kaminarimon"), true);
   assert.equal(matches("ameyoko", "存在しない場所"), false);
   assert.equal(matches("ameyoko", ""), true);
+
+  const asakusaMatches = generatedData.destinations
+    .filter((destination) => matches(destination.id, "浅草"))
+    .map((destination) => destination.id);
+  assert.deepEqual(asakusaMatches, ["asakusa-shrine", "kaminarimon"]);
 });
 
 test("乗車停留所検索は日本語・ローマ字に一致し、空白区切りの語も照合する", () => {
@@ -488,6 +493,11 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   );
   assert.match(htmlFile, /id="nearby-stops-status"[^>]*aria-live="polite"/);
   assert.equal([...htmlFile.matchAll(/type="search"/g)].length, 1);
+  assert.match(
+    htmlFile,
+    /<label id="destination-search-label" class="search-label" for="destination-search" data-i18n="searchLabel">/
+  );
+  assert.doesNotMatch(htmlFile, /id="destination-search-label" class="visually-hidden"/);
   assert.doesNotMatch(htmlFile, /id="additional-headsigns"/);
   assert.match(
     htmlFile,

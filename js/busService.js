@@ -114,7 +114,7 @@ function matchesSearchValues(searchValues, query) {
 }
 
 /**
- * 目的地名・乗降停留所名に対して、区切りやローマ字のアクセントに寛容な検索を行います。
+ * 目的地名・降車停留所名に対して、区切りやローマ字のアクセントに寛容な検索を行います。
  *
  * @param {object} destination 目的地対応表の項目
  * @param {object | undefined} routeDestination GTFSから生成された目的地別路線データ
@@ -122,20 +122,15 @@ function matchesSearchValues(searchValues, query) {
  * @returns {boolean} 検索語に合致する目的地か
  */
 export function matchesDestinationQuery(destination, routeDestination, query) {
-  const stops = [
-    ...(routeDestination?.boardingStops ?? []),
-    routeDestination?.alightingStop
-  ].filter(Boolean);
+  const alightingStop = routeDestination?.alightingStop;
   const searchValues = [
     destination.nameJa,
     destination.nameEn,
     destination.alightingNameJa,
     destination.alightingNameRomanized,
-    ...stops.flatMap((stop) => [
-      stop.nameJa,
-      stop.nameEn,
-      stop.nameRomanized
-    ])
+    alightingStop?.nameJa,
+    alightingStop?.nameEn,
+    alightingStop?.nameRomanized
   ];
   return matchesSearchValues(searchValues, query);
 }

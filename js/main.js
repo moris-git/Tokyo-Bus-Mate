@@ -102,16 +102,50 @@ let homeSearchQuery = "";
 let boardingStopOptions = [];
 let currentLocation = null;
 let nearbyStopsStatusKey = "";
+let nearbyStopsRequestId = 0;
 
 // 選択中の言語で翻訳文を取得します。
 function text(key, values = {}) {
   return getTranslation(currentLanguage, key, values);
 }
 
+function updateSelectionIndicator(indicator, isSelected) {
+  indicator.classList.toggle("is-selected", isSelected);
+  indicator.replaceChildren();
+  if (isSelected) {
+    const check = document.createElement("span");
+    check.className = "selection-check";
+    check.setAttribute("aria-hidden", "true");
+    check.textContent = "✓";
+    indicator.append(check);
+  }
+
+  const label = document.createElement("span");
+  label.textContent = text(isSelected ? "selected" : "choose");
+  indicator.append(label);
+}
+
+function createSelectionIndicator(isSelected) {
+  const indicator = document.createElement("span");
+  indicator.className = "selection-indicator";
+  updateSelectionIndicator(indicator, isSelected);
+  return indicator;
+}
+
 function renderNearbyStopsStatus() {
   nearbyStopsStatus.textContent = nearbyStopsStatusKey
     ? text(nearbyStopsStatusKey)
     : "";
+}
+
+function resetNearbyStops() {
+  nearbyStopsRequestId += 1;
+  currentLocation = null;
+  nearbyStopsStatusKey = "";
+  nearbyStopsButton.disabled = false;
+  nearestStopDisplay.replaceChildren();
+  nearestStopDisplay.hidden = true;
+  renderNearbyStopsStatus();
 }
 
 function formatStopDistance(distance) {
@@ -289,13 +323,8 @@ function renderDestinations() {
     const englishName = document.createElement("span");
     englishName.className = "destination-name-en";
     englishName.textContent = destination.nameEn || destination.nameJa;
-    const selection = document.createElement("span");
-    selection.className = "destination-selection";
-    selection.textContent = destination.id === currentDestinationId
-      ? text("selected")
-      : text("choose");
-    content.append(japaneseName, englishName, selection);
-    card.append(image, content);
+    content.append(japaneseName, englishName);
+    card.append(image, content, createSelectionIndicator(destination.id === currentDestinationId));
     destinationList.append(card);
   }
 
@@ -388,10 +417,7 @@ function populateBoardingStops(selectedStopId = "") {
       }
     }
     option.append(thumbnail, copy);
-    const radio = document.createElement("span");
-    radio.className = "radio-mark";
-    radio.setAttribute("aria-hidden", "true");
-    option.append(radio);
+    option.append(createSelectionIndicator(stop.stopId === selectedStopId));
 
     const locationHint = document.createElement("div");
     locationHint.className = "stop-location-hint";
@@ -473,6 +499,10 @@ function renderBoardingStops() {
       }
     }
     button.setAttribute("aria-pressed", String(button.dataset.stopId === currentBoardingStopId));
+    updateSelectionIndicator(
+      button.querySelector(".selection-indicator"),
+      button.dataset.stopId === currentBoardingStopId
+    );
   });
   nearestStopDisplay.hidden = !nearestStopDisplay.querySelector(
     ".boarding-stop-card:not([hidden])"
@@ -748,6 +778,14 @@ function setScreen(screenName, moveFocus = true) {
     throw new Error(`画面が見つかりません: ${screenName}`);
   }
 
+  if (currentScreen === "boarding" && screenName !== "boarding") {
+    nearbyStopsRequestId += 1;
+    nearbyStopsButton.disabled = false;
+  }
+  if (screenName === "home") {
+    resetNearbyStops();
+  }
+
   // 降車画面を離れたら、読み上げが画面外で続かないよう音声キューを停止します。
   if (currentScreen === "aboard" && screenName !== "aboard" && supportsSpeechSynthesis()) {
     window.speechSynthesis.cancel();
@@ -882,11 +920,15 @@ nearbyStopsButton.addEventListener("click", () => {
     return;
   }
 
+  const requestId = ++nearbyStopsRequestId;
   nearbyStopsButton.disabled = true;
   nearbyStopsStatusKey = "nearbyStopsLocating";
   renderNearbyStopsStatus();
   navigator.geolocation.getCurrentPosition(
     (position) => {
+      if (requestId !== nearbyStopsRequestId) {
+        return;
+      }
       currentLocation = {
         latitude: position.coords.latitude,
         longitude: position.coords.longitude
@@ -897,6 +939,9 @@ nearbyStopsButton.addEventListener("click", () => {
       nearbyStopsButton.disabled = false;
     },
     (error) => {
+      if (requestId !== nearbyStopsRequestId) {
+        return;
+      }
       nearbyStopsStatusKey = error.code === 1
         ? "geolocationPermissionDenied"
         : error.code === 3
