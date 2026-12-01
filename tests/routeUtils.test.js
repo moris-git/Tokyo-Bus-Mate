@@ -460,6 +460,7 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.ok(aboardImageIndex < listenNoteIndex);
   assert.ok(listenNoteIndex < fareSummaryIndex);
   assert.ok(aboardHeadingIndex < fareSummaryIndex);
+  assert.match(htmlFile, /<img id="aboard-destination-art" class="destination-photo" alt="">/);
   assert.ok(routeStopListIndex > checkScreenIndex && routeStopListIndex < aboardScreenIndex);
   assert.doesNotMatch(htmlFile, /<details class="route-details"|class="trip-endpoints"/);
   assert.doesNotMatch(htmlFile, /id="check-ride-minutes"/);
@@ -470,6 +471,8 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="bus-match-checkbox"/);
   assert.match(htmlFile, /id="next-bus-button"[^>]*data-i18n="nextBusButton"/);
   assert.match(htmlFile, /id="previous-bus-button"[^>]*data-i18n="previousBusButton"[^>]*disabled/);
+  assert.match(htmlFile, /id="aboard-next-bus-button"[^>]*data-i18n="nextBusButton"/);
+  assert.match(htmlFile, /id="aboard-previous-bus-button"[^>]*data-i18n="previousBusButton"[^>]*disabled/);
   assert.match(htmlFile, /id="welcome-action-button"/);
   assert.match(htmlFile, /class="welcome-steps"/);
   assert.doesNotMatch(htmlFile, /journey-flow|journeyFlow/);

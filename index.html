@@ -167,13 +167,17 @@
           <button id="speak-alighting-soundwave" class="soundwave" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </button>
-          <div id="aboard-destination-art" class="destination-photo destination-art--ueno-zoo" role="img" aria-label="上野動物園のイメージ"></div>
+          <img id="aboard-destination-art" class="destination-photo" alt="">
           <aside class="listen-note"><span class="info-icon">i</span><p><strong data-i18n="listenForName">この停留所名を目印に</strong><small data-i18n="alightingHelp">車内表示やアナウンスと照らし合わせてください。</small></p></aside>
           <div class="fare-summary"><span data-i18n="fareInformation">運賃情報</span><strong id="fare-amount"></strong><small id="fare-note"></small></div>
           <div class="arrival-time">
             <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
             <strong id="aboard-arrival-time" aria-live="polite"></strong>
             <small id="aboard-arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
+            <div class="next-bus-controls">
+              <button id="aboard-previous-bus-button" class="secondary-button" type="button" data-i18n="previousBusButton" disabled>前の時刻に戻す</button>
+              <button id="aboard-next-bus-button" class="secondary-button" type="button" data-i18n="nextBusButton">次のバスを表示</button>
+            </div>
           </div>
           <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
         </section>
