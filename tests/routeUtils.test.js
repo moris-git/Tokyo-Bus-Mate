@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { isAlightingStopAfter } from "../js/routeUtils.js";
 import {
   getBoardingStopOptions,
@@ -121,7 +121,10 @@ test("適合便の行き先表示がなければ理由を付けて失敗する",
 });
 
 test("生成したGTFSデータで設定済みの全目的地と乗車停留所から案内できる", () => {
-  assert.equal(generatedData.destinations.length, 4);
+  assert.deepEqual(
+    generatedData.destinations.map((destination) => destination.id),
+    ["ueno-zoo", "ueno-station", "ameyoko", "asakusa-shrine", "kaminarimon"]
+  );
 
   const route = generatedData.routes[0];
   const allRouteStopIds = new Set();
@@ -182,6 +185,13 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
       ));
       assert.doesNotThrow(() => getBusGuide(generatedData, destination.id, stop.stopId));
     }
+  }
+});
+
+test("全目的地の写真パスがimages/spots内の画像を指している", async () => {
+  for (const destination of generatedData.destinations) {
+    assert.match(destination.image, /^images\/spots\/.+\.jpg$/);
+    await access(new URL(`../${destination.image}`, import.meta.url));
   }
 });
 
@@ -271,5 +281,6 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="bus-match-checkbox"/);
   assert.match(htmlFile, /id="welcome-action-button"/);
   assert.match(htmlFile, /class="welcome-steps"/);
+  assert.doesNotMatch(htmlFile, /journey-flow|journeyFlow/);
   assert.doesNotMatch(htmlFile, /class="bus-illustration"/);
 });

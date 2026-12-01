@@ -182,74 +182,6 @@ button {
   line-height: 1.65;
 }
 
-.journey-flow-section {
-  margin-top: 20px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: #f5f9fc;
-}
-
-.journey-flow-section .eyebrow {
-  margin-bottom: 10px;
-}
-
-.journey-flow {
-  display: flex;
-  flex-direction: column;
-  margin: 0;
-  padding: 0;
-  counter-reset: journey-step;
-  list-style: none;
-}
-
-.journey-flow li {
-  position: relative;
-  display: flex;
-  min-height: 32px;
-  align-items: center;
-  gap: 10px;
-  color: var(--color-muted);
-  counter-increment: journey-step;
-  font-size: 0.88rem;
-  line-height: 1.4;
-}
-
-.journey-flow li::before {
-  z-index: 1;
-  display: grid;
-  width: 22px;
-  height: 22px;
-  flex: 0 0 22px;
-  place-items: center;
-  border: 1px solid #b9c9d6;
-  border-radius: 50%;
-  color: var(--color-muted);
-  background: #f5f9fc;
-  content: counter(journey-step);
-  font-size: 0.72rem;
-  font-weight: 700;
-}
-
-.journey-flow li:not(:last-child)::after {
-  position: absolute;
-  top: 26px;
-  bottom: -6px;
-  left: 10px;
-  border-left: 1px solid #cbd8e2;
-  content: "";
-}
-
-.journey-flow li[aria-current="step"] {
-  color: #17243b;
-  font-weight: 700;
-}
-
-.journey-flow li[aria-current="step"]::before {
-  border-color: var(--color-primary);
-  color: #fff;
-  background: var(--color-primary);
-}
-
 .welcome-guide {
   padding-top: 24px;
 }
@@ -496,42 +428,19 @@ button {
   inset: 0;
   display: block;
   overflow: hidden;
-  background:
-    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
-    linear-gradient(180deg, #91c8e0 0 42%, #76a16a 42% 65%, #536f4c 65% 100%);
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
 }
 
-.destination-image.destination-art--ueno-zoo {
-  background:
-    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
-    radial-gradient(ellipse at 18% 53%, #315c3f 0 12%, transparent 13%),
-    radial-gradient(ellipse at 82% 48%, #426c4d 0 17%, transparent 18%),
-    linear-gradient(180deg, #91c8e0 0 42%, #76a16a 42% 65%, #536f4c 65% 100%);
-}
-
-.destination-image.destination-art--ueno-park {
-  background:
-    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
-    radial-gradient(circle at 22% 35%, #f6d2dc 0 8%, transparent 9%),
-    radial-gradient(circle at 34% 45%, #e8adbf 0 11%, transparent 12%),
-    radial-gradient(circle at 76% 34%, #f4c3d0 0 10%, transparent 11%),
-    linear-gradient(180deg, #8fc9e3 0 55%, #83a66b 55% 100%);
-}
-
-.destination-image.destination-art--ueno-station {
-  background:
-    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
-    linear-gradient(180deg, transparent 0 40%, #d2cabc 40% 72%, #766f62 72%),
-    repeating-linear-gradient(90deg, transparent 0 24px, rgba(97, 122, 132, 0.9) 24px 29px),
-    linear-gradient(180deg, #86c3df 0 100%);
-}
-
-.destination-image.destination-art--ueno-matsuzakaya {
-  background:
-    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
-    linear-gradient(180deg, transparent 0 31%, #d8cbb7 31% 73%, #927d69 73%),
-    repeating-linear-gradient(90deg, transparent 0 28px, rgba(118, 100, 82, 0.82) 28px 33px),
-    linear-gradient(180deg, #86c3df 0 100%);
+.destination-card::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 24%, rgba(12, 27, 38, 0.88) 100%);
+  content: "";
+  pointer-events: none;
 }
 
 .destination-card-content {
@@ -567,20 +476,6 @@ button {
   -webkit-box-orient: vertical;
   line-clamp: 2;
   -webkit-line-clamp: 2;
-}
-
-.destination-photo-note {
-  position: absolute;
-  z-index: 1;
-  top: 9px;
-  right: 9px;
-  padding: 4px 7px;
-  border: 1px solid rgba(255, 255, 255, 0.3);
-  border-radius: 999px;
-  color: #fff;
-  background: rgba(20, 39, 51, 0.58);
-  font-size: 0.64rem;
-  line-height: 1.2;
 }
 
 .destination-selection {

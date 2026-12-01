@@ -413,401 +413,6 @@
           }
         },
         {
-          "destinationId": "ueno-park",
-          "alightingStopId": "0133-09",
-          "alightingStop": {
-            "nameJa": "上野公園山下",
-            "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-            "nameRomanized": "Ueno-Koen-Yamashita"
-          },
-          "boardingStops": [
-            {
-              "stopId": "0032-04",
-              "nameJa": "浅草雷門",
-              "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
-              "nameRomanized": "Asakusa-Kaminarimon",
-              "stopSequence": 21,
-              "alightingStopSequence": 28,
-              "itineraryStops": [
-                {
-                  "stopId": "0032-04",
-                  "stopSequence": 21,
-                  "nameJa": "浅草雷門",
-                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
-                  "nameRomanized": "Asakusa-Kaminarimon"
-                },
-                {
-                  "stopId": "0038-03",
-                  "stopSequence": 22,
-                  "nameJa": "浅草一丁目",
-                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
-                  "nameRomanized": "Asakusa-Itchōme"
-                },
-                {
-                  "stopId": "0035-10",
-                  "stopSequence": 23,
-                  "nameJa": "浅草寿町",
-                  "nameEn": "Asakusa-Kotobukichō",
-                  "nameRomanized": "Asakusa-Kotobukichō"
-                },
-                {
-                  "stopId": "0396-02",
-                  "stopSequence": 24,
-                  "nameJa": "菊屋橋",
-                  "nameEn": "Kikuyabashi",
-                  "nameRomanized": "Kikuyabashi"
-                },
-                {
-                  "stopId": "1268-02",
-                  "stopSequence": 25,
-                  "nameJa": "東上野六丁目",
-                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
-                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
-                },
-                {
-                  "stopId": "0601-01",
-                  "stopSequence": 26,
-                  "nameJa": "下谷神社前",
-                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
-                  "nameRomanized": "Shitaya-Jinja"
-                },
-                {
-                  "stopId": "0131-05",
-                  "stopSequence": 27,
-                  "nameJa": "上野駅前",
-                  "nameEn": "Ueno Sta.",
-                  "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                }
-              ],
-              "headsigns": [
-                {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
-                }
-              ],
-              "estimatedRideMinutes": 11,
-              "scheduledTripCount": 114,
-              "orderedTripCount": 114
-            },
-            {
-              "stopId": "0038-03",
-              "nameJa": "浅草一丁目",
-              "nameEn": "Asakusa-Itchōme (Asakusa 1)",
-              "nameRomanized": "Asakusa-Itchōme",
-              "stopSequence": 22,
-              "alightingStopSequence": 28,
-              "itineraryStops": [
-                {
-                  "stopId": "0038-03",
-                  "stopSequence": 22,
-                  "nameJa": "浅草一丁目",
-                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
-                  "nameRomanized": "Asakusa-Itchōme"
-                },
-                {
-                  "stopId": "0035-10",
-                  "stopSequence": 23,
-                  "nameJa": "浅草寿町",
-                  "nameEn": "Asakusa-Kotobukichō",
-                  "nameRomanized": "Asakusa-Kotobukichō"
-                },
-                {
-                  "stopId": "0396-02",
-                  "stopSequence": 24,
-                  "nameJa": "菊屋橋",
-                  "nameEn": "Kikuyabashi",
-                  "nameRomanized": "Kikuyabashi"
-                },
-                {
-                  "stopId": "1268-02",
-                  "stopSequence": 25,
-                  "nameJa": "東上野六丁目",
-                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
-                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
-                },
-                {
-                  "stopId": "0601-01",
-                  "stopSequence": 26,
-                  "nameJa": "下谷神社前",
-                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
-                  "nameRomanized": "Shitaya-Jinja"
-                },
-                {
-                  "stopId": "0131-05",
-                  "stopSequence": 27,
-                  "nameJa": "上野駅前",
-                  "nameEn": "Ueno Sta.",
-                  "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                }
-              ],
-              "headsigns": [
-                {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
-                }
-              ],
-              "estimatedRideMinutes": 10,
-              "scheduledTripCount": 114,
-              "orderedTripCount": 114
-            },
-            {
-              "stopId": "0035-10",
-              "nameJa": "浅草寿町",
-              "nameEn": "Asakusa-Kotobukichō",
-              "nameRomanized": "Asakusa-Kotobukichō",
-              "stopSequence": 23,
-              "alightingStopSequence": 28,
-              "itineraryStops": [
-                {
-                  "stopId": "0035-10",
-                  "stopSequence": 23,
-                  "nameJa": "浅草寿町",
-                  "nameEn": "Asakusa-Kotobukichō",
-                  "nameRomanized": "Asakusa-Kotobukichō"
-                },
-                {
-                  "stopId": "0396-02",
-                  "stopSequence": 24,
-                  "nameJa": "菊屋橋",
-                  "nameEn": "Kikuyabashi",
-                  "nameRomanized": "Kikuyabashi"
-                },
-                {
-                  "stopId": "1268-02",
-                  "stopSequence": 25,
-                  "nameJa": "東上野六丁目",
-                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
-                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
-                },
-                {
-                  "stopId": "0601-01",
-                  "stopSequence": 26,
-                  "nameJa": "下谷神社前",
-                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
-                  "nameRomanized": "Shitaya-Jinja"
-                },
-                {
-                  "stopId": "0131-05",
-                  "stopSequence": 27,
-                  "nameJa": "上野駅前",
-                  "nameEn": "Ueno Sta.",
-                  "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                }
-              ],
-              "headsigns": [
-                {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
-                }
-              ],
-              "estimatedRideMinutes": 6,
-              "scheduledTripCount": 114,
-              "orderedTripCount": 114
-            },
-            {
-              "stopId": "0396-02",
-              "nameJa": "菊屋橋",
-              "nameEn": "Kikuyabashi",
-              "nameRomanized": "Kikuyabashi",
-              "stopSequence": 24,
-              "alightingStopSequence": 28,
-              "itineraryStops": [
-                {
-                  "stopId": "0396-02",
-                  "stopSequence": 24,
-                  "nameJa": "菊屋橋",
-                  "nameEn": "Kikuyabashi",
-                  "nameRomanized": "Kikuyabashi"
-                },
-                {
-                  "stopId": "1268-02",
-                  "stopSequence": 25,
-                  "nameJa": "東上野六丁目",
-                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
-                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
-                },
-                {
-                  "stopId": "0601-01",
-                  "stopSequence": 26,
-                  "nameJa": "下谷神社前",
-                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
-                  "nameRomanized": "Shitaya-Jinja"
-                },
-                {
-                  "stopId": "0131-05",
-                  "stopSequence": 27,
-                  "nameJa": "上野駅前",
-                  "nameEn": "Ueno Sta.",
-                  "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                }
-              ],
-              "headsigns": [
-                {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
-                }
-              ],
-              "estimatedRideMinutes": 5,
-              "scheduledTripCount": 114,
-              "orderedTripCount": 114
-            },
-            {
-              "stopId": "1268-02",
-              "nameJa": "東上野六丁目",
-              "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
-              "nameRomanized": "Higashi-Ueno-Rokuchōme",
-              "stopSequence": 25,
-              "alightingStopSequence": 28,
-              "itineraryStops": [
-                {
-                  "stopId": "1268-02",
-                  "stopSequence": 25,
-                  "nameJa": "東上野六丁目",
-                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
-                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
-                },
-                {
-                  "stopId": "0601-01",
-                  "stopSequence": 26,
-                  "nameJa": "下谷神社前",
-                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
-                  "nameRomanized": "Shitaya-Jinja"
-                },
-                {
-                  "stopId": "0131-05",
-                  "stopSequence": 27,
-                  "nameJa": "上野駅前",
-                  "nameEn": "Ueno Sta.",
-                  "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                }
-              ],
-              "headsigns": [
-                {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
-                }
-              ],
-              "estimatedRideMinutes": 4,
-              "scheduledTripCount": 114,
-              "orderedTripCount": 114
-            },
-            {
-              "stopId": "0601-01",
-              "nameJa": "下谷神社前",
-              "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
-              "nameRomanized": "Shitaya-Jinja",
-              "stopSequence": 26,
-              "alightingStopSequence": 28,
-              "itineraryStops": [
-                {
-                  "stopId": "0601-01",
-                  "stopSequence": 26,
-                  "nameJa": "下谷神社前",
-                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
-                  "nameRomanized": "Shitaya-Jinja"
-                },
-                {
-                  "stopId": "0131-05",
-                  "stopSequence": 27,
-                  "nameJa": "上野駅前",
-                  "nameEn": "Ueno Sta.",
-                  "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                }
-              ],
-              "headsigns": [
-                {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
-                }
-              ],
-              "estimatedRideMinutes": 3,
-              "scheduledTripCount": 114,
-              "orderedTripCount": 114
-            },
-            {
-              "stopId": "0131-05",
-              "nameJa": "上野駅前",
-              "nameEn": "Ueno Sta.",
-              "nameRomanized": "Ueno Sta.",
-              "stopSequence": 27,
-              "alightingStopSequence": 28,
-              "itineraryStops": [
-                {
-                  "stopId": "0131-05",
-                  "stopSequence": 27,
-                  "nameJa": "上野駅前",
-                  "nameEn": "Ueno Sta.",
-                  "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                }
-              ],
-              "headsigns": [
-                {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
-                }
-              ],
-              "estimatedRideMinutes": null,
-              "scheduledTripCount": 0,
-              "orderedTripCount": 114
-            }
-          ],
-          "verification": {
-            "feedStartDate": "20261108",
-            "feedEndDate": "20291107",
-            "feedVersion": "20261108_030809",
-            "activeServiceTripCount": 42
-          }
-        },
-        {
           "destinationId": "ueno-station",
           "alightingStopId": "0131-05",
           "alightingStop": {
@@ -1128,12 +733,12 @@
           }
         },
         {
-          "destinationId": "ueno-matsuzakaya",
-          "alightingStopId": "2000-10",
+          "destinationId": "ameyoko",
+          "alightingStopId": "0131-05",
           "alightingStop": {
-            "nameJa": "上野松坂屋前",
-            "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-            "nameRomanized": "Ueno-Matsuzakaya-mae"
+            "nameJa": "上野駅前",
+            "nameEn": "Ueno Sta.",
+            "nameRomanized": "Ueno-Ekimae"
           },
           "boardingStops": [
             {
@@ -1142,7 +747,7 @@
               "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
               "nameRomanized": "Asakusa-Kaminarimon",
               "stopSequence": 21,
-              "alightingStopSequence": 29,
+              "alightingStopSequence": 27,
               "itineraryStops": [
                 {
                   "stopId": "0032-04",
@@ -1192,20 +797,6 @@
                   "nameJa": "上野駅前",
                   "nameEn": "Ueno Sta.",
                   "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                },
-                {
-                  "stopId": "2000-10",
-                  "stopSequence": 29,
-                  "nameJa": "上野松坂屋前",
-                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-                  "nameRomanized": "Ueno-Matsuzakaya"
                 }
               ],
               "headsigns": [
@@ -1214,7 +805,7 @@
                   "tripCount": 114
                 }
               ],
-              "estimatedRideMinutes": 16,
+              "estimatedRideMinutes": 11,
               "scheduledTripCount": 114,
               "orderedTripCount": 114
             },
@@ -1224,7 +815,7 @@
               "nameEn": "Asakusa-Itchōme (Asakusa 1)",
               "nameRomanized": "Asakusa-Itchōme",
               "stopSequence": 22,
-              "alightingStopSequence": 29,
+              "alightingStopSequence": 27,
               "itineraryStops": [
                 {
                   "stopId": "0038-03",
@@ -1267,20 +858,6 @@
                   "nameJa": "上野駅前",
                   "nameEn": "Ueno Sta.",
                   "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                },
-                {
-                  "stopId": "2000-10",
-                  "stopSequence": 29,
-                  "nameJa": "上野松坂屋前",
-                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-                  "nameRomanized": "Ueno-Matsuzakaya"
                 }
               ],
               "headsigns": [
@@ -1289,7 +866,7 @@
                   "tripCount": 114
                 }
               ],
-              "estimatedRideMinutes": 15,
+              "estimatedRideMinutes": 10,
               "scheduledTripCount": 114,
               "orderedTripCount": 114
             },
@@ -1299,7 +876,7 @@
               "nameEn": "Asakusa-Kotobukichō",
               "nameRomanized": "Asakusa-Kotobukichō",
               "stopSequence": 23,
-              "alightingStopSequence": 29,
+              "alightingStopSequence": 27,
               "itineraryStops": [
                 {
                   "stopId": "0035-10",
@@ -1335,20 +912,6 @@
                   "nameJa": "上野駅前",
                   "nameEn": "Ueno Sta.",
                   "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                },
-                {
-                  "stopId": "2000-10",
-                  "stopSequence": 29,
-                  "nameJa": "上野松坂屋前",
-                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-                  "nameRomanized": "Ueno-Matsuzakaya"
                 }
               ],
               "headsigns": [
@@ -1357,7 +920,7 @@
                   "tripCount": 114
                 }
               ],
-              "estimatedRideMinutes": 11,
+              "estimatedRideMinutes": 6,
               "scheduledTripCount": 114,
               "orderedTripCount": 114
             },
@@ -1367,7 +930,7 @@
               "nameEn": "Kikuyabashi",
               "nameRomanized": "Kikuyabashi",
               "stopSequence": 24,
-              "alightingStopSequence": 29,
+              "alightingStopSequence": 27,
               "itineraryStops": [
                 {
                   "stopId": "0396-02",
@@ -1396,20 +959,6 @@
                   "nameJa": "上野駅前",
                   "nameEn": "Ueno Sta.",
                   "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                },
-                {
-                  "stopId": "2000-10",
-                  "stopSequence": 29,
-                  "nameJa": "上野松坂屋前",
-                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-                  "nameRomanized": "Ueno-Matsuzakaya"
                 }
               ],
               "headsigns": [
@@ -1418,7 +967,7 @@
                   "tripCount": 114
                 }
               ],
-              "estimatedRideMinutes": 10,
+              "estimatedRideMinutes": 5,
               "scheduledTripCount": 114,
               "orderedTripCount": 114
             },
@@ -1428,7 +977,7 @@
               "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
               "nameRomanized": "Higashi-Ueno-Rokuchōme",
               "stopSequence": 25,
-              "alightingStopSequence": 29,
+              "alightingStopSequence": 27,
               "itineraryStops": [
                 {
                   "stopId": "1268-02",
@@ -1450,20 +999,6 @@
                   "nameJa": "上野駅前",
                   "nameEn": "Ueno Sta.",
                   "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                },
-                {
-                  "stopId": "2000-10",
-                  "stopSequence": 29,
-                  "nameJa": "上野松坂屋前",
-                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-                  "nameRomanized": "Ueno-Matsuzakaya"
                 }
               ],
               "headsigns": [
@@ -1472,7 +1007,7 @@
                   "tripCount": 114
                 }
               ],
-              "estimatedRideMinutes": 9,
+              "estimatedRideMinutes": 4,
               "scheduledTripCount": 114,
               "orderedTripCount": 114
             },
@@ -1482,7 +1017,7 @@
               "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
               "nameRomanized": "Shitaya-Jinja",
               "stopSequence": 26,
-              "alightingStopSequence": 29,
+              "alightingStopSequence": 27,
               "itineraryStops": [
                 {
                   "stopId": "0601-01",
@@ -1497,26 +1032,440 @@
                   "nameJa": "上野駅前",
                   "nameEn": "Ueno Sta.",
                   "nameRomanized": "Ueno Sta."
-                },
-                {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
-                },
-                {
-                  "stopId": "2000-10",
-                  "stopSequence": 29,
-                  "nameJa": "上野松坂屋前",
-                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-                  "nameRomanized": "Ueno-Matsuzakaya"
                 }
               ],
               "headsigns": [
                 {
                   "headsignJa": "上野松坂屋前",
                   "tripCount": 114
+                }
+              ],
+              "estimatedRideMinutes": 3,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            }
+          ],
+          "verification": {
+            "feedStartDate": "20261108",
+            "feedEndDate": "20291107",
+            "feedVersion": "20261108_030809",
+            "activeServiceTripCount": 42
+          }
+        },
+        {
+          "destinationId": "asakusa-shrine",
+          "alightingStopId": "0032-01",
+          "alightingStop": {
+            "nameJa": "浅草雷門",
+            "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+            "nameRomanized": "Asakusa-Kaminarimon"
+          },
+          "boardingStops": [
+            {
+              "stopId": "2000-07",
+              "nameJa": "上野松坂屋前",
+              "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
+              "nameRomanized": "Ueno-Matsuzakaya",
+              "stopSequence": 1,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "2000-07",
+                  "stopSequence": 1,
+                  "nameJa": "上野松坂屋前",
+                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
+                  "nameRomanized": "Ueno-Matsuzakaya"
+                },
+                {
+                  "stopId": "0133-08",
+                  "stopSequence": 2,
+                  "nameJa": "上野公園山下",
+                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
+                  "nameRomanized": "Ueno-Kōen-Yamashita"
+                },
+                {
+                  "stopId": "0131-02",
+                  "stopSequence": 3,
+                  "nameJa": "上野駅前",
+                  "nameEn": "Ueno Sta.",
+                  "nameRomanized": "Ueno Sta."
+                },
+                {
+                  "stopId": "0601-02",
+                  "stopSequence": 4,
+                  "nameJa": "下谷神社前",
+                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+                  "nameRomanized": "Shitaya-Jinja"
+                },
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 16,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0133-08",
+              "nameJa": "上野公園山下",
+              "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
+              "nameRomanized": "Ueno-Kōen-Yamashita",
+              "stopSequence": 2,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0133-08",
+                  "stopSequence": 2,
+                  "nameJa": "上野公園山下",
+                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
+                  "nameRomanized": "Ueno-Kōen-Yamashita"
+                },
+                {
+                  "stopId": "0131-02",
+                  "stopSequence": 3,
+                  "nameJa": "上野駅前",
+                  "nameEn": "Ueno Sta.",
+                  "nameRomanized": "Ueno Sta."
+                },
+                {
+                  "stopId": "0601-02",
+                  "stopSequence": 4,
+                  "nameJa": "下谷神社前",
+                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+                  "nameRomanized": "Shitaya-Jinja"
+                },
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 15,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0131-02",
+              "nameJa": "上野駅前",
+              "nameEn": "Ueno Sta.",
+              "nameRomanized": "Ueno Sta.",
+              "stopSequence": 3,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0131-02",
+                  "stopSequence": 3,
+                  "nameJa": "上野駅前",
+                  "nameEn": "Ueno Sta.",
+                  "nameRomanized": "Ueno Sta."
+                },
+                {
+                  "stopId": "0601-02",
+                  "stopSequence": 4,
+                  "nameJa": "下谷神社前",
+                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+                  "nameRomanized": "Shitaya-Jinja"
+                },
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 12,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0601-02",
+              "nameJa": "下谷神社前",
+              "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+              "nameRomanized": "Shitaya-Jinja",
+              "stopSequence": 4,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0601-02",
+                  "stopSequence": 4,
+                  "nameJa": "下谷神社前",
+                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+                  "nameRomanized": "Shitaya-Jinja"
+                },
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 11,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "1268-01",
+              "nameJa": "東上野六丁目",
+              "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+              "nameRomanized": "Higashi-Ueno-Rokuchōme",
+              "stopSequence": 5,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 10,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0396-01",
+              "nameJa": "菊屋橋",
+              "nameEn": "Kikuyabashi",
+              "nameRomanized": "Kikuyabashi",
+              "stopSequence": 6,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
                 }
               ],
               "estimatedRideMinutes": 8,
@@ -1524,75 +1473,592 @@
               "orderedTripCount": 114
             },
             {
-              "stopId": "0131-05",
-              "nameJa": "上野駅前",
-              "nameEn": "Ueno Sta.",
-              "nameRomanized": "Ueno Sta.",
-              "stopSequence": 27,
-              "alightingStopSequence": 29,
+              "stopId": "0035-06",
+              "nameJa": "浅草寿町",
+              "nameEn": "Asakusa-Kotobukichō",
+              "nameRomanized": "Asakusa-Kotobukichō",
+              "stopSequence": 7,
+              "alightingStopSequence": 9,
               "itineraryStops": [
                 {
-                  "stopId": "0131-05",
-                  "stopSequence": 27,
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 3,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0038-02",
+              "nameJa": "浅草一丁目",
+              "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+              "nameRomanized": "Asakusa-Itchōme",
+              "stopSequence": 8,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 2,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            }
+          ],
+          "verification": {
+            "feedStartDate": "20261108",
+            "feedEndDate": "20291107",
+            "feedVersion": "20261108_030809",
+            "activeServiceTripCount": 42
+          }
+        },
+        {
+          "destinationId": "kaminarimon",
+          "alightingStopId": "0032-01",
+          "alightingStop": {
+            "nameJa": "浅草雷門",
+            "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+            "nameRomanized": "Asakusa-Kaminarimon"
+          },
+          "boardingStops": [
+            {
+              "stopId": "2000-07",
+              "nameJa": "上野松坂屋前",
+              "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
+              "nameRomanized": "Ueno-Matsuzakaya",
+              "stopSequence": 1,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "2000-07",
+                  "stopSequence": 1,
+                  "nameJa": "上野松坂屋前",
+                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
+                  "nameRomanized": "Ueno-Matsuzakaya"
+                },
+                {
+                  "stopId": "0133-08",
+                  "stopSequence": 2,
+                  "nameJa": "上野公園山下",
+                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
+                  "nameRomanized": "Ueno-Kōen-Yamashita"
+                },
+                {
+                  "stopId": "0131-02",
+                  "stopSequence": 3,
                   "nameJa": "上野駅前",
                   "nameEn": "Ueno Sta.",
                   "nameRomanized": "Ueno Sta."
                 },
                 {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
-                  "nameJa": "上野公園山下",
-                  "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
-                  "nameRomanized": "Ueno-Kōen-Yamashita"
+                  "stopId": "0601-02",
+                  "stopSequence": 4,
+                  "nameJa": "下谷神社前",
+                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+                  "nameRomanized": "Shitaya-Jinja"
                 },
                 {
-                  "stopId": "2000-10",
-                  "stopSequence": 29,
-                  "nameJa": "上野松坂屋前",
-                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-                  "nameRomanized": "Ueno-Matsuzakaya"
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
                 }
               ],
               "headsigns": [
                 {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
                 }
               ],
-              "estimatedRideMinutes": 5,
+              "estimatedRideMinutes": 16,
               "scheduledTripCount": 114,
               "orderedTripCount": 114
             },
             {
-              "stopId": "0133-09",
+              "stopId": "0133-08",
               "nameJa": "上野公園山下",
               "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
               "nameRomanized": "Ueno-Kōen-Yamashita",
-              "stopSequence": 28,
-              "alightingStopSequence": 29,
+              "stopSequence": 2,
+              "alightingStopSequence": 9,
               "itineraryStops": [
                 {
-                  "stopId": "0133-09",
-                  "stopSequence": 28,
+                  "stopId": "0133-08",
+                  "stopSequence": 2,
                   "nameJa": "上野公園山下",
                   "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
                   "nameRomanized": "Ueno-Kōen-Yamashita"
                 },
                 {
-                  "stopId": "2000-10",
-                  "stopSequence": 29,
-                  "nameJa": "上野松坂屋前",
-                  "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
-                  "nameRomanized": "Ueno-Matsuzakaya"
+                  "stopId": "0131-02",
+                  "stopSequence": 3,
+                  "nameJa": "上野駅前",
+                  "nameEn": "Ueno Sta.",
+                  "nameRomanized": "Ueno Sta."
+                },
+                {
+                  "stopId": "0601-02",
+                  "stopSequence": 4,
+                  "nameJa": "下谷神社前",
+                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+                  "nameRomanized": "Shitaya-Jinja"
+                },
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
                 }
               ],
               "headsigns": [
                 {
-                  "headsignJa": "上野松坂屋前",
-                  "tripCount": 114
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
                 }
               ],
-              "estimatedRideMinutes": 5,
+              "estimatedRideMinutes": 15,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0131-02",
+              "nameJa": "上野駅前",
+              "nameEn": "Ueno Sta.",
+              "nameRomanized": "Ueno Sta.",
+              "stopSequence": 3,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0131-02",
+                  "stopSequence": 3,
+                  "nameJa": "上野駅前",
+                  "nameEn": "Ueno Sta.",
+                  "nameRomanized": "Ueno Sta."
+                },
+                {
+                  "stopId": "0601-02",
+                  "stopSequence": 4,
+                  "nameJa": "下谷神社前",
+                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+                  "nameRomanized": "Shitaya-Jinja"
+                },
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 12,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0601-02",
+              "nameJa": "下谷神社前",
+              "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+              "nameRomanized": "Shitaya-Jinja",
+              "stopSequence": 4,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0601-02",
+                  "stopSequence": 4,
+                  "nameJa": "下谷神社前",
+                  "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
+                  "nameRomanized": "Shitaya-Jinja"
+                },
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 11,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "1268-01",
+              "nameJa": "東上野六丁目",
+              "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+              "nameRomanized": "Higashi-Ueno-Rokuchōme",
+              "stopSequence": 5,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "1268-01",
+                  "stopSequence": 5,
+                  "nameJa": "東上野六丁目",
+                  "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
+                  "nameRomanized": "Higashi-Ueno-Rokuchōme"
+                },
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 10,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0396-01",
+              "nameJa": "菊屋橋",
+              "nameEn": "Kikuyabashi",
+              "nameRomanized": "Kikuyabashi",
+              "stopSequence": 6,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0396-01",
+                  "stopSequence": 6,
+                  "nameJa": "菊屋橋",
+                  "nameEn": "Kikuyabashi",
+                  "nameRomanized": "Kikuyabashi"
+                },
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 8,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0035-06",
+              "nameJa": "浅草寿町",
+              "nameEn": "Asakusa-Kotobukichō",
+              "nameRomanized": "Asakusa-Kotobukichō",
+              "stopSequence": 7,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0035-06",
+                  "stopSequence": 7,
+                  "nameJa": "浅草寿町",
+                  "nameEn": "Asakusa-Kotobukichō",
+                  "nameRomanized": "Asakusa-Kotobukichō"
+                },
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 3,
+              "scheduledTripCount": 114,
+              "orderedTripCount": 114
+            },
+            {
+              "stopId": "0038-02",
+              "nameJa": "浅草一丁目",
+              "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+              "nameRomanized": "Asakusa-Itchōme",
+              "stopSequence": 8,
+              "alightingStopSequence": 9,
+              "itineraryStops": [
+                {
+                  "stopId": "0038-02",
+                  "stopSequence": 8,
+                  "nameJa": "浅草一丁目",
+                  "nameEn": "Asakusa-Itchōme (Asakusa 1)",
+                  "nameRomanized": "Asakusa-Itchōme"
+                },
+                {
+                  "stopId": "0032-01",
+                  "stopSequence": 9,
+                  "nameJa": "浅草雷門",
+                  "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
+                  "nameRomanized": "Asakusa-Kaminarimon"
+                }
+              ],
+              "headsigns": [
+                {
+                  "headsignJa": "平井駅前",
+                  "tripCount": 110
+                },
+                {
+                  "headsignJa": "東墨田二丁目",
+                  "tripCount": 4
+                }
+              ],
+              "estimatedRideMinutes": 2,
               "scheduledTripCount": 114,
               "orderedTripCount": 114
             }
