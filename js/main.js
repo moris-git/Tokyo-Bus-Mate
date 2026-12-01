@@ -102,6 +102,7 @@ let homeSearchQuery = "";
 let boardingStopOptions = [];
 let currentLocation = null;
 let nearbyStopsStatusKey = "";
+let nearbyStopsRequestId = 0;
 
 // 選択中の言語で翻訳文を取得します。
 function text(key, values = {}) {
@@ -112,6 +113,16 @@ function renderNearbyStopsStatus() {
   nearbyStopsStatus.textContent = nearbyStopsStatusKey
     ? text(nearbyStopsStatusKey)
     : "";
+}
+
+function resetNearbyStops() {
+  nearbyStopsRequestId += 1;
+  currentLocation = null;
+  nearbyStopsStatusKey = "";
+  nearbyStopsButton.disabled = false;
+  nearestStopDisplay.replaceChildren();
+  nearestStopDisplay.hidden = true;
+  renderNearbyStopsStatus();
 }
 
 function formatStopDistance(distance) {
@@ -748,6 +759,14 @@ function setScreen(screenName, moveFocus = true) {
     throw new Error(`画面が見つかりません: ${screenName}`);
   }
 
+  if (currentScreen === "boarding" && screenName !== "boarding") {
+    nearbyStopsRequestId += 1;
+    nearbyStopsButton.disabled = false;
+  }
+  if (screenName === "home") {
+    resetNearbyStops();
+  }
+
   // 降車画面を離れたら、読み上げが画面外で続かないよう音声キューを停止します。
   if (currentScreen === "aboard" && screenName !== "aboard" && supportsSpeechSynthesis()) {
     window.speechSynthesis.cancel();
@@ -882,11 +901,15 @@ nearbyStopsButton.addEventListener("click", () => {
     return;
   }
 
+  const requestId = ++nearbyStopsRequestId;
   nearbyStopsButton.disabled = true;
   nearbyStopsStatusKey = "nearbyStopsLocating";
   renderNearbyStopsStatus();
   navigator.geolocation.getCurrentPosition(
     (position) => {
+      if (requestId !== nearbyStopsRequestId) {
+        return;
+      }
       currentLocation = {
         latitude: position.coords.latitude,
         longitude: position.coords.longitude
@@ -897,6 +920,9 @@ nearbyStopsButton.addEventListener("click", () => {
       nearbyStopsButton.disabled = false;
     },
     (error) => {
+      if (requestId !== nearbyStopsRequestId) {
+        return;
+      }
       nearbyStopsStatusKey = error.code === 1
         ? "geolocationPermissionDenied"
         : error.code === 3
