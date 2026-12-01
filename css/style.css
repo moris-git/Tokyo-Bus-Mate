@@ -903,6 +903,11 @@ button {
   height: 30px;
 }
 
+.boarding-stop-card.is-right-column .stop-location-hint {
+  right: 10px;
+  left: auto;
+}
+
 .stop-location-toggle {
   position: relative;
   display: grid;
@@ -944,6 +949,11 @@ button {
   transform: translateY(4px);
   transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
   visibility: hidden;
+}
+
+.boarding-stop-card.is-right-column .stop-location-tooltip {
+  right: 0;
+  left: auto;
 }
 
 .stop-location-hint:hover .stop-location-tooltip,

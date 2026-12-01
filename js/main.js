@@ -447,13 +447,22 @@ function renderBoardingStops() {
     boardingStopOptions.map((stop) => [stop.stopId, stop])
   );
   let visibleCount = 0;
+  let visibleColumnIndex = 0;
   cards.forEach((card) => {
     const button = card.querySelector(".boarding-stop-option");
     const stop = stopsById.get(button.dataset.stopId);
     const matches = stop && matchesBoardingStopQuery(stop, destinationSearch.value);
     card.hidden = !matches;
+    const isNearestStop = card.classList.contains("is-nearest");
+    card.classList.toggle(
+      "is-right-column",
+      Boolean(matches && !isNearestStop && visibleColumnIndex % 2 === 1)
+    );
     if (matches) {
       visibleCount += 1;
+      if (!isNearestStop) {
+        visibleColumnIndex += 1;
+      }
     }
     button.setAttribute("aria-pressed", String(button.dataset.stopId === currentBoardingStopId));
   });
