@@ -349,6 +349,17 @@ test("全目的地の写真パスがimages/spots内の画像を指している",
   }
 });
 
+test("バスの乗り方ガイドは共通ヘッダーから開け、使用する写真が存在する", async () => {
+  assert.equal([...htmlFile.matchAll(/data-ride-guide-open/g)].length, 2);
+  assert.equal([...htmlFile.matchAll(/data-i18n="rideGuideButton"/g)].length, 2);
+  assert.match(htmlFile, /<dialog id="ride-guide-dialog"/);
+  assert.match(htmlFile, /id="ride-guide-close"/);
+  for (const match of htmlFile.matchAll(/src="\.\/(images\/other\/[^"]+)"/g)) {
+    await access(new URL(`../${match[1]}`, import.meta.url));
+  }
+  assert.equal([...htmlFile.matchAll(/src="\.\/images\/other\//g)].length, 4);
+});
+
 test("目的地検索は降車停留所名と表記ゆれも照合する", () => {
   const matches = (destinationId, query) => {
     const destination = generatedData.destinations.find((item) => item.id === destinationId);
@@ -450,12 +461,17 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   const aboardArrivalTimeIndex = htmlFile.indexOf('id="aboard-arrival-time"');
   const listenNoteIndex = htmlFile.indexOf('class="listen-note"');
   const aboardHeadingIndex = htmlFile.indexOf('id="aboard-heading"');
+  const aboardImageIndex = htmlFile.indexOf('id="aboard-destination-art"');
+  const fareSummaryIndex = htmlFile.indexOf('class="fare-summary"');
   const completeScreenIndex = htmlFile.indexOf('id="screen-complete"');
   const routeStopListIndex = htmlFile.indexOf('id="route-stop-list"');
   assert.ok(arrivalTimeIndex > checkScreenIndex && arrivalTimeIndex < aboardScreenIndex);
   assert.ok(aboardArrivalTimeIndex > aboardScreenIndex && aboardArrivalTimeIndex < completeScreenIndex);
-  assert.ok(listenNoteIndex > htmlFile.indexOf('id="aboard-destination-art"'));
-  assert.ok(listenNoteIndex < aboardHeadingIndex);
+  assert.ok(aboardHeadingIndex > aboardScreenIndex && aboardHeadingIndex < aboardImageIndex);
+  assert.ok(aboardImageIndex < listenNoteIndex);
+  assert.ok(listenNoteIndex < fareSummaryIndex);
+  assert.ok(aboardHeadingIndex < fareSummaryIndex);
+  assert.match(htmlFile, /<img id="aboard-destination-art" class="destination-photo" alt="">/);
   assert.ok(routeStopListIndex > checkScreenIndex && routeStopListIndex < aboardScreenIndex);
   assert.doesNotMatch(htmlFile, /<details class="route-details"|class="trip-endpoints"/);
   assert.doesNotMatch(htmlFile, /id="check-ride-minutes"/);
@@ -466,6 +482,8 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="bus-match-checkbox"/);
   assert.match(htmlFile, /id="next-bus-button"[^>]*data-i18n="nextBusButton"/);
   assert.match(htmlFile, /id="previous-bus-button"[^>]*data-i18n="previousBusButton"[^>]*disabled/);
+  assert.match(htmlFile, /id="aboard-next-bus-button"[^>]*data-i18n="nextBusButton"/);
+  assert.match(htmlFile, /id="aboard-previous-bus-button"[^>]*data-i18n="previousBusButton"[^>]*disabled/);
   assert.match(htmlFile, /id="welcome-action-button"/);
   assert.match(htmlFile, /class="welcome-steps"/);
   assert.doesNotMatch(htmlFile, /journey-flow|journeyFlow/);

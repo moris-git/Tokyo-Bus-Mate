@@ -32,10 +32,18 @@ const homeActionButton = document.querySelector("#home-action-button");
 const flowActionButton = document.querySelector("#flow-action-button");
 const flowActionLabel = document.querySelector("#flow-action-label");
 const busMatchCheckbox = document.querySelector("#bus-match-checkbox");
-const nextBusButton = document.querySelector("#next-bus-button");
-const previousBusButton = document.querySelector("#previous-bus-button");
+const nextBusButtons = [
+  document.querySelector("#next-bus-button"),
+  document.querySelector("#aboard-next-bus-button")
+];
+const previousBusButtons = [
+  document.querySelector("#previous-bus-button"),
+  document.querySelector("#aboard-previous-bus-button")
+];
 const speakAlightingSoundwave = document.querySelector("#speak-alighting-soundwave");
 const speechStatus = document.querySelector("#speech-status");
+const rideGuideDialog = document.querySelector("#ride-guide-dialog");
+const rideGuideCloseButton = document.querySelector("#ride-guide-close");
 const screenNames = ["welcome", "home", "boarding", "check", "aboard", "complete"];
 const stepByScreen = { home: 1, boarding: 2, check: 3, aboard: 4, complete: 5 };
 const destinationArt = {
@@ -451,19 +459,14 @@ function renderGuide() {
   document.querySelector("#aboard-arrival-time").textContent = formattedArrivalTime;
   document.querySelector("#arrival-time-note").textContent = arrivalTimeNote;
   document.querySelector("#aboard-arrival-time-note").textContent = arrivalTimeNote;
-  previousBusButton.disabled = previousArrivalStates.length === 0;
+  previousBusButtons.forEach((button) => {
+    button.disabled = previousArrivalStates.length === 0;
+  });
   const art = document.querySelector("#aboard-destination-art");
-  art.className = `destination-photo destination-art--${destination.id}`;
-  art.replaceChildren();
-  const subject = document.createElement("span");
-  subject.className = "art-subject";
-  subject.setAttribute("aria-hidden", "true");
-  subject.textContent = destinationArt[destination.id] ?? "📍";
-  art.append(subject);
-  art.setAttribute(
-    "aria-label",
-    currentLanguage === "en" ? `${destination.nameEn} illustration` : `${destination.nameJa}のイメージ`
-  );
+  art.src = `./${destination.image}`;
+  art.alt = currentLanguage === "en"
+    ? `${destination.nameEn} photo`
+    : `${destination.nameJa}の写真`;
   const primaryAlightingName = currentLanguage === "en"
     ? getRomanizedStopName(alightingStop)
     : alightingStop.nameJa;
@@ -736,7 +739,9 @@ function openBusCheck() {
     selectedNextBus = null;
     nextBusSearchAttempted = false;
     previousArrivalStates = [];
-    previousBusButton.disabled = true;
+    previousBusButtons.forEach((button) => {
+      button.disabled = true;
+    });
     showError(error);
   }
 }
@@ -811,9 +816,13 @@ flowActionButton.addEventListener("click", () => {
 });
 backButton.addEventListener("click", goBack);
 busMatchCheckbox.addEventListener("change", updateActionState);
-nextBusButton.addEventListener("click", async () => {
-  nextBusButton.disabled = true;
-  previousBusButton.disabled = true;
+async function showNextBus() {
+  nextBusButtons.forEach((button) => {
+    button.disabled = true;
+  });
+  previousBusButtons.forEach((button) => {
+    button.disabled = true;
+  });
   document.querySelector("#arrival-time-note").textContent = text("nextBusLoading");
   document.querySelector("#aboard-arrival-time-note").textContent = text("nextBusLoading");
   try {
@@ -838,11 +847,16 @@ nextBusButton.addEventListener("click", async () => {
     showError(error);
     renderGuide();
   } finally {
-    nextBusButton.disabled = false;
-    previousBusButton.disabled = previousArrivalStates.length === 0;
+    nextBusButtons.forEach((button) => {
+      button.disabled = false;
+    });
+    previousBusButtons.forEach((button) => {
+      button.disabled = previousArrivalStates.length === 0;
+    });
   }
-});
-previousBusButton.addEventListener("click", () => {
+}
+
+function showPreviousBus() {
   const previousState = previousArrivalStates.pop();
   if (!previousState) {
     return;
@@ -851,7 +865,18 @@ previousBusButton.addEventListener("click", () => {
   selectedNextBus = previousState.selectedNextBus;
   nextBusSearchAttempted = previousState.nextBusSearchAttempted;
   renderGuide();
+}
+
+nextBusButtons.forEach((button) => {
+  button.addEventListener("click", showNextBus);
 });
+previousBusButtons.forEach((button) => {
+  button.addEventListener("click", showPreviousBus);
+});
+document.querySelectorAll("[data-ride-guide-open]").forEach((button) => {
+  button.addEventListener("click", () => rideGuideDialog.showModal());
+});
+rideGuideCloseButton.addEventListener("click", () => rideGuideDialog.close());
 speakAlightingSoundwave.addEventListener("click", readAlightingStop);
 
 // アプリ起動時に、目的地と路線のデータを読み込みます。
