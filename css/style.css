@@ -584,6 +584,15 @@ button {
   gap: 12px;
 }
 
+.boarding-stop-card {
+  position: relative;
+  min-width: 0;
+}
+
+#boarding-search-slot .search-box {
+  margin: 0 0 18px;
+}
+
 .boarding-stop-option {
   position: relative;
   isolation: isolate;
@@ -618,20 +627,6 @@ button {
 .boarding-stop-option:hover {
   border-color: #91b9d1;
   transform: translateY(-2px);
-}
-
-.boarding-stop-option:disabled {
-  border-color: #87939d;
-  cursor: not-allowed;
-}
-
-.boarding-stop-option:disabled:hover {
-  border-color: #87939d;
-  transform: none;
-}
-
-.boarding-stop-option:disabled .stop-thumbnail {
-  filter: grayscale(1) brightness(0.65);
 }
 
 .boarding-stop-option[aria-pressed="true"] {
@@ -677,13 +672,6 @@ button {
   font-size: 0.82rem;
 }
 
-.stop-copy .stop-unavailable-note {
-  padding-right: 0;
-  color: #fff;
-  font-size: 0.7rem;
-  line-height: 1.3;
-}
-
 .radio-mark {
   position: absolute;
   z-index: 2;
@@ -699,6 +687,76 @@ button {
 .boarding-stop-option[aria-pressed="true"] .radio-mark {
   border: 5px solid #f28a2e;
   background: #fff;
+}
+
+.stop-location-hint {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 10px;
+  width: 30px;
+  height: 30px;
+}
+
+.stop-location-toggle {
+  position: relative;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #d5e0e8;
+  border-radius: 50%;
+  color: #17243b;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.stop-location-toggle:focus-visible {
+  outline: 3px solid #f59b37;
+  outline-offset: 2px;
+}
+
+.stop-location-tooltip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9px;
+  color: #fff;
+  background: rgba(23, 36, 59, 0.94);
+  box-shadow: 0 5px 18px rgba(13, 30, 45, 0.24);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+  visibility: hidden;
+}
+
+.stop-location-hint:hover .stop-location-tooltip,
+.stop-location-hint:focus-within .stop-location-tooltip,
+.stop-location-toggle[aria-expanded="true"] + .stop-location-tooltip {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.stop-location-tooltip p {
+  margin: 0 0 8px;
+}
+
+.stop-location-tooltip a {
+  color: #d7edff;
+  font-weight: 650;
 }
 
 .info-icon {
@@ -726,28 +784,6 @@ button {
   background: #fff;
 }
 
-.route-number-panel {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 10px 18px;
-  border-top: 1px solid var(--color-border);
-  color: var(--color-muted);
-  background: #f7f9fb;
-}
-
-.route-number-panel .small-label {
-  color: var(--color-muted);
-  margin: 0;
-}
-
-.route-number-panel strong {
-  color: #17243b;
-  font-size: 1rem;
-  line-height: 1.1;
-}
-
 .route-direction {
   position: relative;
   display: flex;
@@ -758,44 +794,67 @@ button {
   margin: 12px;
   padding: 16px 18px;
   overflow: hidden;
-  border: 5px solid #293033;
+  border: 5px solid #293744;
   border-radius: 5px;
-  background-color: #111719;
-  background-image: radial-gradient(circle, rgb(255 177 81 / 12%) 1px, transparent 1.5px);
+  background-color: #080d14;
+  background-image: radial-gradient(circle, rgb(77 174 255 / 16%) 1px, transparent 1.5px);
   background-size: 7px 7px;
-  box-shadow: inset 0 0 0 1px #050809, inset 0 0 18px rgb(0 0 0 / 75%);
+  box-shadow: inset 0 0 0 1px #05090f, inset 0 0 18px rgb(0 0 0 / 75%);
 }
 
 .route-direction .small-label {
   align-self: flex-start;
   margin: 0;
-  color: #ffbd75;
+  color: #9dc9e7;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
 }
 
-.route-direction strong {
-  color: #ff9a37;
-  font-size: clamp(1.65rem, 7vw, 2.1rem);
+.destination-sign-main {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+}
+
+.route-number-display {
+  display: grid;
+  min-width: 3.2em;
+  min-height: 2.5em;
+  place-items: center;
+  padding: 6px 8px;
+  border: 1px solid #8cc9ee;
+  border-radius: 2px;
+  color: #fff;
+  background: #1676b7;
+  font-size: clamp(1.3rem, 5vw, 1.8rem);
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.03em;
+  line-height: 1;
+  -webkit-text-stroke: 0.45px #101820;
+  text-shadow:
+    -1px -1px 0 #101820,
+    1px -1px 0 #101820,
+    -1px 1px 0 #101820,
+    1px 1px 0 #101820;
+}
+
+.destination-headsign {
+  color: #fff;
+  font-size: clamp(2rem, 8.5vw, 2.7rem);
+  font-weight: 800;
+  letter-spacing: 0.12em;
   line-height: 1.35;
   text-align: center;
-  text-shadow: 0 0 5px rgb(255 145 38 / 75%), 0 0 13px rgb(255 106 18 / 45%);
+  -webkit-text-stroke: 0.45px #101820;
+  text-shadow:
+    -1px -1px 0 #101820,
+    1px -1px 0 #101820,
+    -1px 1px 0 #101820,
+    1px 1px 0 #101820;
 }
 
-/* GTFS上で複数の行き先表示が見つかったとき、主表示以外の候補を縦に並べます。 */
-.additional-headsigns {
-  display: grid;
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  color: #ffc078;
-  font-size: 0.95rem;
-  list-style: none;
-}
-
-/* 3/5・4/5画面で共通の到着予定時刻をカードで示します。 */
+/* 3/5・4/5画面で共通の到着時刻目安をカードで示します。 */
 .ride-estimate,
 .arrival-time {
   display: grid;
@@ -830,6 +889,26 @@ button {
   color: var(--color-muted);
   font-size: 0.78rem;
   line-height: 1.5;
+}
+
+.next-bus-controls {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  margin-top: 6px;
+}
+
+.next-bus-controls .secondary-button {
+  margin: 0;
+  padding: 10px 6px;
+  font-size: 0.84rem;
+}
+
+.next-bus-controls .secondary-button:disabled {
+  color: var(--color-muted);
+  background: #f3f5f7;
+  cursor: not-allowed;
+  opacity: 0.7;
 }
 
 /* 乗車前に車両表示が一致することを確認するチェック欄です。 */

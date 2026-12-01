@@ -82,9 +82,9 @@
             <p class="route-pill"><span class="route-dot"></span><span data-i18n="supportedRoute">都営バスの対象路線</span><strong>上23</strong></p>
             <h1 id="home-heading" class="home-heading" tabindex="-1" data-i18n="homeHeading">Where would you like to go?</h1>
             <p class="home-intro" data-i18n="homeIntroduction">行き先を選べば、バスの乗り方を順番にご案内します。</p>
-            <label class="search-box">
+            <label id="destination-search-box" class="search-box">
               <span class="search-icon" aria-hidden="true"></span>
-              <span class="visually-hidden" data-i18n="searchLabel">目的地または乗車停留所を検索</span>
+              <span id="destination-search-label" class="visually-hidden" data-i18n="searchLabel">目的地または乗車停留所を検索</span>
               <input id="destination-search" type="search" autocomplete="off" placeholder="目的地または乗車停留所を検索" data-i18n-placeholder="searchPlaceholder">
             </label>
           </div>
@@ -115,8 +115,10 @@
             </div>
             <span class="destination-flag" aria-hidden="true">⚑</span>
           </div>
-          <p class="screen-intro" data-i18n="boardingScreenIntro">案内表示と同じ停留所名を選んでください。</p>
+          <p class="screen-intro" data-i18n="boardingScreenIntro">選択した目的地まで行ける停留所から、案内表示と同じ停留所名を選んでください。</p>
+          <div id="boarding-search-slot"></div>
           <div id="boarding-stop-list" class="boarding-stop-list" role="group" aria-label="乗車停留所一覧" data-i18n-aria-label="boardingStopListLabel"></div>
+          <p id="empty-boarding-stops" class="empty-message" hidden data-i18n="noBoardingStops">一致する停留所がありません。</p>
         </section>
 
         <!-- GTFSで乗降順を確認した便の行き先表示を中心に示し、系統番号は補助情報として表示します。 -->
@@ -127,12 +129,11 @@
           <div class="bus-route-card">
             <div class="route-direction">
               <span class="small-label" data-i18n="destinationDisplay">行き先表示</span>
-              <strong id="bus-headsign" lang="ja"></strong>
-              <ul id="additional-headsigns" class="additional-headsigns" hidden></ul>
-            </div>
-            <div class="route-number-panel">
-              <span class="small-label" data-i18n="routeNumber">系統番号</span>
-              <strong id="route-number"></strong>
+              <div class="destination-sign-main">
+                <span class="visually-hidden" data-i18n="routeNumber">系統番号</span>
+                <strong id="route-number" class="route-number-display"></strong>
+                <strong id="bus-headsign" class="destination-headsign" lang="ja"></strong>
+              </div>
             </div>
           </div>
           <label class="match-confirmation">
@@ -140,8 +141,16 @@
             <span class="checkmark" aria-hidden="true">✓</span>
             <span><strong data-i18n="busMatchQuestion">行き先表示は一致していますか？</strong><small data-i18n="busMatchHelp">バス前面の行き先表示を確認してください。</small></span>
           </label>
-          <!-- GTFSの所要時間を3/5画面を開いた時刻に加えた到着予定時刻を表示します。 -->
-          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻</span><strong id="arrival-time"></strong><small data-i18n="arrivalTimeNote">GTFS時刻表の所要時間を画面表示時刻に加えた目安です。実際の到着時刻や遅延は反映されません。</small></p>
+          <!-- 今すぐ乗車した場合のGTFS所要時間に基づく到着時刻目安です。 -->
+          <div class="arrival-time">
+            <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
+            <strong id="arrival-time" aria-live="polite"></strong>
+            <small id="arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
+            <div class="next-bus-controls">
+              <button id="previous-bus-button" class="secondary-button" type="button" data-i18n="previousBusButton" disabled>前の時刻に戻す</button>
+              <button id="next-bus-button" class="secondary-button" type="button" data-i18n="nextBusButton">次のバスを表示</button>
+            </div>
+          </div>
           <section class="route-details" aria-labelledby="route-stops-heading">
             <h2 id="route-stops-heading" class="route-list-heading" data-i18n="routeStopsHeading">乗車停留所から降車停留所まで</h2>
             <ol id="route-stop-list" class="route-stop-list"></ol>
@@ -161,7 +170,11 @@
           <button id="speak-alighting-soundwave" class="soundwave" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </button>
-          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻</span><strong id="aboard-arrival-time"></strong><small data-i18n="arrivalTimeNote">GTFS時刻表の所要時間を画面表示時刻に加えた目安です。実際の到着時刻や遅延は反映されません。</small></p>
+          <div class="arrival-time">
+            <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
+            <strong id="aboard-arrival-time" aria-live="polite"></strong>
+            <small id="aboard-arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
+          </div>
           <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
         </section>
 

@@ -2,6 +2,8 @@ import { isAlightingStopAfter } from "./routeUtils.js";
 
 const DESTINATIONS_URL = "./data/destinations.json";
 const ROUTES_URL = "./data/bus-routes.json";
+const SCHEDULES_URL = "./data/bus-schedules.json";
+let scheduleDataPromise;
 
 /**
  * エラーの分類コードと詳細情報を持つErrorを作ります。
@@ -57,6 +59,37 @@ export async function loadBusData() {
   };
 }
 
+/**
+ * バス時刻表を必要になったときだけ読み込み、同じページ内で再利用します。
+ *
+ * @returns {Promise<object>} GTFS運行カレンダーと停留所別時刻表
+ */
+export function loadBusScheduleData() {
+  if (!scheduleDataPromise) {
+    scheduleDataPromise = fetch(SCHEDULES_URL)
+      .then((response) => {
+        if (!response.ok) {
+          throw createServiceError("nextBusDataLoadError", { status: response.status });
+        }
+        return response.json();
+      })
+      .then((scheduleData) => {
+        if (!Array.isArray(scheduleData.schedules)
+          || !Array.isArray(scheduleData.serviceCalendar?.calendar)
+          || !Array.isArray(scheduleData.serviceCalendar?.calendarDates)) {
+          throw createServiceError("invalidDataFormat");
+        }
+        return scheduleData;
+      })
+      .catch((error) => {
+        scheduleDataPromise = null;
+        throw error;
+      });
+  }
+
+  return scheduleDataPromise;
+}
+
 function normalizeSearchText(value) {
   return value
     .normalize("NFKD")
@@ -64,6 +97,20 @@ function normalizeSearchText(value) {
     .replace(/[^\p{L}\p{N}]+/gu, " ")
     .toLowerCase()
     .trim();
+}
+
+function matchesSearchValues(searchValues, query) {
+  const queryTokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
+  if (queryTokens.length === 0) {
+    return true;
+  }
+
+  const normalizedValues = searchValues
+    .filter((value) => typeof value === "string")
+    .map(normalizeSearchText);
+  return queryTokens.every((token) =>
+    normalizedValues.some((value) => value.includes(token))
+  );
 }
 
 /**
@@ -75,11 +122,6 @@ function normalizeSearchText(value) {
  * @returns {boolean} 検索語に合致する目的地か
  */
 export function matchesDestinationQuery(destination, routeDestination, query) {
-  const queryTokens = normalizeSearchText(query).split(/\s+/).filter(Boolean);
-  if (queryTokens.length === 0) {
-    return true;
-  }
-
   const stops = [
     ...(routeDestination?.boardingStops ?? []),
     routeDestination?.alightingStop
@@ -95,42 +137,32 @@ export function matchesDestinationQuery(destination, routeDestination, query) {
       stop.nameRomanized
     ])
   ];
-  const normalizedValues = searchValues
-    .filter((value) => typeof value === "string")
-    .map(normalizeSearchText);
+  return matchesSearchValues(searchValues, query);
+}
 
-  return queryTokens.every((token) =>
-    normalizedValues.some((value) => value.includes(token))
+/**
+ * 停留所名の日本語・英語・ローマ字を使って乗車停留所を検索します。
+ *
+ * @param {object} stop 乗車停留所
+ * @param {string} query 利用者が入力した検索語
+ * @returns {boolean} 検索語に合致する停留所か
+ */
+export function matchesBoardingStopQuery(stop, query) {
+  return matchesSearchValues(
+    [stop.nameJa, stop.nameEn, stop.nameRomanized],
+    query
   );
 }
 
 /**
- * 路線データ内の全停留所を停車順に並べ、目的地まで乗車可能かを付けます。
+ * 目的地まで乗車可能な停留所を停車順に並べます。
  *
- * @param {object} route 選択中の路線
  * @param {object} routeDestination 選択中の目的地に対応する検証済みデータ
- * @returns {Array<{stop: object, isAvailable: boolean}>} 路線上の全停留所と乗車可否
+ * @returns {Array<object>} 目的地まで乗車可能な停留所
  */
-export function getBoardingStopOptions(route, routeDestination) {
-  const allStops = new Map();
-  for (const destination of route.destinations) {
-    for (const boardingStop of destination.boardingStops) {
-      allStops.set(boardingStop.stopId, allStops.get(boardingStop.stopId) ?? boardingStop);
-      for (const stop of boardingStop.itineraryStops) {
-        allStops.set(stop.stopId, allStops.get(stop.stopId) ?? stop);
-      }
-    }
-  }
-
-  const availableStops = new Map(
-    routeDestination.boardingStops.map((stop) => [stop.stopId, stop])
-  );
-  return [...allStops.values()]
-    .sort((first, second) => first.stopSequence - second.stopSequence)
-    .map((stop) => ({
-      stop: availableStops.get(stop.stopId) ?? stop,
-      isAvailable: availableStops.has(stop.stopId)
-    }));
+export function getBoardingStopOptions(routeDestination) {
+  return [...routeDestination.boardingStops]
+    .sort((first, second) => first.stopSequence - second.stopSequence);
 }
 
 /**
@@ -198,12 +230,11 @@ export function getBusGuide(data, destinationId, boardingStopId) {
 }
 
 /**
- * GTFSの停留所間所要時間を、バス確認画面を開いた時刻に加えます。
- * 所要時間や基準時刻が無効な場合は、到着時刻を推測せずnullを返します。
+ * GTFSの乗車時間目安を現在時刻に加え、即時乗車を仮定した到着時刻を返します。
  *
  * @param {number | null} estimatedRideMinutes GTFSから算出した所要時間（分）
  * @param {Date} [currentTime] 到着時刻の基準となる現在時刻
- * @returns {Date | null} 計算した到着予定時刻
+ * @returns {Date | null} 計算した到着時刻。入力が無効な場合はnull
  */
 export function getEstimatedArrivalTime(estimatedRideMinutes, currentTime = new Date()) {
   if (!Number.isFinite(estimatedRideMinutes) || estimatedRideMinutes <= 0
@@ -213,3 +244,119 @@ export function getEstimatedArrivalTime(estimatedRideMinutes, currentTime = new 
 
   return new Date(currentTime.getTime() + estimatedRideMinutes * 60_000);
 }
+
+function getServiceDateParts(date) {
+  const parts = new Intl.DateTimeFormat("en-US", {
+    timeZone: "Asia/Tokyo",
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  }).formatToParts(date);
+  return Object.fromEntries(parts.map(({ type, value }) => [type, value]));
+}
+
+function shiftServiceDate(dateParts, offsetDays) {
+  const shifted = new Date(Date.UTC(
+    Number(dateParts.year),
+    Number(dateParts.month) - 1,
+    Number(dateParts.day) + offsetDays
+  ));
+  return shifted.toISOString().slice(0, 10).replaceAll("-", "");
+}
+
+function isServiceActiveOnDate(serviceId, serviceDate, serviceCalendar) {
+  const exception = serviceCalendar.calendarDates?.find((item) =>
+    item.service_id === serviceId && item.date === serviceDate
+  );
+  if (exception?.exception_type === "1") {
+    return true;
+  }
+  if (exception?.exception_type === "2") {
+    return false;
+  }
+
+  const service = serviceCalendar.calendar?.find((item) => item.service_id === serviceId);
+  if (!service || serviceDate < service.start_date || serviceDate > service.end_date) {
+    return false;
+  }
+
+  const weekdayNames = [
+    "sunday",
+    "monday",
+    "tuesday",
+    "wednesday",
+    "thursday",
+    "friday",
+    "saturday"
+  ];
+  const year = Number(serviceDate.slice(0, 4));
+  const month = Number(serviceDate.slice(4, 6)) - 1;
+  const day = Number(serviceDate.slice(6, 8));
+  const weekday = weekdayNames[new Date(Date.UTC(year, month, day)).getUTCDay()];
+  return service[weekday] === "1";
+}
+
+/**
+ * 選択中の停留所・目的地に合う、現在時刻以降のGTFS運行便を返します。
+ *
+ * @param {object} guide getBusGuideが返す案内
+ * @param {object} serviceCalendar GTFSのcalendar.txtとcalendar_dates.txt
+ * @param {Date} [currentTime] 現在時刻
+ * @param {Date} [afterTime] この時刻より後の便を検索するための下限
+ * @returns {{departureTime: Date, arrivalTime: Date} | null} 次の便。該当便がない場合はnull
+ */
+export function getNextScheduledBus(
+  guide,
+  scheduleData,
+  currentTime = new Date(),
+  afterTime = currentTime
+) {
+  const stopSchedule = scheduleData?.schedules?.find((item) =>
+    item.routeId === guide?.route?.routeId
+    && item.destinationId === guide?.destination?.id
+    && item.boardingStopId === guide?.boardingStop?.stopId
+  );
+  const serviceCalendar = scheduleData?.serviceCalendar;
+  if (!Array.isArray(stopSchedule?.scheduledTrips) || !serviceCalendar
+    || !(currentTime instanceof Date) || !Number.isFinite(currentTime.getTime())
+    || !(afterTime instanceof Date) || !Number.isFinite(afterTime.getTime())) {
+    return null;
+  }
+
+  const searchAfter = new Date(Math.max(currentTime.getTime(), afterTime.getTime()));
+  const dateParts = getServiceDateParts(searchAfter);
+  const serviceTrips = stopSchedule.scheduledTrips;
+  let nextBus = null;
+
+  // 前日の24時超えの便と、週次運行の次便も検索できるよう日付範囲を設けます。
+  for (let offsetDays = -1; offsetDays <= 8; offsetDays += 1) {
+    const serviceDate = shiftServiceDate(dateParts, offsetDays);
+    const serviceDayStart = Date.UTC(
+      Number(serviceDate.slice(0, 4)),
+      Number(serviceDate.slice(4, 6)) - 1,
+      Number(serviceDate.slice(6, 8))
+    ) - 9 * 60 * 60 * 1000;
+
+    for (const trip of serviceTrips) {
+      if (!isServiceActiveOnDate(trip.serviceId, serviceDate, serviceCalendar)) {
+        continue;
+      }
+
+      const departureTime = new Date(
+        serviceDayStart + trip.departureTimeSeconds * 1000
+      );
+      if (departureTime <= searchAfter
+        || (nextBus && departureTime >= nextBus.departureTime)) {
+        continue;
+      }
+
+      nextBus = {
+        departureTime,
+        arrivalTime: new Date(serviceDayStart + trip.arrivalTimeSeconds * 1000)
+      };
+    }
+  }
+
+  return nextBus;
+}
+
