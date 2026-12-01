@@ -247,6 +247,21 @@ button {
 }
 
 @media (max-width: 420px) {
+  .home-branding {
+    flex-wrap: wrap;
+    row-gap: 10px;
+  }
+
+  .brand-logo {
+    min-width: 140px;
+  }
+
+  .header-tools {
+    width: 100%;
+    justify-content: flex-end;
+    margin-left: 0;
+  }
+
   .ride-guide-dialog {
     padding: 14px;
   }
