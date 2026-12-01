@@ -109,6 +109,29 @@ function text(key, values = {}) {
   return getTranslation(currentLanguage, key, values);
 }
 
+function updateSelectionIndicator(indicator, isSelected) {
+  indicator.classList.toggle("is-selected", isSelected);
+  indicator.replaceChildren();
+  if (isSelected) {
+    const check = document.createElement("span");
+    check.className = "selection-check";
+    check.setAttribute("aria-hidden", "true");
+    check.textContent = "✓";
+    indicator.append(check);
+  }
+
+  const label = document.createElement("span");
+  label.textContent = text(isSelected ? "selected" : "choose");
+  indicator.append(label);
+}
+
+function createSelectionIndicator(isSelected) {
+  const indicator = document.createElement("span");
+  indicator.className = "selection-indicator";
+  updateSelectionIndicator(indicator, isSelected);
+  return indicator;
+}
+
 function renderNearbyStopsStatus() {
   nearbyStopsStatus.textContent = nearbyStopsStatusKey
     ? text(nearbyStopsStatusKey)
@@ -300,13 +323,8 @@ function renderDestinations() {
     const englishName = document.createElement("span");
     englishName.className = "destination-name-en";
     englishName.textContent = destination.nameEn || destination.nameJa;
-    const selection = document.createElement("span");
-    selection.className = "destination-selection";
-    selection.textContent = destination.id === currentDestinationId
-      ? text("selected")
-      : text("choose");
-    content.append(japaneseName, englishName, selection);
-    card.append(image, content);
+    content.append(japaneseName, englishName);
+    card.append(image, content, createSelectionIndicator(destination.id === currentDestinationId));
     destinationList.append(card);
   }
 
@@ -399,10 +417,7 @@ function populateBoardingStops(selectedStopId = "") {
       }
     }
     option.append(thumbnail, copy);
-    const radio = document.createElement("span");
-    radio.className = "radio-mark";
-    radio.setAttribute("aria-hidden", "true");
-    option.append(radio);
+    option.append(createSelectionIndicator(stop.stopId === selectedStopId));
 
     const locationHint = document.createElement("div");
     locationHint.className = "stop-location-hint";
@@ -484,6 +499,10 @@ function renderBoardingStops() {
       }
     }
     button.setAttribute("aria-pressed", String(button.dataset.stopId === currentBoardingStopId));
+    updateSelectionIndicator(
+      button.querySelector(".selection-indicator"),
+      button.dataset.stopId === currentBoardingStopId
+    );
   });
   nearestStopDisplay.hidden = !nearestStopDisplay.querySelector(
     ".boarding-stop-card:not([hidden])"
