@@ -584,6 +584,11 @@ button {
   gap: 12px;
 }
 
+.boarding-stop-card {
+  position: relative;
+  min-width: 0;
+}
+
 #boarding-search-slot .search-box {
   margin: 0 0 18px;
 }
@@ -682,6 +687,76 @@ button {
 .boarding-stop-option[aria-pressed="true"] .radio-mark {
   border: 5px solid #f28a2e;
   background: #fff;
+}
+
+.stop-location-hint {
+  position: absolute;
+  z-index: 3;
+  top: 10px;
+  left: 10px;
+  width: 30px;
+  height: 30px;
+}
+
+.stop-location-toggle {
+  position: relative;
+  display: grid;
+  width: 30px;
+  height: 30px;
+  min-height: 30px;
+  padding: 0;
+  place-items: center;
+  border: 1px solid #d5e0e8;
+  border-radius: 50%;
+  color: #17243b;
+  background: rgba(255, 255, 255, 0.94);
+  font-size: 1rem;
+  font-weight: 750;
+}
+
+.stop-location-toggle:focus-visible {
+  outline: 3px solid #f59b37;
+  outline-offset: 2px;
+}
+
+.stop-location-tooltip {
+  position: absolute;
+  z-index: 5;
+  bottom: calc(100% + 8px);
+  left: 0;
+  width: max-content;
+  max-width: min(280px, calc(100vw - 48px));
+  padding: 10px 12px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: 9px;
+  color: #fff;
+  background: rgba(23, 36, 59, 0.94);
+  box-shadow: 0 5px 18px rgba(13, 30, 45, 0.24);
+  font-size: 0.78rem;
+  line-height: 1.5;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(4px);
+  transition: opacity 140ms ease, transform 140ms ease, visibility 140ms ease;
+  visibility: hidden;
+}
+
+.stop-location-hint:hover .stop-location-tooltip,
+.stop-location-hint:focus-within .stop-location-tooltip,
+.stop-location-toggle[aria-expanded="true"] + .stop-location-tooltip {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+  visibility: visible;
+}
+
+.stop-location-tooltip p {
+  margin: 0 0 8px;
+}
+
+.stop-location-tooltip a {
+  color: #d7edff;
+  font-weight: 650;
 }
 
 .info-icon {

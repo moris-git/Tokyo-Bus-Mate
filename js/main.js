@@ -282,6 +282,8 @@ function populateBoardingStops(selectedStopId = "") {
   boardingStopList.replaceChildren();
   boardingStopOptions = getBoardingStopOptions(routeDestination);
   for (const stop of boardingStopOptions) {
+    const card = document.createElement("div");
+    card.className = "boarding-stop-card";
     const option = document.createElement("button");
     option.type = "button";
     option.className = "boarding-stop-option";
@@ -315,7 +317,46 @@ function populateBoardingStops(selectedStopId = "") {
     radio.className = "radio-mark";
     radio.setAttribute("aria-hidden", "true");
     option.append(radio);
-    boardingStopList.append(option);
+
+    const locationHint = document.createElement("div");
+    locationHint.className = "stop-location-hint";
+    const locationDetails = document.createElement("div");
+    locationDetails.className = "stop-location-tooltip";
+    locationDetails.id = `stop-location-${stop.stopId}`;
+    const locationDescription = document.createElement("p");
+    locationDescription.textContent = stop.locationDescription
+      ? text("stopLocationConnections", {
+        description: stop.locationDescription.replaceAll(":", "・")
+      })
+      : text("stopLocationUnlisted");
+    locationDetails.append(locationDescription);
+    if (stop.locationUrl) {
+      const locationLink = document.createElement("a");
+      locationLink.href = stop.locationUrl;
+      locationLink.target = "_blank";
+      locationLink.rel = "noopener noreferrer";
+      locationLink.textContent = text("stopLocationOfficialLink");
+      locationDetails.append(locationLink);
+    }
+
+    const locationToggle = document.createElement("button");
+    locationToggle.type = "button";
+    locationToggle.className = "stop-location-toggle";
+    locationToggle.textContent = "?";
+    locationToggle.setAttribute("aria-expanded", "false");
+    locationToggle.setAttribute("aria-controls", locationDetails.id);
+    locationToggle.setAttribute(
+      "aria-label",
+      text("stopLocationToggleLabel", { stopName: stop.nameJa })
+    );
+    locationToggle.addEventListener("click", () => {
+      const expanded = locationToggle.getAttribute("aria-expanded") !== "true";
+      locationToggle.setAttribute("aria-expanded", String(expanded));
+    });
+    locationHint.append(locationToggle, locationDetails);
+
+    card.append(option, locationHint);
+    boardingStopList.append(card);
   }
 
   currentBoardingStopId = routeDestination.boardingStops.some((stop) =>
@@ -326,15 +367,16 @@ function populateBoardingStops(selectedStopId = "") {
 
 // 停留所候補の選択状態を、現在選ばれているIDに合わせて表示します。
 function renderBoardingStops() {
-  const buttons = boardingStopList.querySelectorAll(".boarding-stop-option");
+  const cards = boardingStopList.querySelectorAll(".boarding-stop-card");
   const stopsById = new Map(
     boardingStopOptions.map((stop) => [stop.stopId, stop])
   );
   let visibleCount = 0;
-  buttons.forEach((button) => {
+  cards.forEach((card) => {
+    const button = card.querySelector(".boarding-stop-option");
     const stop = stopsById.get(button.dataset.stopId);
     const matches = stop && matchesBoardingStopQuery(stop, destinationSearch.value);
-    button.hidden = !matches;
+    card.hidden = !matches;
     if (matches) {
       visibleCount += 1;
     }

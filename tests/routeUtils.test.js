@@ -163,6 +163,8 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
     for (const stop of routeDestination.boardingStops) {
       assert.ok(stop.orderedTripCount > 0);
       assert.ok(stop.headsigns.length > 0);
+      assert.equal(typeof stop.locationDescription, "string");
+      assert.match(stop.locationUrl, /^https:\/\/tobus\.jp\//);
       assert.equal(guideForStop(destination, stop.stopId).headsignJa, stop.headsigns[0].headsignJa);
       assert.equal(stop.estimatedRideMinutes === null, stop.scheduledTripCount === 0);
       if (stop.estimatedRideMinutes !== null) {

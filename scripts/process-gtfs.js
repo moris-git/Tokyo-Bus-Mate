@@ -444,6 +444,8 @@ async function main() {
           nameRomanized: getRomanizedName(
             findEnglishTranslation(translations, "stops", "stop_name", stopId)
           ),
+          locationDescription: stop.stop_desc ?? "",
+          locationUrl: stop.stop_url ?? "",
           stopSequence: stats.stopSequence,
           alightingStopSequence: stats.alightingStopSequence,
           itineraryStops: stats.itineraryStops,

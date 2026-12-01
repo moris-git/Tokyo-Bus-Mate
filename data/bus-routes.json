@@ -31,6 +31,8 @@
               "nameJa": "浅草雷門",
               "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
               "nameRomanized": "Asakusa-Kaminarimon",
+              "locationDescription": "東京メトロ銀座線 浅草:東武スカイツリーライン 浅草:都営浅草線 浅草",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=32",
               "stopSequence": 21,
               "alightingStopSequence": 28,
               "itineraryStops": [
@@ -106,6 +108,8 @@
               "nameJa": "浅草一丁目",
               "nameEn": "Asakusa-Itchōme (Asakusa 1)",
               "nameRomanized": "Asakusa-Itchōme",
+              "locationDescription": "つくばエクスプレス 浅草",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=38",
               "stopSequence": 22,
               "alightingStopSequence": 28,
               "itineraryStops": [
@@ -174,6 +178,8 @@
               "nameJa": "浅草寿町",
               "nameEn": "Asakusa-Kotobukichō",
               "nameRomanized": "Asakusa-Kotobukichō",
+              "locationDescription": "東京メトロ銀座線 田原町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=35",
               "stopSequence": 23,
               "alightingStopSequence": 28,
               "itineraryStops": [
@@ -235,6 +241,8 @@
               "nameJa": "菊屋橋",
               "nameEn": "Kikuyabashi",
               "nameRomanized": "Kikuyabashi",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=396",
               "stopSequence": 24,
               "alightingStopSequence": 28,
               "itineraryStops": [
@@ -289,6 +297,8 @@
               "nameJa": "東上野六丁目",
               "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
               "nameRomanized": "Higashi-Ueno-Rokuchōme",
+              "locationDescription": "東京メトロ銀座線 稲荷町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=1268",
               "stopSequence": 25,
               "alightingStopSequence": 28,
               "itineraryStops": [
@@ -336,6 +346,8 @@
               "nameJa": "下谷神社前",
               "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
               "nameRomanized": "Shitaya-Jinja",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=601",
               "stopSequence": 26,
               "alightingStopSequence": 28,
               "itineraryStops": [
@@ -376,6 +388,8 @@
               "nameJa": "上野駅前",
               "nameEn": "Ueno Sta.",
               "nameRomanized": "Ueno Sta.",
+              "locationDescription": "ＪＲ山手線 上野:ＪＲ宇都宮線高崎線 上野:ＪＲ常磐線 上野:ＪＲ京浜東北線 上野:東京メトロ銀座線 上野:ＪＲ新幹線 上野:東京メトロ日比谷線 上野:京成本線 京成上野",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=131",
               "stopSequence": 27,
               "alightingStopSequence": 28,
               "itineraryStops": [
@@ -426,6 +440,8 @@
               "nameJa": "浅草雷門",
               "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
               "nameRomanized": "Asakusa-Kaminarimon",
+              "locationDescription": "東京メトロ銀座線 浅草:東武スカイツリーライン 浅草:都営浅草線 浅草",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=32",
               "stopSequence": 21,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -494,6 +510,8 @@
               "nameJa": "浅草一丁目",
               "nameEn": "Asakusa-Itchōme (Asakusa 1)",
               "nameRomanized": "Asakusa-Itchōme",
+              "locationDescription": "つくばエクスプレス 浅草",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=38",
               "stopSequence": 22,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -555,6 +573,8 @@
               "nameJa": "浅草寿町",
               "nameEn": "Asakusa-Kotobukichō",
               "nameRomanized": "Asakusa-Kotobukichō",
+              "locationDescription": "東京メトロ銀座線 田原町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=35",
               "stopSequence": 23,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -609,6 +629,8 @@
               "nameJa": "菊屋橋",
               "nameEn": "Kikuyabashi",
               "nameRomanized": "Kikuyabashi",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=396",
               "stopSequence": 24,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -656,6 +678,8 @@
               "nameJa": "東上野六丁目",
               "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
               "nameRomanized": "Higashi-Ueno-Rokuchōme",
+              "locationDescription": "東京メトロ銀座線 稲荷町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=1268",
               "stopSequence": 25,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -696,6 +720,8 @@
               "nameJa": "下谷神社前",
               "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
               "nameRomanized": "Shitaya-Jinja",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=601",
               "stopSequence": 26,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -746,6 +772,8 @@
               "nameJa": "浅草雷門",
               "nameEn": "Asakusa-Kaminarimon (Asakusa-Kaminarimon Gate)",
               "nameRomanized": "Asakusa-Kaminarimon",
+              "locationDescription": "東京メトロ銀座線 浅草:東武スカイツリーライン 浅草:都営浅草線 浅草",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=32",
               "stopSequence": 21,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -814,6 +842,8 @@
               "nameJa": "浅草一丁目",
               "nameEn": "Asakusa-Itchōme (Asakusa 1)",
               "nameRomanized": "Asakusa-Itchōme",
+              "locationDescription": "つくばエクスプレス 浅草",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=38",
               "stopSequence": 22,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -875,6 +905,8 @@
               "nameJa": "浅草寿町",
               "nameEn": "Asakusa-Kotobukichō",
               "nameRomanized": "Asakusa-Kotobukichō",
+              "locationDescription": "東京メトロ銀座線 田原町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=35",
               "stopSequence": 23,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -929,6 +961,8 @@
               "nameJa": "菊屋橋",
               "nameEn": "Kikuyabashi",
               "nameRomanized": "Kikuyabashi",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=396",
               "stopSequence": 24,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -976,6 +1010,8 @@
               "nameJa": "東上野六丁目",
               "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
               "nameRomanized": "Higashi-Ueno-Rokuchōme",
+              "locationDescription": "東京メトロ銀座線 稲荷町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=1268",
               "stopSequence": 25,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -1016,6 +1052,8 @@
               "nameJa": "下谷神社前",
               "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
               "nameRomanized": "Shitaya-Jinja",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=601",
               "stopSequence": 26,
               "alightingStopSequence": 27,
               "itineraryStops": [
@@ -1066,6 +1104,8 @@
               "nameJa": "上野松坂屋前",
               "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
               "nameRomanized": "Ueno-Matsuzakaya",
+              "locationDescription": "都営大江戸線 上野御徒町:ＪＲ山手線 御徒町:東京メトロ銀座線 上野広小路:ＪＲ京浜東北線 御徒町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=2000",
               "stopSequence": 1,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1152,6 +1192,8 @@
               "nameJa": "上野公園山下",
               "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
               "nameRomanized": "Ueno-Kōen-Yamashita",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=133",
               "stopSequence": 2,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1231,6 +1273,8 @@
               "nameJa": "上野駅前",
               "nameEn": "Ueno Sta.",
               "nameRomanized": "Ueno Sta.",
+              "locationDescription": "ＪＲ山手線 上野:ＪＲ新幹線 上野:東京メトロ銀座線 上野:ＪＲ常磐線 上野:ＪＲ京浜東北線 上野:京成本線 京成上野:ＪＲ宇都宮線高崎線 上野:東京メトロ日比谷線 上野",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=131",
               "stopSequence": 3,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1303,6 +1347,8 @@
               "nameJa": "下谷神社前",
               "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
               "nameRomanized": "Shitaya-Jinja",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=601",
               "stopSequence": 4,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1368,6 +1414,8 @@
               "nameJa": "東上野六丁目",
               "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
               "nameRomanized": "Higashi-Ueno-Rokuchōme",
+              "locationDescription": "東京メトロ銀座線 稲荷町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=1268",
               "stopSequence": 5,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1426,6 +1474,8 @@
               "nameJa": "菊屋橋",
               "nameEn": "Kikuyabashi",
               "nameRomanized": "Kikuyabashi",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=396",
               "stopSequence": 6,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1477,6 +1527,8 @@
               "nameJa": "浅草寿町",
               "nameEn": "Asakusa-Kotobukichō",
               "nameRomanized": "Asakusa-Kotobukichō",
+              "locationDescription": "東京メトロ銀座線 田原町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=35",
               "stopSequence": 7,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1521,6 +1573,8 @@
               "nameJa": "浅草一丁目",
               "nameEn": "Asakusa-Itchōme (Asakusa 1)",
               "nameRomanized": "Asakusa-Itchōme",
+              "locationDescription": "つくばエクスプレス 浅草",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=38",
               "stopSequence": 8,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1575,6 +1629,8 @@
               "nameJa": "上野松坂屋前",
               "nameEn": "Ueno-Matsuzakaya (Ueno-Matsuzakaya Department Store)",
               "nameRomanized": "Ueno-Matsuzakaya",
+              "locationDescription": "都営大江戸線 上野御徒町:ＪＲ山手線 御徒町:東京メトロ銀座線 上野広小路:ＪＲ京浜東北線 御徒町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=2000",
               "stopSequence": 1,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1661,6 +1717,8 @@
               "nameJa": "上野公園山下",
               "nameEn": "Ueno-Kōen-Yamashita (Ueno Park)",
               "nameRomanized": "Ueno-Kōen-Yamashita",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=133",
               "stopSequence": 2,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1740,6 +1798,8 @@
               "nameJa": "上野駅前",
               "nameEn": "Ueno Sta.",
               "nameRomanized": "Ueno Sta.",
+              "locationDescription": "ＪＲ山手線 上野:ＪＲ新幹線 上野:東京メトロ銀座線 上野:ＪＲ常磐線 上野:ＪＲ京浜東北線 上野:京成本線 京成上野:ＪＲ宇都宮線高崎線 上野:東京メトロ日比谷線 上野",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=131",
               "stopSequence": 3,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1812,6 +1872,8 @@
               "nameJa": "下谷神社前",
               "nameEn": "Shitaya-Jinja (Shitaya-Jinja Shrine)",
               "nameRomanized": "Shitaya-Jinja",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=601",
               "stopSequence": 4,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1877,6 +1939,8 @@
               "nameJa": "東上野六丁目",
               "nameEn": "Higashi-Ueno-Rokuchōme (Higashi-Ueno 6)",
               "nameRomanized": "Higashi-Ueno-Rokuchōme",
+              "locationDescription": "東京メトロ銀座線 稲荷町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=1268",
               "stopSequence": 5,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1935,6 +1999,8 @@
               "nameJa": "菊屋橋",
               "nameEn": "Kikuyabashi",
               "nameRomanized": "Kikuyabashi",
+              "locationDescription": "",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=396",
               "stopSequence": 6,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -1986,6 +2052,8 @@
               "nameJa": "浅草寿町",
               "nameEn": "Asakusa-Kotobukichō",
               "nameRomanized": "Asakusa-Kotobukichō",
+              "locationDescription": "東京メトロ銀座線 田原町",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=35",
               "stopSequence": 7,
               "alightingStopSequence": 9,
               "itineraryStops": [
@@ -2030,6 +2098,8 @@
               "nameJa": "浅草一丁目",
               "nameEn": "Asakusa-Itchōme (Asakusa 1)",
               "nameRomanized": "Asakusa-Itchōme",
+              "locationDescription": "つくばエクスプレス 浅草",
+              "locationUrl": "https://tobus.jp/blsys/navi?LCD=&VCD=cresultrsi&ECD=aprslt&slst=38",
               "stopSequence": 8,
               "alightingStopSequence": 9,
               "itineraryStops": [
