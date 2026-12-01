@@ -118,6 +118,15 @@ button {
   font-weight: 750;
 }
 
+.ride-guide-open {
+  display: inline-flex;
+  width: auto;
+  gap: 5px;
+  padding: 0 9px;
+  font-size: 0.75rem;
+  white-space: nowrap;
+}
+
 .flow-header-tools {
   grid-column: 3;
   justify-self: end;

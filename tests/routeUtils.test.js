@@ -351,6 +351,7 @@ test("全目的地の写真パスがimages/spots内の画像を指している",
 
 test("バスの乗り方ガイドは共通ヘッダーから開け、使用する写真が存在する", async () => {
   assert.equal([...htmlFile.matchAll(/data-ride-guide-open/g)].length, 2);
+  assert.equal([...htmlFile.matchAll(/data-i18n="rideGuideButton"/g)].length, 2);
   assert.match(htmlFile, /<dialog id="ride-guide-dialog"/);
   assert.match(htmlFile, /id="ride-guide-close"/);
   for (const match of htmlFile.matchAll(/src="\.\/(images\/other\/[^"]+)"/g)) {
