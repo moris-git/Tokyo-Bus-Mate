@@ -2,7 +2,8 @@ import {
   getBoardingStopOptions,
   getBusGuide,
   getEstimatedArrivalTime,
-  loadBusData
+  loadBusData,
+  matchesDestinationQuery
 } from "./busService.js";
 import { getTranslation } from "./translations.js";
 
@@ -172,19 +173,10 @@ function readAlightingStop() {
   window.speechSynthesis.speak(utterance);
 }
 
-// 目的地名だけでなく、その目的地に向かえる乗車停留所名も検索対象にします。
+// 目的地名と乗降停留所名を使い、検索語の順序や表記ゆれを許容して絞り込みます。
 function destinationMatchesQuery(destination, query) {
-  const destinationNames = `${destination.nameJa} ${destination.nameEn ?? ""}`.toLocaleLowerCase();
-  if (destinationNames.includes(query)) {
-    return true;
-  }
-
   const { routeDestination } = getRouteDestination(destination);
-  return routeDestination?.boardingStops.some((stop) =>
-    `${stop.nameJa} ${stop.nameRomanized ?? ""} ${stop.nameEn ?? ""}`
-      .toLocaleLowerCase()
-      .includes(query)
-  ) ?? false;
+  return matchesDestinationQuery(destination, routeDestination, query);
 }
 
 // 検索条件に合う目的地だけを、登録された写真付きカードとして描画します。

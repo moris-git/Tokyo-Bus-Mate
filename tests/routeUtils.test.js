@@ -5,7 +5,8 @@ import { isAlightingStopAfter } from "../js/routeUtils.js";
 import {
   getBoardingStopOptions,
   getBusGuide,
-  getEstimatedArrivalTime
+  getEstimatedArrivalTime,
+  matchesDestinationQuery
 } from "../js/busService.js";
 import { getTranslation } from "../js/translations.js";
 
@@ -193,6 +194,25 @@ test("全目的地の写真パスがimages/spots内の画像を指している",
     assert.match(destination.image, /^images\/spots\/.+\.jpg$/);
     await access(new URL(`../${destination.image}`, import.meta.url));
   }
+});
+
+test("目的地検索は降車停留所名と表記ゆれも照合する", () => {
+  const matches = (destinationId, query) => {
+    const destination = generatedData.destinations.find((item) => item.id === destinationId);
+    const route = generatedData.routes.find((item) => item.routeId === destination.routeId);
+    const routeDestination = route.destinations.find(
+      (item) => item.destinationId === destination.id
+    );
+    return matchesDestinationQuery(destination, routeDestination, query);
+  };
+
+  assert.equal(matches("ueno-zoo", "上野公園山下"), true);
+  assert.equal(matches("ueno-zoo", "yamashita ueno"), true);
+  assert.equal(matches("ueno-zoo", "asakusa itchome"), true);
+  assert.equal(matches("kaminarimon", "浅草雷門"), true);
+  assert.equal(matches("asakusa-shrine", "kaminarimon"), true);
+  assert.equal(matches("ameyoko", "存在しない場所"), false);
+  assert.equal(matches("ameyoko", ""), true);
 });
 
 // 目的地を通る便の表示と時刻表上の所要時間が生成データから取得できることを確認します。
