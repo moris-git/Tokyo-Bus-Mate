@@ -88,11 +88,13 @@
             <p class="route-pill"><span class="route-dot"></span><span data-i18n="supportedRoute">都営バスの対象路線</span><strong>上23</strong></p>
             <h1 id="home-heading" class="home-heading" tabindex="-1" data-i18n="homeHeading">Where would you like to go?</h1>
             <p class="home-intro" data-i18n="homeIntroduction">行き先を選び、下の「乗車停留所を選ぶ」から進みます。</p>
-            <label id="destination-search-box" class="search-box">
-              <span class="search-icon" aria-hidden="true"></span>
-              <span id="destination-search-label" class="visually-hidden" data-i18n="searchLabel">目的地または乗車停留所を検索</span>
-              <input id="destination-search" type="search" autocomplete="off" placeholder="目的地または乗車停留所を検索" data-i18n-placeholder="searchPlaceholder">
-            </label>
+            <div id="destination-search-box" class="search-control">
+              <label id="destination-search-label" class="search-label" for="destination-search" data-i18n="searchLabel">目的地を検索</label>
+              <label class="search-box">
+                <span class="search-icon" aria-hidden="true"></span>
+                <input id="destination-search" type="search" autocomplete="off" placeholder="目的地名を入力" data-i18n-placeholder="searchPlaceholder">
+              </label>
+            </div>
           </div>
 
           <div class="destination-section">
