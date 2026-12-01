@@ -823,37 +823,35 @@ button {
   min-height: 2.5em;
   place-items: center;
   padding: 6px 8px;
-  border: 1px solid #318ec4;
+  border: 1px solid #8cc9ee;
   border-radius: 2px;
-  color: #a7efff;
-  background: rgb(7 34 56 / 90%);
+  color: #fff;
+  background: #1676b7;
   font-size: clamp(1.3rem, 5vw, 1.8rem);
   font-weight: 800;
   letter-spacing: 0.03em;
   line-height: 1;
-  text-shadow: 0 0 5px rgb(78 181 255 / 72%), 0 0 13px rgb(31 128 220 / 48%);
-  box-shadow: inset 0 0 10px rgb(43 156 224 / 24%);
+  -webkit-text-stroke: 0.45px #101820;
+  text-shadow:
+    -1px -1px 0 #101820,
+    1px -1px 0 #101820,
+    -1px 1px 0 #101820,
+    1px 1px 0 #101820;
 }
 
 .destination-headsign {
-  color: #d3f0ff;
-  font-size: clamp(1.9rem, 8vw, 2.5rem);
+  color: #fff;
+  font-size: clamp(2rem, 8.5vw, 2.7rem);
   font-weight: 800;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.12em;
   line-height: 1.35;
   text-align: center;
-  text-shadow: 0 0 5px rgb(78 181 255 / 72%), 0 0 13px rgb(31 128 220 / 48%);
-}
-
-/* GTFS上で複数の行き先表示が見つかったとき、主表示以外の候補を縦に並べます。 */
-.additional-headsigns {
-  display: grid;
-  gap: 5px;
-  margin: 0;
-  padding: 0;
-  color: #a9ddfa;
-  font-size: 1.05rem;
-  list-style: none;
+  -webkit-text-stroke: 0.45px #101820;
+  text-shadow:
+    -1px -1px 0 #101820,
+    1px -1px 0 #101820,
+    -1px 1px 0 #101820,
+    1px 1px 0 #101820;
 }
 
 /* 3/5・4/5画面で共通の到着時刻目安をカードで示します。 */

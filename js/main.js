@@ -417,7 +417,6 @@ function renderGuide() {
   const {
     destination,
     route,
-    headsigns,
     headsignJa,
     boardingStop,
     alightingStop
@@ -434,15 +433,6 @@ function renderGuide() {
     destinationArt[destination.id] ?? "📍";
   document.querySelector("#route-number").textContent = route.routeShortName;
   document.querySelector("#bus-headsign").textContent = headsignJa;
-  // 複数の適合する便が別の行き先表示を使う場合は、追加候補も一覧で確認できます。
-  const additionalHeadsigns = document.querySelector("#additional-headsigns");
-  additionalHeadsigns.replaceChildren();
-  for (const headsign of headsigns.slice(1)) {
-    const item = document.createElement("li");
-    item.textContent = headsign.headsignJa;
-    additionalHeadsigns.append(item);
-  }
-  additionalHeadsigns.hidden = headsigns.length <= 1;
   const formattedArrivalTime = nextBusSearchAttempted
     ? selectedNextBus
       ? formatClockTime(selectedNextBus.arrivalTime)

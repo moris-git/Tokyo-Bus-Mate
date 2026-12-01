@@ -439,7 +439,7 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="flow-progress"/);
   assert.match(htmlFile, /id="boarding-search-slot"/);
   assert.equal([...htmlFile.matchAll(/type="search"/g)].length, 1);
-  assert.match(htmlFile, /id="additional-headsigns"/);
+  assert.doesNotMatch(htmlFile, /id="additional-headsigns"/);
   assert.match(
     htmlFile,
     /class="destination-sign-main"[\s\S]*?id="route-number"[\s\S]*?id="bus-headsign"/
