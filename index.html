@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="theme-color" content="#1769aa">
-    <title>Tokyo Bus Mate - バス案内</title>
-    <link rel="icon" type="image/png" href="./images/logo.png">
+    <title>Tokyo Bus Mate - Bus Guide</title>
+    <link rel="icon" type="image/png" href="./images/brand/logo.png">
     <link rel="stylesheet" href="./css/style.css">
     <script type="module" src="./js/main.js"></script>
   </head>
@@ -14,16 +14,16 @@
       <!-- ホームではブランドと言語切り替えを表示し、案内中は進捗ヘッダーに切り替えます。 -->
       <header class="page-header">
         <div id="home-branding" class="home-branding">
-          <img class="brand-logo" src="./images/title-logo.png" alt="Tokyo Bus Mate">
+          <img class="brand-logo" src="./images/brand/title-logo.png" alt="Tokyo Bus Mate">
           <div class="language-switch" role="group" aria-label="表示言語" data-i18n-aria-label="languageSelection">
-            <button type="button" class="language-button" data-language="ja" aria-pressed="true" lang="ja">日本語</button>
-            <button type="button" class="language-button" data-language="en" aria-pressed="false" lang="en">EN</button>
+            <button type="button" class="language-button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
+            <button type="button" class="language-button" data-language="en" aria-pressed="true" lang="en">EN</button>
           </div>
         </div>
 
         <div id="flow-header" class="flow-header" hidden>
           <button id="back-button" class="back-button" type="button" aria-label="戻る" data-i18n-aria-label="goBack">‹</button>
-          <img class="flow-brand" src="./images/title-logo.png" alt="Tokyo Bus Mate">
+          <img class="flow-brand" src="./images/brand/title-logo.png" alt="Tokyo Bus Mate">
           <span id="step-count" class="step-count">1/5</span>
           <div id="flow-progress" class="flow-progress" aria-label="案内の進み具合" data-i18n-aria-label="progressLabel">
             <span data-progress-bar="1"></span>
@@ -33,8 +33,8 @@
             <span data-progress-bar="5"></span>
           </div>
           <div class="flow-language-switch language-switch" role="group" aria-label="表示言語" data-i18n-aria-label="languageSelection">
-            <button type="button" class="language-button" data-language="ja" aria-pressed="true" lang="ja">日本語</button>
-            <button type="button" class="language-button" data-language="en" aria-pressed="false" lang="en">EN</button>
+            <button type="button" class="language-button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
+            <button type="button" class="language-button" data-language="en" aria-pressed="true" lang="en">EN</button>
           </div>
         </div>
       </header>
@@ -56,16 +56,16 @@
             <h2 id="welcome-guide-heading" data-i18n="welcomeGuideHeading">3つのステップで、安心して出発</h2>
             <ol class="welcome-steps">
               <li class="welcome-step">
-                <span class="welcome-step-icon" aria-hidden="true">⌖</span>
-                <div><span class="welcome-step-number" data-i18n="welcomeStepOne">STEP 1</span><h3 data-i18n="welcomeStepOneTitle">行き先と乗り場を選ぶ</h3><p data-i18n="welcomeStepOneDescription">行きたい場所と、近くの乗車停留所を選びます。</p></div>
+                <span class="welcome-step-number" aria-hidden="true" data-i18n="welcomeStepOne">1</span>
+                <div><h3 data-i18n="welcomeStepOneTitle">行き先と乗り場を選ぶ</h3><p data-i18n="welcomeStepOneDescription">行きたい場所と、近くの乗車停留所を選びます。</p></div>
               </li>
               <li class="welcome-step">
-                <span class="welcome-step-icon" aria-hidden="true">▤</span>
-                <div><span class="welcome-step-number" data-i18n="welcomeStepTwo">STEP 2</span><h3 data-i18n="welcomeStepTwoTitle">乗るバスを確認する</h3><p data-i18n="welcomeStepTwoDescription">系統番号と行き先表示を、目の前のバスと照らし合わせます。</p></div>
+                <span class="welcome-step-number" aria-hidden="true" data-i18n="welcomeStepTwo">2</span>
+                <div><h3 data-i18n="welcomeStepTwoTitle">乗るバスを確認する</h3><p data-i18n="welcomeStepTwoDescription">系統番号と行き先表示を、目の前のバスと照らし合わせます。</p></div>
               </li>
               <li class="welcome-step">
-                <span class="welcome-step-icon" aria-hidden="true">⚑</span>
-                <div><span class="welcome-step-number" data-i18n="welcomeStepThree">STEP 3</span><h3 data-i18n="welcomeStepThreeTitle">降りる停留所を確認する</h3><p data-i18n="welcomeStepThreeDescription">降車停留所の日本語名を確認し、旅程を手元に表示します。</p></div>
+                <span class="welcome-step-number" aria-hidden="true" data-i18n="welcomeStepThree">3</span>
+                <div><h3 data-i18n="welcomeStepThreeTitle">降りる停留所を確認する</h3><p data-i18n="welcomeStepThreeDescription">降車停留所の日本語名を確認し、旅程を手元に表示します。</p></div>
               </li>
             </ol>
           </section>
@@ -82,6 +82,16 @@
             <p class="route-pill"><span class="route-dot"></span><span data-i18n="supportedRoute">都営バスの対象路線</span><strong>上23</strong></p>
             <h1 id="home-heading" class="home-heading" tabindex="-1" data-i18n="homeHeading">Where would you like to go?</h1>
             <p class="home-intro" data-i18n="homeIntroduction">行き先を選べば、バスの乗り方を順番にご案内します。</p>
+            <div class="journey-flow-section">
+              <p class="eyebrow" data-i18n="journeyFlowHeading">目的地までの流れ</p>
+              <ol class="journey-flow" aria-label="目的地までの案内の流れ" data-i18n-aria-label="journeyFlowLabel">
+                <li aria-current="step" data-i18n="journeyFlowDestination">行き先を選ぶ</li>
+                <li data-i18n="journeyFlowBoarding">乗車停留所を選ぶ</li>
+                <li data-i18n="journeyFlowBus">バスを確認して乗る</li>
+                <li data-i18n="journeyFlowAlighting">降車停留所で降りる</li>
+                <li data-i18n="journeyFlowWalk">徒歩で目的地へ</li>
+              </ol>
+            </div>
             <label class="search-box">
               <span class="search-icon" aria-hidden="true"></span>
               <span class="visually-hidden" data-i18n="searchLabel">目的地または乗車停留所を検索</span>
@@ -117,7 +127,6 @@
           </div>
           <p class="screen-intro" data-i18n="boardingScreenIntro">案内表示と同じ停留所名を選んでください。</p>
           <div id="boarding-stop-list" class="boarding-stop-list" role="group" aria-label="乗車停留所一覧" data-i18n-aria-label="boardingStopListLabel"></div>
-          <aside class="info-note"><span class="info-icon" aria-hidden="true">i</span><p data-i18n="boardingStopHelp">停留所の標識には日本語名と停留所番号が表示されています。停留所検索は今後追加する予定です。</p></aside>
         </section>
 
         <!-- GTFSで乗降順を確認した便の行き先表示を中心に示し、系統番号は補助情報として表示します。 -->
@@ -151,29 +160,24 @@
 
         <!-- バスに乗った後、降車停留所名と運賃を確認する画面です。 -->
         <section id="screen-aboard" class="screen flow-screen aboard-screen" aria-labelledby="aboard-heading" hidden>
-          <div id="aboard-destination-art" class="destination-photo destination-art--ueno-zoo" role="img" aria-label="上野動物園のイメージ"></div>
-          <p class="eyebrow centered" data-i18n="yourDestinationStop">降車する停留所</p>
-          <h1 id="aboard-heading" class="alighting-japanese screen-heading" tabindex="-1"></h1>
-          <p id="alighting-name-romaji" class="alighting-romaji" lang="en"></p>
-          <!-- 利用者が操作したときだけ、停留所の日本語名をWeb Speech APIで読み上げます。 -->
-          <button id="speak-alighting-button" class="speech-button" type="button" aria-describedby="speech-status">
-            <span aria-hidden="true">🔊</span>
-            <span data-i18n="speakAlightingStop">停留所名を音声で聞く</span>
-          </button>
-          <p id="speech-status" class="speech-status" role="status" aria-live="polite"></p>
-          <div class="soundwave" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
-          <p class="arrival-estimate"><span data-i18n="arrivalEstimateLabel">降車停留所までの目安</span><strong id="arrival-estimate"></strong><small data-i18n="arrivalEstimateNote">GTFS時刻表上の所要時間です。実際の到着時刻や遅延は反映されません。</small></p>
-          <aside class="listen-note"><span class="info-icon">i</span><p><strong data-i18n="listenForName">この停留所名を目印に</strong><small data-i18n="alightingHelp">車内表示やアナウンスと照らし合わせてください。</small></p></aside>
-          <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
           <div class="fare-summary"><span data-i18n="fareInformation">運賃情報</span><strong id="fare-amount"></strong><small id="fare-note"></small></div>
+          <div id="aboard-destination-art" class="destination-photo destination-art--ueno-zoo" role="img" aria-label="上野動物園のイメージ"></div>
+          <aside class="listen-note"><span class="info-icon">i</span><p><strong data-i18n="listenForName">この停留所名を目印に</strong><small data-i18n="alightingHelp">車内表示やアナウンスと照らし合わせてください。</small></p></aside>
+          <p class="eyebrow centered" data-i18n="yourDestinationStop">降車する停留所</p>
+          <h1 id="aboard-heading" class="alighting-primary screen-heading" tabindex="-1" lang="ja"></h1>
+          <p id="alighting-name-secondary" class="alighting-secondary-name" lang="en"></p>
+          <!-- 音声マークを操作したときだけ、停留所の日本語名を読み上げます。 -->
+          <p id="speech-status" class="speech-status" role="status" aria-live="polite"></p>
+          <button id="speak-alighting-soundwave" class="soundwave" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
+            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
+          </button>
+          <p class="arrival-time"><span data-i18n="arrivalTimeLabel">到着予定時刻</span><strong id="aboard-arrival-time"></strong><small data-i18n="arrivalTimeNote">GTFS時刻表の所要時間を画面表示時刻に加えた目安です。実際の到着時刻や遅延は反映されません。</small></p>
+          <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
         </section>
 
         <!-- 乗車から目的地までの旅程をまとめて確認します。 -->
         <section id="screen-complete" class="screen flow-screen complete-screen" aria-labelledby="complete-heading" hidden>
-          <div class="complete-mark" aria-hidden="true">✓</div>
-          <p class="eyebrow centered" data-i18n="allSet">準備完了</p>
           <h1 id="complete-heading" class="complete-heading" tabindex="-1" data-i18n="completeHeading">Your Bus Trip Is Ready!</h1>
-          <p class="complete-intro" data-i18n="completeIntroduction">旅行中はこの画面を確認してください。</p>
           <article class="trip-card">
             <div class="trip-timeline">
               <div class="timeline-icon boarding-icon" aria-hidden="true">⌖</div>
@@ -183,15 +187,18 @@
             <div class="trip-details">
               <div><p class="small-label" data-i18n="boardingStop">乗車停留所</p><strong id="summary-boarding-stop"></strong><span id="summary-boarding-stop-en"></span></div>
               <div class="trip-route"><p class="small-label" data-i18n="routeNumber">都営バス</p><strong id="summary-route"></strong><span id="summary-direction"></span></div>
-              <div><p class="small-label" data-i18n="yourDestinationStop">降車停留所</p><strong id="summary-alighting-stop"></strong><span id="summary-alighting-stop-en"></span></div>
+              <div><p class="small-label" data-i18n="yourDestinationStop">降車停留所</p><strong id="summary-alighting-stop"></strong><span id="summary-alighting-stop-secondary"></span></div>
             </div>
             <div class="walk-destination">
               <div id="summary-destination-art" class="mini-art destination-art--ueno-zoo" aria-hidden="true">🐼</div>
               <div><p class="small-label" data-i18n="thenWalkTo">その後、徒歩で</p><strong id="summary-destination"></strong><span id="summary-destination-ja"></span></div>
               <span class="destination-flag" aria-hidden="true">⚑</span>
             </div>
+            <details class="complete-route-details">
+              <summary data-i18n="showRouteStops">経路を表示</summary>
+              <ol id="complete-route-stop-list" class="route-stop-list" aria-label="乗車停留所から降車停留所まで" data-i18n-aria-label="routeStopsHeading"></ol>
+            </details>
           </article>
-          <p class="prototype-note" data-i18n="prototypeNotice">路線・停留所情報はGTFSに基づく案内です。リアルタイム情報ではありません。</p>
         </section>
       </main>
 

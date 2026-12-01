@@ -1,4 +1,9 @@
-import { getBusGuide, getEstimatedArrivalTime, loadBusData } from "./busService.js";
+import {
+  getBoardingStopOptions,
+  getBusGuide,
+  getEstimatedArrivalTime,
+  loadBusData
+} from "./busService.js";
 import { getTranslation } from "./translations.js";
 
 // HTMLに定義した要素を取得し、画面更新とユーザー操作で共有します。
@@ -12,12 +17,13 @@ const destinationList = document.querySelector("#destination-list");
 const destinationCount = document.querySelector("#destination-count");
 const emptyDestinations = document.querySelector("#empty-destinations");
 const boardingStopList = document.querySelector("#boarding-stop-list");
+const completeRouteStopList = document.querySelector("#complete-route-stop-list");
 const statusMessage = document.querySelector("#status-message");
 const homeActionButton = document.querySelector("#home-action-button");
 const flowActionButton = document.querySelector("#flow-action-button");
 const flowActionLabel = document.querySelector("#flow-action-label");
 const busMatchCheckbox = document.querySelector("#bus-match-checkbox");
-const speakAlightingButton = document.querySelector("#speak-alighting-button");
+const speakAlightingSoundwave = document.querySelector("#speak-alighting-soundwave");
 const speechStatus = document.querySelector("#speech-status");
 const screenNames = ["welcome", "home", "boarding", "check", "aboard", "complete"];
 const stepByScreen = { home: 1, boarding: 2, check: 3, aboard: 4, complete: 5 };
@@ -26,6 +32,17 @@ const destinationArt = {
   "ueno-park": "🌸",
   "ueno-station": "🚉",
   "ueno-matsuzakaya": "🏬"
+};
+const stopImageById = {
+  "0032-04": "09_asakusa-raimon/A_horizontal_01.jpg",
+  "0038-03": "08_asakusa-1/A_horizontal_02.jpg",
+  "0035-10": "07_asakusa-kotobukicho/A_horizontal_01.jpg",
+  "0396-02": "06_kuramae/A_horizontal_01.jpg",
+  "1268-02": "05_higashi-ueno-6/A_horizontal_01.jpg",
+  "0601-01": "04_shitaya-jinja/A_horizontal_01.jpg",
+  "0131-05": "03_ueno-station/A_horizontal_01.jpg",
+  "0133-09": "02_ueno-koen-yamashita/A_vertical_01.jpg",
+  "2000-10": "01_ueno-matsuzakaya/A_horizontal_01.jpg"
 };
 const actionLabels = {
   boarding: "confirmBoardingStop",
@@ -36,7 +53,7 @@ const actionLabels = {
 
 // 読み込み済みデータ、選択内容、現在の案内画面を保持します。
 let busData;
-let currentLanguage = "ja";
+let currentLanguage = "en";
 let currentScreen = "welcome";
 let currentDestinationId = "";
 let currentBoardingStopId = "";
@@ -70,6 +87,9 @@ function updateStaticText(language) {
   });
 
   renderDestinations();
+  if (busData && currentScreen === "boarding") {
+    populateBoardingStops(currentBoardingStopId);
+  }
   renderStatusMessage();
   renderCurrentScreen();
   updateSpeechSupportStatus();
@@ -96,7 +116,7 @@ function supportsSpeechSynthesis() {
 // 非対応環境ではボタンを無効にし、理由を読み上げ可能なステータス欄へ表示します。
 function updateSpeechSupportStatus() {
   const isSupported = supportsSpeechSynthesis();
-  speakAlightingButton.disabled = !isSupported;
+  speakAlightingSoundwave.disabled = !isSupported;
   if (!isSupported) {
     speechStatus.textContent = text("speechNotSupported");
   }
@@ -190,13 +210,9 @@ function renderDestinations() {
       updateActionState();
     });
 
-    const art = document.createElement("span");
-    art.className = `destination-art destination-art--${destination.id}`;
-    art.setAttribute("aria-hidden", "true");
-    const subject = document.createElement("span");
-    subject.className = "art-subject";
-    subject.textContent = destinationArt[destination.id] ?? "📍";
-    art.append(subject);
+    const image = document.createElement("span");
+    image.className = `destination-image destination-art--${destination.id}`;
+    image.setAttribute("aria-hidden", "true");
 
     const content = document.createElement("span");
     content.className = "destination-card-content";
@@ -214,8 +230,8 @@ function renderDestinations() {
     const photoNote = document.createElement("span");
     photoNote.className = "destination-photo-note";
     photoNote.textContent = text("photoComingSoon");
-    content.append(japaneseName, englishName, photoNote, selection);
-    card.append(art, content);
+    content.append(japaneseName, englishName, selection);
+    card.append(image, content, photoNote);
     destinationList.append(card);
   }
 
@@ -237,11 +253,11 @@ function getRouteDestination(destination) {
   return { route, routeDestination };
 }
 
-// 選択目的地の停留所候補を表示し、有効な選択があれば維持します。
+// 路線上の全停留所を表示し、選択目的地へ行けない停留所は無効にします。
 function populateBoardingStops(selectedStopId = "") {
   const destination = getSelectedDestination();
-  const { routeDestination } = getRouteDestination(destination);
-  if (!destination || !routeDestination) {
+  const { route, routeDestination } = getRouteDestination(destination);
+  if (!destination || !route || !routeDestination) {
     const error = new Error("destinationRouteMissing");
     error.code = "destinationRouteMissing";
     throw error;
@@ -253,39 +269,55 @@ function populateBoardingStops(selectedStopId = "") {
   destinationArtElement.className = `mini-art destination-art--${destination.id}`;
   destinationArtElement.textContent = destinationArt[destination.id] ?? "📍";
   boardingStopList.replaceChildren();
-  for (const stop of routeDestination.boardingStops) {
+  for (const { stop, isAvailable } of getBoardingStopOptions(route, routeDestination)) {
     const option = document.createElement("button");
     option.type = "button";
     option.className = "boarding-stop-option";
+    option.disabled = !isAvailable;
+    option.dataset.stopId = stop.stopId;
     option.setAttribute("aria-pressed", String(stop.stopId === selectedStopId));
-    option.addEventListener("click", () => {
-      currentBoardingStopId = stop.stopId;
-      currentGuide = null;
-      renderBoardingStops();
-      updateActionState();
-    });
+    if (isAvailable) {
+      option.addEventListener("click", () => {
+        currentBoardingStopId = stop.stopId;
+        currentGuide = null;
+        renderBoardingStops();
+        updateActionState();
+      });
+    }
 
-    // 停留所の実写真を用意するまでは、写真予定を示すプレースホルダーを表示します。
-    const thumbnail = document.createElement("span");
+    const imagePath = stopImageById[stop.stopId];
+    if (!imagePath) {
+      throw new Error(`停留所の画像設定がありません: ${stop.stopId}`);
+    }
+    const thumbnail = document.createElement("img");
     thumbnail.className = "stop-thumbnail";
+    thumbnail.src = `./images/stops/${imagePath}`;
+    thumbnail.alt = "";
+    thumbnail.loading = "lazy";
+    thumbnail.decoding = "async";
     thumbnail.setAttribute("aria-hidden", "true");
-    const photoNote = document.createElement("span");
-    photoNote.textContent = text("photoComingSoon");
-    thumbnail.append(photoNote);
     const copy = document.createElement("span");
     copy.className = "stop-copy";
     const romanizedName = document.createElement("strong");
-    romanizedName.textContent = getRomanizedStopName(stop);
-    const radio = document.createElement("span");
-    radio.className = "radio-mark";
-    radio.setAttribute("aria-hidden", "true");
+    romanizedName.textContent = `${stop.nameJa} (${getRomanizedStopName(stop)})`;
     copy.append(romanizedName);
-    option.append(thumbnail, copy, radio);
+    option.append(thumbnail, copy);
+    if (isAvailable) {
+      const radio = document.createElement("span");
+      radio.className = "radio-mark";
+      radio.setAttribute("aria-hidden", "true");
+      option.append(radio);
+    } else {
+      const unavailableNote = document.createElement("small");
+      unavailableNote.className = "stop-unavailable-note";
+      unavailableNote.textContent = text("boardingStopUnavailable");
+      copy.append(unavailableNote);
+    }
     boardingStopList.append(option);
   }
 
-  currentBoardingStopId = routeDestination.boardingStops.some(
-    (stop) => stop.stopId === selectedStopId
+  currentBoardingStopId = routeDestination.boardingStops.some((stop) =>
+    stop.stopId === selectedStopId
   ) ? selectedStopId : "";
   renderBoardingStops();
 }
@@ -293,11 +325,8 @@ function populateBoardingStops(selectedStopId = "") {
 // 停留所候補の選択状態を、現在選ばれているIDに合わせて表示します。
 function renderBoardingStops() {
   const buttons = boardingStopList.querySelectorAll(".boarding-stop-option");
-  buttons.forEach((button, index) => {
-    const destination = getSelectedDestination();
-    const { routeDestination } = getRouteDestination(destination);
-    const stop = routeDestination?.boardingStops[index];
-    button.setAttribute("aria-pressed", String(stop?.stopId === currentBoardingStopId));
+  buttons.forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.stopId === currentBoardingStopId));
   });
 }
 
@@ -313,8 +342,7 @@ function renderGuide() {
     headsigns,
     headsignJa,
     boardingStop,
-    alightingStop,
-    estimatedRideMinutes
+    alightingStop
   } = currentGuide;
   // 停留所を切り替えたとき、前の停留所名に関する再生結果を残さないようにします。
   speechStatus.textContent = supportsSpeechSynthesis()
@@ -337,13 +365,8 @@ function renderGuide() {
     additionalHeadsigns.append(item);
   }
   additionalHeadsigns.hidden = headsigns.length <= 1;
-  // 時刻表に所要時間がない場合は推測せず、未掲載であることを画面に明示します。
-  const formattedRideMinutes = Number.isFinite(estimatedRideMinutes)
-    ? text("approximateMinutes", { minutes: estimatedRideMinutes })
-    : text("rideTimeUnavailable");
-  document.querySelector("#arrival-estimate").textContent = formattedRideMinutes;
-  // GTFS所要時間を加えた到着予定時刻を、日本時間で表示します。
-  document.querySelector("#arrival-time").textContent = estimatedArrivalTime
+  // 3/5と4/5に同じ到着予定時刻を表示します。
+  const formattedArrivalTime = estimatedArrivalTime
     ? new Intl.DateTimeFormat(currentLanguage === "ja" ? "ja-JP" : "en-GB", {
       timeZone: "Asia/Tokyo",
       hour: "2-digit",
@@ -351,6 +374,8 @@ function renderGuide() {
       hourCycle: "h23"
     }).format(estimatedArrivalTime)
     : text("arrivalTimeUnavailable");
+  document.querySelector("#arrival-time").textContent = formattedArrivalTime;
+  document.querySelector("#aboard-arrival-time").textContent = formattedArrivalTime;
   const art = document.querySelector("#aboard-destination-art");
   art.className = `destination-photo destination-art--${destination.id}`;
   art.replaceChildren();
@@ -363,16 +388,23 @@ function renderGuide() {
     "aria-label",
     currentLanguage === "en" ? `${destination.nameEn} illustration` : `${destination.nameJa}のイメージ`
   );
-  document.querySelector("#aboard-heading").textContent = alightingStop.nameJa;
-  document.querySelector("#alighting-name-romaji").textContent =
-    alightingStop.nameRomanized || alightingStop.nameEn;
+  const primaryAlightingName = currentLanguage === "en"
+    ? getRomanizedStopName(alightingStop)
+    : alightingStop.nameJa;
+  const secondaryAlightingName = currentLanguage === "en"
+    ? alightingStop.nameJa
+    : getRomanizedStopName(alightingStop);
+  const aboardHeading = document.querySelector("#aboard-heading");
+  aboardHeading.textContent = primaryAlightingName;
+  aboardHeading.lang = currentLanguage;
+  const alightingNameSecondary = document.querySelector("#alighting-name-secondary");
+  alightingNameSecondary.textContent = secondaryAlightingName;
+  alightingNameSecondary.lang = currentLanguage === "en" ? "ja" : "en";
 
   const fare = currentGuide.fare.price.toLocaleString(
     currentLanguage === "ja" ? "ja-JP" : "en-US"
   );
-  document.querySelector("#fare-amount").textContent = currentLanguage === "ja"
-    ? `${fare}円`
-    : `${currentGuide.fare.currency} ${fare}`;
+  document.querySelector("#fare-amount").textContent = `￥${fare}`;
   document.querySelector("#fare-note").textContent =
     currentGuide.fare.icPrice === null
       ? text("fareNotSpecified")
@@ -387,9 +419,9 @@ function renderGuide() {
     currentLanguage === "en" ? boardingStop.nameJa : boardingStop.nameEn || "";
   document.querySelector("#summary-route").textContent = route.routeShortName;
   document.querySelector("#summary-direction").textContent = headsignJa;
-  document.querySelector("#summary-alighting-stop").textContent = alightingStop.nameJa;
-  document.querySelector("#summary-alighting-stop-en").textContent =
-    alightingStop.nameRomanized || alightingStop.nameEn;
+  document.querySelector("#summary-alighting-stop").textContent = primaryAlightingName;
+  document.querySelector("#summary-alighting-stop-secondary").textContent =
+    secondaryAlightingName;
   document.querySelector("#summary-destination").textContent =
     currentLanguage === "en" ? destination.nameEn : destination.nameJa;
   document.querySelector("#summary-destination-ja").textContent =
@@ -405,6 +437,7 @@ function renderGuide() {
 function renderRouteStops() {
   const routeStops = document.querySelector("#route-stop-list");
   routeStops.replaceChildren();
+  completeRouteStopList.replaceChildren();
   currentGuide.boardingStop.itineraryStops.forEach((stop, index, stops) => {
     const item = document.createElement("li");
     const isBoardingStop = index === 0;
@@ -444,6 +477,7 @@ function renderRouteStops() {
 
     item.append(marker, copy);
     routeStops.append(item);
+    completeRouteStopList.append(item.cloneNode(true));
   });
 }
 
@@ -610,7 +644,7 @@ function goBack() {
     boarding: "home",
     check: "boarding",
     aboard: "check",
-    complete: "welcome"
+    complete: "aboard"
   }[currentScreen];
   if (previousScreen) {
     setScreen(previousScreen);
@@ -628,7 +662,7 @@ async function initialize() {
   }
 }
 
-// 初期表示は日本語にし、データ読み込み中は開始ボタンを無効にします。
+// 初期表示は英語にし、データ読み込み中は開始ボタンを無効にします。
 updateStaticText(currentLanguage);
 renderCurrentScreen();
 
@@ -662,7 +696,7 @@ flowActionButton.addEventListener("click", () => {
 });
 backButton.addEventListener("click", goBack);
 busMatchCheckbox.addEventListener("change", updateActionState);
-speakAlightingButton.addEventListener("click", readAlightingStop);
+speakAlightingSoundwave.addEventListener("click", readAlightingStop);
 
 // アプリ起動時に、目的地と路線のデータを読み込みます。
 initialize();

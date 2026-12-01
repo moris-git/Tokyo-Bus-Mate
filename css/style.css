@@ -43,7 +43,7 @@ button {
   min-height: 100vh;
   min-height: 100svh;
   margin: 0 auto;
-  padding: 24px 0 32px;
+  padding: 24px 0 calc(110px + env(safe-area-inset-bottom));
 }
 
 .page-header {
@@ -182,6 +182,74 @@ button {
   line-height: 1.65;
 }
 
+.journey-flow-section {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 10px;
+  background: #f5f9fc;
+}
+
+.journey-flow-section .eyebrow {
+  margin-bottom: 10px;
+}
+
+.journey-flow {
+  display: flex;
+  flex-direction: column;
+  margin: 0;
+  padding: 0;
+  counter-reset: journey-step;
+  list-style: none;
+}
+
+.journey-flow li {
+  position: relative;
+  display: flex;
+  min-height: 32px;
+  align-items: center;
+  gap: 10px;
+  color: var(--color-muted);
+  counter-increment: journey-step;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+
+.journey-flow li::before {
+  z-index: 1;
+  display: grid;
+  width: 22px;
+  height: 22px;
+  flex: 0 0 22px;
+  place-items: center;
+  border: 1px solid #b9c9d6;
+  border-radius: 50%;
+  color: var(--color-muted);
+  background: #f5f9fc;
+  content: counter(journey-step);
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+
+.journey-flow li:not(:last-child)::after {
+  position: absolute;
+  top: 26px;
+  bottom: -6px;
+  left: 10px;
+  border-left: 1px solid #cbd8e2;
+  content: "";
+}
+
+.journey-flow li[aria-current="step"] {
+  color: #17243b;
+  font-weight: 700;
+}
+
+.journey-flow li[aria-current="step"]::before {
+  border-color: var(--color-primary);
+  color: #fff;
+  background: var(--color-primary);
+}
+
 .welcome-guide {
   padding-top: 24px;
 }
@@ -199,62 +267,53 @@ button {
 }
 
 .welcome-steps {
-  display: grid;
-  gap: 10px;
+  display: flex;
+  flex-direction: column;
   margin: 0;
-  padding: 0;
+  padding: 12px 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 14px;
+  background: #fff;
   list-style: none;
 }
 
 .welcome-step {
+  position: relative;
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  align-items: center;
-  gap: 14px;
-  min-height: 78px;
-  padding: 14px 16px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  background: #fff;
-}
-
-.welcome-step-icon {
-  display: grid;
-  width: 42px;
-  height: 42px;
-  place-items: center;
-  border-radius: 50%;
-  color: #fff;
-  background: var(--color-primary);
-  font-size: 1rem;
-  font-weight: 750;
-}
-
-.welcome-step:nth-child(2) .welcome-step-icon {
-  color: var(--color-primary);
-  background: #e9f2f9;
+  grid-template-columns: 20px minmax(0, 1fr);
+  align-items: start;
+  gap: 10px;
+  padding: 8px 0 12px;
 }
 
 .welcome-step-number {
   display: block;
-  margin-bottom: 3px;
-  color: var(--color-primary);
-  font-size: 0.68rem;
-  font-weight: 750;
-  letter-spacing: 0.08em;
+  color: #414141;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: center;
+}
+
+.welcome-step:not(:last-child)::after {
+  position: absolute;
+  top: 34px;
+  bottom: -1px;
+  left: 9px;
+  border-left: 2px solid #e1e3e5;
+  content: "";
 }
 
 .welcome-step h3 {
   margin: 0;
   color: #17243b;
-  font-size: 0.98rem;
+  font-size: 1rem;
   line-height: 1.4;
 }
 
 .welcome-step p {
-  margin: 4px 0 0;
+  margin: 2px 0 0;
   color: var(--color-muted);
-  font-size: 0.88rem;
+  font-size: 0.9rem;
   line-height: 1.5;
 }
 
@@ -359,6 +418,14 @@ button {
   opacity: 1;
 }
 
+.search-box:focus-within {
+  border-color: var(--color-primary);
+}
+
+.search-box input:focus-visible {
+  outline: none;
+}
+
 .destination-section {
   padding-top: 24px;
 }
@@ -388,98 +455,93 @@ button {
 
 .destination-list {
   display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .destination-card {
   position: relative;
-  display: grid;
-  grid-template-columns: 52px minmax(0, 1fr);
-  align-items: center;
-  gap: 12px;
+  display: flex;
+  min-width: 0;
   width: 100%;
-  min-height: 76px;
-  padding: 10px 14px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  color: #17243b;
-  background: #fff;
+  min-height: 160px;
+  aspect-ratio: 0.95;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 8px;
+  overflow: hidden;
+  padding: 12px;
+  border: 1px solid #c8d2dc;
+  border-radius: 12px;
+  color: #fff;
+  background: #486474;
   text-align: left;
-  transition: border-color 120ms ease, background-color 120ms ease;
+  transition: border-color 120ms ease, transform 120ms ease;
 }
 
 .destination-card:hover {
-  border-color: #9dbbd3;
+  border-color: #91b9d1;
+  transform: translateY(-2px);
 }
 
 .destination-card[aria-pressed="true"] {
-  border: 2px solid var(--color-primary);
-  padding: 9px 13px;
-  background: #f5faff;
+  border: 2px solid #f59b37;
+  padding: 11px;
 }
 
-.destination-art {
-  position: relative;
-  display: grid;
-  width: 48px;
-  height: 48px;
-  place-items: center;
-  overflow: hidden;
-  border-radius: 9px;
-  background: #e9f2f9;
-}
-
-.destination-art::before,
-.destination-art::after {
+.destination-image {
   position: absolute;
-  content: "";
+  z-index: 0;
+  inset: 0;
+  display: block;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
+    linear-gradient(180deg, #91c8e0 0 42%, #76a16a 42% 65%, #536f4c 65% 100%);
 }
 
-.destination-art::before {
-  right: -9px;
-  bottom: -19px;
-  width: 45px;
-  height: 42px;
-  border-radius: 50%;
-  background: #bfd5e6;
+.destination-image.destination-art--ueno-zoo {
+  background:
+    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
+    radial-gradient(ellipse at 18% 53%, #315c3f 0 12%, transparent 13%),
+    radial-gradient(ellipse at 82% 48%, #426c4d 0 17%, transparent 18%),
+    linear-gradient(180deg, #91c8e0 0 42%, #76a16a 42% 65%, #536f4c 65% 100%);
 }
 
-.destination-art::after {
-  bottom: -16px;
-  left: -9px;
-  width: 43px;
-  height: 39px;
-  border-radius: 50%;
-  background: #d4e4ef;
+.destination-image.destination-art--ueno-park {
+  background:
+    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
+    radial-gradient(circle at 22% 35%, #f6d2dc 0 8%, transparent 9%),
+    radial-gradient(circle at 34% 45%, #e8adbf 0 11%, transparent 12%),
+    radial-gradient(circle at 76% 34%, #f4c3d0 0 10%, transparent 11%),
+    linear-gradient(180deg, #8fc9e3 0 55%, #83a66b 55% 100%);
 }
 
-.destination-art--ueno-zoo {
-  background: #edf3ee;
+.destination-image.destination-art--ueno-station {
+  background:
+    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
+    linear-gradient(180deg, transparent 0 40%, #d2cabc 40% 72%, #766f62 72%),
+    repeating-linear-gradient(90deg, transparent 0 24px, rgba(97, 122, 132, 0.9) 24px 29px),
+    linear-gradient(180deg, #86c3df 0 100%);
 }
 
-.destination-art--ueno-park {
-  background: #eaf3f8;
-}
-
-.destination-art--ueno-station {
-  background: #f0f2f5;
-}
-
-.destination-art--ueno-matsuzakaya {
-  background: #f5efea;
-}
-
-.art-subject {
-  position: relative;
-  z-index: 1;
-  font-size: 1.8rem;
+.destination-image.destination-art--ueno-matsuzakaya {
+  background:
+    linear-gradient(180deg, transparent 30%, rgba(12, 27, 38, 0.82) 100%),
+    linear-gradient(180deg, transparent 0 31%, #d8cbb7 31% 73%, #927d69 73%),
+    repeating-linear-gradient(90deg, transparent 0 28px, rgba(118, 100, 82, 0.82) 28px 33px),
+    linear-gradient(180deg, #86c3df 0 100%);
 }
 
 .destination-card-content {
-  display: grid;
+  position: relative;
+  z-index: 1;
+  display: flex;
   min-width: 0;
-  gap: 2px;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 3px;
 }
 
 .destination-name-ja,
@@ -489,40 +551,52 @@ button {
 }
 
 .destination-name-ja {
-  overflow: hidden;
-  color: var(--color-muted);
-  font-size: 0.82rem;
-  font-weight: 600;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 0.74rem;
+  font-weight: 650;
+  line-height: 1.35;
 }
 
 .destination-name-en {
+  display: -webkit-box;
   overflow: hidden;
-  color: #17243b;
-  font-size: 1rem;
+  color: #fff;
+  font-size: 0.94rem;
   font-weight: 700;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  line-height: 1.25;
+  -webkit-box-orient: vertical;
+  line-clamp: 2;
+  -webkit-line-clamp: 2;
 }
 
-/* 目的地写真を差し替えるまで、各カードに準備中の案内を添えます。 */
 .destination-photo-note {
-  width: fit-content;
-  margin-top: 3px;
-  color: var(--color-muted);
-  font-size: 0.72rem;
+  position: absolute;
+  z-index: 1;
+  top: 9px;
+  right: 9px;
+  padding: 4px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  border-radius: 999px;
+  color: #fff;
+  background: rgba(20, 39, 51, 0.58);
+  font-size: 0.64rem;
+  line-height: 1.2;
 }
 
 .destination-selection {
   width: fit-content;
   margin-top: 3px;
-  padding: 2px 8px;
+  padding: 4px 9px;
   border-radius: 999px;
-  color: var(--color-primary);
-  background: #e9f2f9;
-  font-size: 0.72rem;
+  color: #294354;
+  background: #fff;
+  font-size: 0.68rem;
   font-weight: 700;
+}
+
+.destination-card[aria-pressed="true"] .destination-selection {
+  color: #fff;
+  background: #f28a2e;
 }
 
 .empty-message,
@@ -611,44 +685,83 @@ button {
 
 .boarding-stop-list {
   display: grid;
-  gap: 10px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
 }
 
 .boarding-stop-option {
-  display: grid;
-  grid-template-columns: 72px minmax(0, 1fr) 22px;
-  align-items: center;
-  gap: 12px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  min-width: 0;
   width: 100%;
-  min-height: 72px;
+  min-height: 160px;
+  aspect-ratio: 0.95;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: stretch;
+  gap: 8px;
+  overflow: hidden;
   padding: 12px;
-  border: 1px solid var(--color-border);
-  border-radius: 10px;
-  color: #17243b;
-  background: #fff;
+  border: 1px solid #c8d2dc;
+  border-radius: 12px;
+  color: #fff;
+  background: #486474;
   text-align: left;
+  transition: border-color 120ms ease, transform 120ms ease;
+}
+
+.boarding-stop-option::before {
+  position: absolute;
+  z-index: 1;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 24%, rgba(12, 27, 38, 0.88) 100%);
+  content: "";
+  pointer-events: none;
+}
+
+.boarding-stop-option:hover {
+  border-color: #91b9d1;
+  transform: translateY(-2px);
+}
+
+.boarding-stop-option:disabled {
+  border-color: #87939d;
+  cursor: not-allowed;
+}
+
+.boarding-stop-option:disabled:hover {
+  border-color: #87939d;
+  transform: none;
+}
+
+.boarding-stop-option:disabled .stop-thumbnail {
+  filter: grayscale(1) brightness(0.65);
 }
 
 .boarding-stop-option[aria-pressed="true"] {
-  border: 2px solid var(--color-primary);
+  border: 2px solid #f59b37;
   padding: 11px;
-  background: #f5faff;
 }
 
-/* 実際の停留所写真が未提供の間に、写真の仮枠と追加予定を表示します。 */
 .stop-thumbnail {
-  display: grid;
-  width: 72px;
-  height: 54px;
-  place-items: center;
-  padding: 4px;
-  border: 1px dashed #9aa8b8;
-  border-radius: 7px;
-  color: var(--color-muted);
-  background: #f1f4f8;
-  font-size: 0.65rem;
-  line-height: 1.3;
-  text-align: center;
+  position: absolute;
+  z-index: 0;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  object-fit: cover;
+  object-position: center;
+}
+
+.stop-copy {
+  position: relative;
+  z-index: 2;
+  min-width: 0;
+  padding-right: 22px;
 }
 
 .stop-copy strong,
@@ -657,7 +770,10 @@ button {
 }
 
 .stop-copy strong {
-  font-size: 0.95rem;
+  overflow-wrap: anywhere;
+  color: #fff;
+  font-size: 0.82rem;
+  line-height: 1.35;
 }
 
 .stop-copy small {
@@ -666,15 +782,28 @@ button {
   font-size: 0.82rem;
 }
 
+.stop-copy .stop-unavailable-note {
+  padding-right: 0;
+  color: #fff;
+  font-size: 0.7rem;
+  line-height: 1.3;
+}
+
 .radio-mark {
+  position: absolute;
+  z-index: 2;
+  top: 12px;
+  right: 12px;
   width: 19px;
   height: 19px;
-  border: 2px solid #9aa8b8;
+  border: 2px solid #fff;
   border-radius: 50%;
+  background: rgba(20, 39, 51, 0.45);
 }
 
 .boarding-stop-option[aria-pressed="true"] .radio-mark {
-  border: 5px solid var(--color-primary);
+  border: 5px solid #f28a2e;
+  background: #fff;
 }
 
 .info-icon {
@@ -771,10 +900,9 @@ button {
   list-style: none;
 }
 
-/* 3/5画面の到着予定時刻と既存の所要時間表示をカードで示します。 */
+/* 3/5・4/5画面で共通の到着予定時刻をカードで示します。 */
 .ride-estimate,
-.arrival-time,
-.arrival-estimate {
+.arrival-time {
   display: grid;
   gap: 5px;
   margin: 14px 0;
@@ -786,28 +914,24 @@ button {
 }
 
 .ride-estimate span,
-.arrival-time span,
-.arrival-estimate span {
+.arrival-time span {
   font-size: 0.82rem;
   font-weight: 600;
 }
 
 .ride-estimate strong,
-.arrival-time strong,
-.arrival-estimate strong {
+.arrival-time strong {
   color: var(--color-primary);
   font-size: 1.15rem;
 }
 
-.arrival-time,
-.arrival-estimate {
+.arrival-time {
   width: 100%;
   margin: 0 0 16px;
   text-align: center;
 }
 
-.arrival-time small,
-.arrival-estimate small {
+.arrival-time small {
   color: var(--color-muted);
   font-size: 0.78rem;
   line-height: 1.5;
@@ -1029,12 +1153,11 @@ button {
   font-size: 5rem;
 }
 
-.aboard-screen .centered,
-.complete-screen .centered {
+.aboard-screen .centered {
   text-align: center;
 }
 
-.alighting-japanese {
+.alighting-primary {
   margin: 0;
   color: #17243b;
   font-size: clamp(1.8rem, 6vw, 2.2rem);
@@ -1042,38 +1165,10 @@ button {
   line-height: 1.2;
 }
 
-.alighting-romaji {
+.alighting-secondary-name {
   margin: 4px 0 8px;
   color: var(--color-primary);
   font-size: 1.15rem;
-}
-
-/* 利用者が停留所名の読み上げを開始し、対応状況や再生結果を確認する操作欄です。 */
-.speech-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 9px;
-  min-height: 46px;
-  margin: 4px 0 0;
-  padding: 9px 16px;
-  border: 1px solid var(--color-primary);
-  border-radius: 8px;
-  color: var(--color-primary);
-  background: #fff;
-  font-size: 0.92rem;
-  font-weight: 700;
-}
-
-.speech-button:hover:not(:disabled) {
-  background: var(--color-primary-light);
-}
-
-.speech-button:disabled {
-  border-color: var(--color-border);
-  color: var(--color-muted);
-  background: #f1f3f6;
-  cursor: not-allowed;
 }
 
 .speech-status {
@@ -1087,34 +1182,55 @@ button {
 .soundwave {
   display: flex;
   align-items: center;
-  gap: 3px;
-  height: 26px;
-  margin-bottom: 12px;
+  justify-content: center;
+  gap: 5px;
+  width: 76px;
+  height: 76px;
+  margin: 4px 0 16px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  color: inherit;
+  background: var(--color-primary);
+  box-shadow: 0 4px 10px rgba(23, 105, 170, 0.25);
+  cursor: pointer;
+  transition: background-color 120ms ease, transform 120ms ease;
+}
+
+.soundwave:hover {
+  background: #0e568f;
+  transform: scale(1.05);
+}
+
+.soundwave:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+  transform: none;
 }
 
 .soundwave i {
-  width: 3px;
+  width: 4px;
   border-radius: 4px;
-  background: #75a9cf;
+  background: #fff;
 }
 
 .soundwave i:nth-child(1),
 .soundwave i:nth-child(7) {
-  height: 9px;
+  height: 14px;
 }
 
 .soundwave i:nth-child(2),
 .soundwave i:nth-child(6) {
-  height: 17px;
+  height: 26px;
 }
 
 .soundwave i:nth-child(3),
 .soundwave i:nth-child(5) {
-  height: 23px;
+  height: 38px;
 }
 
 .soundwave i:nth-child(4) {
-  height: 13px;
+  height: 20px;
 }
 
 .listen-note {
@@ -1163,7 +1279,7 @@ button {
   grid-template-columns: 1fr auto;
   align-items: baseline;
   width: 100%;
-  margin-top: auto;
+  margin: 0 0 18px;
   padding: 13px 14px;
   border: 1px solid var(--color-border);
   border-radius: 9px;
@@ -1175,7 +1291,7 @@ button {
 
 .fare-summary strong {
   color: #17243b;
-  font-size: 0.98rem;
+  font-size: 1.2rem;
 }
 
 .fare-summary small {
@@ -1186,41 +1302,34 @@ button {
 
 /* 乗車・降車・徒歩の順に旅程をまとめる最終画面です。 */
 .complete-screen {
-  padding-top: 12px;
-}
-
-.complete-mark {
-  display: grid;
-  width: 64px;
-  height: 64px;
-  place-items: center;
-  margin: 0 auto 16px;
-  border: 1px solid #c9dff0;
-  border-radius: 50%;
-  color: var(--color-primary);
-  background: var(--color-primary-light);
-  font-size: 1.8rem;
-  font-weight: 700;
+  padding-top: 0;
 }
 
 .complete-heading {
   max-width: 560px;
   margin: 0 auto 8px;
+  font-size: clamp(1.35rem, 4vw, 1.7rem);
   text-align: center;
 }
 
-.complete-intro {
-  margin: 0 0 18px;
-  color: var(--color-muted);
-  font-size: 0.9rem;
-  text-align: center;
+.page.is-complete {
+  padding-top: 16px;
+  padding-bottom: calc(94px + env(safe-area-inset-bottom));
+}
+
+.page.is-complete .page-header {
+  margin-bottom: 8px;
+}
+
+.page.is-complete #status-message:empty {
+  display: none;
 }
 
 .trip-card {
   display: grid;
-  grid-template-columns: 42px minmax(0, 1fr);
-  gap: 0 12px;
-  padding: 18px;
+  grid-template-columns: 34px minmax(0, 1fr);
+  gap: 0 8px;
+  padding: 12px;
   border: 1px solid var(--color-border);
   border-radius: 10px;
   background: #fff;
@@ -1233,7 +1342,7 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  min-height: 164px;
+  min-height: 132px;
   padding: 1px 0;
 }
 
@@ -1274,16 +1383,49 @@ button {
 
 .trip-details {
   display: grid;
-  gap: 10px;
+  gap: 2px;
   padding: 2px 0;
+}
+
+.complete-screen .trip-details > div {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: baseline;
+}
+
+.complete-screen .trip-details .small-label {
+  grid-column: 1;
+  margin-bottom: 0;
+}
+
+.complete-screen .trip-details strong,
+.complete-screen .trip-details span {
+  grid-column: 2;
+}
+
+.complete-screen #summary-boarding-stop,
+.complete-screen #summary-alighting-stop {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trip-details > div,
+.walk-destination > div {
+  min-width: 0;
 }
 
 .trip-details span,
 .walk-destination span:not(.destination-flag) {
   display: block;
-  margin-top: 4px;
+  margin-top: 0;
+  overflow: hidden;
   color: var(--color-muted);
-  font-size: 0.82rem;
+  font-size: 0.76rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 .trip-route {
@@ -1306,16 +1448,40 @@ button {
   grid-column: 1 / -1;
   align-items: center;
   gap: 12px;
-  margin-top: 16px;
-  padding: 10px;
+  margin-top: 6px;
+  padding: 6px;
   border: 1px solid #d9e7f1;
   border-radius: 9px;
   background: #f7fbfe;
 }
 
 .walk-destination .mini-art {
-  width: 52px;
-  height: 52px;
+  width: 42px;
+  height: 42px;
+}
+
+.complete-route-details {
+  grid-column: 1 / -1;
+  margin-top: 6px;
+  padding-top: 6px;
+  border-top: 1px solid var(--color-border);
+}
+
+.complete-route-details summary {
+  width: fit-content;
+  color: var(--color-primary);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.complete-route-details summary:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 3px;
+}
+
+.complete-route-details[open] .route-stop-list {
+  margin-top: 8px;
 }
 
 .prototype-note {
@@ -1396,8 +1562,7 @@ button {
 }
 
 .page.is-welcome .page-footer,
-.page.is-home .page-footer,
-.page.is-complete .page-footer {
+.page.is-home .page-footer {
   display: block;
 }
 
@@ -1437,6 +1602,10 @@ input:focus-visible {
     padding-bottom: 40px;
   }
 
+  .page.is-complete {
+    padding-bottom: 16px;
+  }
+
   .page-header {
     margin-bottom: 26px;
   }
@@ -1455,20 +1624,9 @@ input:focus-visible {
     font-size: 1.35rem;
   }
 
-  .welcome-steps {
-    gap: 12px;
-  }
-
   .welcome-step {
-    grid-template-columns: 48px minmax(0, 1fr);
-    gap: 16px;
-    min-height: 88px;
-    padding: 16px 18px;
-  }
-
-  .welcome-step-icon {
-    width: 48px;
-    height: 48px;
+    gap: 12px;
+    padding: 9px 0 13px;
   }
 
   .destination-section {
@@ -1476,12 +1634,18 @@ input:focus-visible {
   }
 
   .destination-card {
-    min-height: 82px;
-    padding: 12px 16px;
+    min-height: 190px;
+    aspect-ratio: 1.5;
+    padding: 14px;
   }
 
   .destination-card[aria-pressed="true"] {
-    padding: 11px 15px;
+    padding: 13px;
+  }
+
+  .boarding-stop-option {
+    min-height: 190px;
+    aspect-ratio: 1.5;
   }
 
   .screen-actions {
