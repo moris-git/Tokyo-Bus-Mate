@@ -93,6 +93,131 @@ button {
   background: var(--color-primary);
 }
 
+.header-tools,
+.flow-header-tools {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.header-tools {
+  margin-left: auto;
+}
+
+.ride-guide-open,
+.ride-guide-close {
+  display: grid;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 auto;
+  place-items: center;
+  border: 1px solid var(--color-border);
+  border-radius: 9px;
+  color: var(--color-primary);
+  background: #fff;
+  font-weight: 750;
+}
+
+.flow-header-tools {
+  grid-column: 3;
+  justify-self: end;
+}
+
+.ride-guide-dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-width: 620px;
+  max-height: min(88vh, 800px);
+  padding: 20px;
+  overflow: auto;
+  border: 1px solid var(--color-border);
+  border-radius: 16px;
+  color: #17243b;
+  background: #fff;
+}
+
+.ride-guide-dialog::backdrop {
+  background: rgba(15, 29, 44, 0.6);
+}
+
+.ride-guide-heading {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.ride-guide-heading .eyebrow {
+  margin-bottom: 4px;
+}
+
+.ride-guide-heading h2 {
+  margin: 0;
+  font-size: 1.45rem;
+  line-height: 1.25;
+}
+
+.ride-guide-close {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.ride-guide-intro {
+  margin: 10px 0 16px;
+  color: var(--color-muted);
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.ride-guide-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.ride-guide-steps li {
+  display: grid;
+  grid-template-columns: 96px minmax(0, 1fr);
+  align-items: center;
+  gap: 12px;
+  padding: 10px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  background: #f8fafc;
+}
+
+.ride-guide-steps img {
+  display: block;
+  width: 96px;
+  height: 88px;
+  border-radius: 8px;
+  object-fit: cover;
+  object-position: center;
+}
+
+.ride-guide-steps h3 {
+  margin: 0 0 4px;
+  font-size: 0.92rem;
+}
+
+.ride-guide-steps p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
+.ride-guide-note {
+  margin: 14px 0 0;
+  padding: 10px 12px;
+  border-radius: 9px;
+  color: #3e5368;
+  background: var(--color-primary-light);
+  font-size: 0.8rem;
+  line-height: 1.45;
+}
+
 /* 案内中の戻る操作、進捗、言語切り替えを共通で表示します。 */
 .flow-header {
   display: grid;
@@ -110,6 +235,23 @@ button {
   background: #fff;
   font-size: 1.6rem;
   line-height: 1;
+}
+
+@media (max-width: 420px) {
+  .ride-guide-dialog {
+    padding: 14px;
+  }
+
+  .ride-guide-steps li {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 9px;
+    padding: 8px;
+  }
+
+  .ride-guide-steps img {
+    width: 76px;
+    height: 76px;
+  }
 }
 
 .flow-brand {

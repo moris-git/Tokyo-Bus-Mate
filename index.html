@@ -15,16 +15,22 @@
       <header class="page-header">
         <div id="home-branding" class="home-branding">
           <img class="brand-logo" src="./images/brand/title-logo.png" alt="Tokyo Bus Mate">
-          <div class="language-switch" role="group" aria-label="表示言語" data-i18n-aria-label="languageSelection">
-            <button type="button" class="language-button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
-            <button type="button" class="language-button" data-language="en" aria-pressed="true" lang="en">EN</button>
+          <div class="header-tools">
+            <button class="ride-guide-open" type="button" data-ride-guide-open aria-label="バスの乗り方ガイドを開く" data-i18n-aria-label="rideGuideOpen"><span aria-hidden="true">?</span></button>
+            <div class="language-switch" role="group" aria-label="表示言語" data-i18n-aria-label="languageSelection">
+              <button type="button" class="language-button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
+              <button type="button" class="language-button" data-language="en" aria-pressed="true" lang="en">EN</button>
+            </div>
           </div>
         </div>
 
         <div id="flow-header" class="flow-header" hidden>
           <button id="back-button" class="back-button" type="button" aria-label="戻る" data-i18n-aria-label="goBack">‹</button>
           <img class="flow-brand" src="./images/brand/title-logo.png" alt="Tokyo Bus Mate">
-          <span id="step-count" class="step-count">1/5</span>
+          <div class="flow-header-tools">
+            <button class="ride-guide-open" type="button" data-ride-guide-open aria-label="バスの乗り方ガイドを開く" data-i18n-aria-label="rideGuideOpen"><span aria-hidden="true">?</span></button>
+            <span id="step-count" class="step-count">1/5</span>
+          </div>
           <div id="flow-progress" class="flow-progress" aria-label="案内の進み具合" data-i18n-aria-label="progressLabel">
             <span data-progress-bar="1"></span>
             <span data-progress-bar="2"></span>
@@ -228,5 +234,35 @@
         <p class="prototype-note" data-i18n="prototypeNotice">路線・停留所情報はGTFSに基づく案内です。リアルタイム情報ではありません。</p>
       </footer>
     </div>
+
+    <dialog id="ride-guide-dialog" class="ride-guide-dialog" aria-labelledby="ride-guide-title" aria-describedby="ride-guide-intro">
+      <div class="ride-guide-heading">
+        <div>
+          <p class="eyebrow" data-i18n="supportedRoute">都営バスの対象路線</p>
+          <h2 id="ride-guide-title" data-i18n="rideGuideTitle">バスの乗り方</h2>
+        </div>
+        <button id="ride-guide-close" class="ride-guide-close" type="button" aria-label="ガイドを閉じる" data-i18n-aria-label="rideGuideClose">×</button>
+      </div>
+      <p id="ride-guide-intro" class="ride-guide-intro" data-i18n="rideGuideIntro">上23系統に乗るときの確認ポイントです。</p>
+      <ol class="ride-guide-steps">
+        <li>
+          <img src="./images/other/10_バス車両・行先表示/bus_front_route_display_01.jpg" alt="" loading="lazy">
+          <div><h3 data-i18n="rideGuideBusTitle">バスの行先を確認</h3><p data-i18n="rideGuideBusText">前面の系統番号「上23」と行先表示を、このアプリの案内と照らし合わせます。一致しない場合は乗る前に乗務員へ確認してください。</p></div>
+        </li>
+        <li>
+          <img src="./images/other/11_車内設備/farebox_01.jpg" alt="" loading="lazy">
+          <div><h3 data-i18n="rideGuideBoardTitle">停車してから乗車・支払い</h3><p data-i18n="rideGuideBoardText">バスが停車してから、乗車口の表示に従って乗ります。運賃箱の案内を確認し、支払い方法やタイミングが分からないときは乗務員にお尋ねください。</p></div>
+        </li>
+        <li>
+          <img src="./images/other/10_バス車両・行先表示/onboard_destination_display_01.jpg" alt="" loading="lazy">
+          <div><h3 data-i18n="rideGuideDisplayTitle">車内表示とアナウンスを確認</h3><p data-i18n="rideGuideDisplayText">走行中は車内表示とアナウンスを確認し、アプリに表示された降車停留所と照らし合わせます。</p></div>
+        </li>
+        <li>
+          <img src="./images/other/11_車内設備/next_stop_display_01.jpg" alt="" loading="lazy">
+          <div><h3 data-i18n="rideGuideAlightTitle">降車ボタンを押して降りる</h3><p data-i18n="rideGuideAlightText">降車停留所の案内があったら降車ボタンを押します。バスが停車してから、足元に注意して降りてください。</p></div>
+        </li>
+      </ol>
+      <p class="ride-guide-note" data-i18n="rideGuideNote">写真は車両設備の例です。乗車口や支払い方法は、車内表示と乗務員の案内を優先してください。</p>
+    </dialog>
   </body>
 </html>

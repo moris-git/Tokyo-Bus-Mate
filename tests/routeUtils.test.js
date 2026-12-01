@@ -349,6 +349,16 @@ test("全目的地の写真パスがimages/spots内の画像を指している",
   }
 });
 
+test("バスの乗り方ガイドは共通ヘッダーから開け、使用する写真が存在する", async () => {
+  assert.equal([...htmlFile.matchAll(/data-ride-guide-open/g)].length, 2);
+  assert.match(htmlFile, /<dialog id="ride-guide-dialog"/);
+  assert.match(htmlFile, /id="ride-guide-close"/);
+  for (const match of htmlFile.matchAll(/src="\.\/(images\/other\/[^"]+)"/g)) {
+    await access(new URL(`../${match[1]}`, import.meta.url));
+  }
+  assert.equal([...htmlFile.matchAll(/src="\.\/images\/other\//g)].length, 4);
+});
+
 test("目的地検索は降車停留所名と表記ゆれも照合する", () => {
   const matches = (destinationId, query) => {
     const destination = generatedData.destinations.find((item) => item.id === destinationId);

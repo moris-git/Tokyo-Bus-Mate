@@ -42,6 +42,8 @@ const previousBusButtons = [
 ];
 const speakAlightingSoundwave = document.querySelector("#speak-alighting-soundwave");
 const speechStatus = document.querySelector("#speech-status");
+const rideGuideDialog = document.querySelector("#ride-guide-dialog");
+const rideGuideCloseButton = document.querySelector("#ride-guide-close");
 const screenNames = ["welcome", "home", "boarding", "check", "aboard", "complete"];
 const stepByScreen = { home: 1, boarding: 2, check: 3, aboard: 4, complete: 5 };
 const destinationArt = {
@@ -871,6 +873,10 @@ nextBusButtons.forEach((button) => {
 previousBusButtons.forEach((button) => {
   button.addEventListener("click", showPreviousBus);
 });
+document.querySelectorAll("[data-ride-guide-open]").forEach((button) => {
+  button.addEventListener("click", () => rideGuideDialog.showModal());
+});
+rideGuideCloseButton.addEventListener("click", () => rideGuideDialog.close());
 speakAlightingSoundwave.addEventListener("click", readAlightingStop);
 
 // アプリ起動時に、目的地と路線のデータを読み込みます。
