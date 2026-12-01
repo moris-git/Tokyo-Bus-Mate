@@ -450,12 +450,16 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   const aboardArrivalTimeIndex = htmlFile.indexOf('id="aboard-arrival-time"');
   const listenNoteIndex = htmlFile.indexOf('class="listen-note"');
   const aboardHeadingIndex = htmlFile.indexOf('id="aboard-heading"');
+  const aboardImageIndex = htmlFile.indexOf('id="aboard-destination-art"');
+  const fareSummaryIndex = htmlFile.indexOf('class="fare-summary"');
   const completeScreenIndex = htmlFile.indexOf('id="screen-complete"');
   const routeStopListIndex = htmlFile.indexOf('id="route-stop-list"');
   assert.ok(arrivalTimeIndex > checkScreenIndex && arrivalTimeIndex < aboardScreenIndex);
   assert.ok(aboardArrivalTimeIndex > aboardScreenIndex && aboardArrivalTimeIndex < completeScreenIndex);
-  assert.ok(listenNoteIndex > htmlFile.indexOf('id="aboard-destination-art"'));
-  assert.ok(listenNoteIndex < aboardHeadingIndex);
+  assert.ok(aboardHeadingIndex > aboardScreenIndex && aboardHeadingIndex < aboardImageIndex);
+  assert.ok(aboardImageIndex < listenNoteIndex);
+  assert.ok(listenNoteIndex < fareSummaryIndex);
+  assert.ok(aboardHeadingIndex < fareSummaryIndex);
   assert.ok(routeStopListIndex > checkScreenIndex && routeStopListIndex < aboardScreenIndex);
   assert.doesNotMatch(htmlFile, /<details class="route-details"|class="trip-endpoints"/);
   assert.doesNotMatch(htmlFile, /id="check-ride-minutes"/);
