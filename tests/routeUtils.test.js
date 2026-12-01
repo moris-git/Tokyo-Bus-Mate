@@ -282,6 +282,10 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="boarding-search-slot"/);
   assert.equal([...htmlFile.matchAll(/type="search"/g)].length, 1);
   assert.match(htmlFile, /id="additional-headsigns"/);
+  assert.match(
+    htmlFile,
+    /class="destination-sign-main"[\s\S]*?id="route-number"[\s\S]*?id="bus-headsign"/
+  );
   const arrivalTimeIndex = htmlFile.indexOf('id="arrival-time"');
   const checkScreenIndex = htmlFile.indexOf('id="screen-check"');
   const aboardScreenIndex = htmlFile.indexOf('id="screen-aboard"');

@@ -129,12 +129,12 @@
           <div class="bus-route-card">
             <div class="route-direction">
               <span class="small-label" data-i18n="destinationDisplay">行き先表示</span>
-              <strong id="bus-headsign" lang="ja"></strong>
+              <div class="destination-sign-main">
+                <span class="visually-hidden" data-i18n="routeNumber">系統番号</span>
+                <strong id="route-number" class="route-number-display"></strong>
+                <strong id="bus-headsign" class="destination-headsign" lang="ja"></strong>
+              </div>
               <ul id="additional-headsigns" class="additional-headsigns" hidden></ul>
-            </div>
-            <div class="route-number-panel">
-              <span class="small-label" data-i18n="routeNumber">系統番号</span>
-              <strong id="route-number"></strong>
             </div>
           </div>
           <label class="match-confirmation">
