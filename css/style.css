@@ -1708,7 +1708,7 @@ button {
   line-height: 1.5;
 }
 
-/* 操作ボタンはスマートフォンでは画面下に置き、PCでは本文の後に配置します。 */
+/* 共通の次操作ボタンを画面下に固定し、スクロール中も使えるようにします。 */
 .screen-actions {
   position: fixed;
   z-index: 5;
@@ -1816,11 +1816,11 @@ input:focus-visible {
 @media (min-width: 700px) {
   .page {
     padding-top: 32px;
-    padding-bottom: 40px;
+    padding-bottom: calc(110px + env(safe-area-inset-bottom));
   }
 
-  .page.is-complete {
-    padding-bottom: 16px;
+  .page.is-welcome {
+    padding-bottom: 40px;
   }
 
   .page-header {
@@ -1865,7 +1865,7 @@ input:focus-visible {
     aspect-ratio: 1.5;
   }
 
-  .screen-actions {
+  .page.is-welcome .screen-actions {
     position: static;
     width: 100%;
     margin-top: 24px;

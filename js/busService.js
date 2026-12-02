@@ -231,11 +231,26 @@ export function getNearestBoardingStop(routeDestination, location) {
  * 目的地まで乗車可能な停留所を停車順に並べます。
  *
  * @param {object} routeDestination 選択中の目的地に対応する検証済みデータ
+ * @param {Set<string> | null} [availableStopIds] 表示可能な停留所ID
  * @returns {Array<object>} 目的地まで乗車可能な停留所
  */
-export function getBoardingStopOptions(routeDestination) {
+export function getBoardingStopOptions(routeDestination, availableStopIds = null) {
   return [...routeDestination.boardingStops]
+    .filter((stop) => !availableStopIds || availableStopIds.has(stop.stopId))
     .sort((first, second) => first.stopSequence - second.stopSequence);
+}
+
+/**
+ * 表示可能な乗車停留所が目的地に1つ以上あるか確認します。
+ *
+ * @param {object | null | undefined} routeDestination 選択中の目的地に対応する検証済みデータ
+ * @param {Set<string> | null} [availableStopIds] 表示可能な停留所ID
+ * @returns {boolean} 表示可能な乗車停留所がある場合はtrue
+ */
+export function hasBoardingStopOption(routeDestination, availableStopIds = null) {
+  return Boolean(routeDestination?.boardingStops?.some((stop) =>
+    !availableStopIds || availableStopIds.has(stop.stopId)
+  ));
 }
 
 /**

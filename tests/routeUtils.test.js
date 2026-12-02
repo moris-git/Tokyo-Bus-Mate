@@ -7,6 +7,7 @@ import {
   getBusGuide,
   getDistanceToStop,
   getEstimatedArrivalTime,
+  hasBoardingStopOption,
   getNearestBoardingStop,
   getNextScheduledBus,
   matchesBoardingStopQuery,
@@ -87,6 +88,38 @@ test("現在地に最も近い停留所を特定し、他の候補の停車順�
   assert.equal(
     getNearestBoardingStop(routeDestination, { latitude: Number.NaN, longitude: 0 }),
     null
+  );
+});
+
+test("写真がある停留所だけを乗車候補に絞り込める", () => {
+  const routeDestination = {
+    boardingStops: [
+      { stopId: "without-photo", stopSequence: 1 },
+      { stopId: "with-photo", stopSequence: 2 }
+    ]
+  };
+  assert.deepEqual(
+    getBoardingStopOptions(routeDestination, new Set(["with-photo"])),
+    [{ stopId: "with-photo", stopSequence: 2 }]
+  );
+});
+
+test("写真付き乗車候補がない停留所は行き先として選べない", () => {
+  const destination = generatedData.destinations.find(
+    (item) => item.id === "stop-0032-04"
+  );
+  const route = generatedData.routes.find((item) => item.routeId === destination.routeId);
+  const routeDestination = route.destinations.find(
+    (item) => item.destinationId === destination.id
+  );
+  const photographedStopIds = new Set(
+    generatedData.destinations
+      .filter((item) => item.type === "stop")
+      .map((item) => item.alightingStopId)
+  );
+  assert.equal(
+    hasBoardingStopOption(routeDestination, photographedStopIds),
+    false
   );
 });
 

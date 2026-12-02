@@ -2,6 +2,7 @@ import {
   getBoardingStopOptions,
   getBusGuide,
   getDistanceToStop,
+  hasBoardingStopOption,
   getNearestBoardingStop,
   getEstimatedArrivalTime,
   getNextScheduledBus,
@@ -80,6 +81,7 @@ const stopImageById = {
   "0038-02": "08_asakusa-1/B_vertical_01.jpg",
   "0032-01": "09_asakusa-raimon/A_horizontal_02.jpg"
 };
+const stopImageIds = new Set(Object.keys(stopImageById));
 const actionLabels = {
   boarding: "confirmBoardingStop",
   check: "foundMyBus",
@@ -350,7 +352,14 @@ function renderDestinations() {
   }
 
   const query = destinationSearch.value.trim().toLocaleLowerCase();
-  const matches = busData.destinations.filter((destination) =>
+  const selectableDestinations = busData.destinations.filter((destination) => {
+    if (destination.type !== "stop") {
+      return true;
+    }
+    const { routeDestination } = getRouteDestination(destination);
+    return hasBoardingStopOption(routeDestination, stopImageIds);
+  });
+  const matches = selectableDestinations.filter((destination) =>
     destinationMatchesQuery(destination, query)
   );
   const places = matches.filter((destination) => destination.type !== "stop");
@@ -398,8 +407,11 @@ function populateBoardingStops(selectedStopId = "") {
   destinationArtElement.textContent = destinationArt[destination.id] ?? "📍";
   boardingStopList.replaceChildren();
   nearestStopDisplay.replaceChildren();
-  const stopsInRouteOrder = getBoardingStopOptions(routeDestination);
-  const nearestStop = getNearestBoardingStop(routeDestination, currentLocation);
+  const stopsInRouteOrder = getBoardingStopOptions(routeDestination, stopImageIds);
+  const nearestStop = getNearestBoardingStop(
+    { boardingStops: stopsInRouteOrder },
+    currentLocation
+  );
   boardingStopOptions = stopsInRouteOrder;
   for (const stop of stopsInRouteOrder) {
     const card = document.createElement("div");
@@ -420,17 +432,14 @@ function populateBoardingStops(selectedStopId = "") {
       updateActionState();
     });
 
-    const imagePath = stopImageById[stop.stopId];
-    if (imagePath) {
-      const thumbnail = document.createElement("img");
-      thumbnail.className = "stop-thumbnail";
-      thumbnail.src = `./images/stops/${imagePath}`;
-      thumbnail.alt = "";
-      thumbnail.loading = "lazy";
-      thumbnail.decoding = "async";
-      thumbnail.setAttribute("aria-hidden", "true");
-      option.append(thumbnail);
-    }
+    const thumbnail = document.createElement("img");
+    thumbnail.className = "stop-thumbnail";
+    thumbnail.src = `./images/stops/${stopImageById[stop.stopId]}`;
+    thumbnail.alt = "";
+    thumbnail.loading = "lazy";
+    thumbnail.decoding = "async";
+    thumbnail.setAttribute("aria-hidden", "true");
+    option.append(thumbnail);
     const copy = document.createElement("span");
     copy.className = "stop-copy";
     if (isNearestStop) {
@@ -500,7 +509,7 @@ function populateBoardingStops(selectedStopId = "") {
   }
   nearestStopDisplay.hidden = !nearestStop;
 
-  currentBoardingStopId = routeDestination.boardingStops.some((stop) =>
+  currentBoardingStopId = stopsInRouteOrder.some((stop) =>
     stop.stopId === selectedStopId
   ) ? selectedStopId : "";
   renderBoardingStops();
