@@ -656,7 +656,8 @@ button {
 }
 
 .destination-name-ja,
-.destination-name-en {
+.destination-name-en,
+.destination-nearest-stop {
   display: block;
 }
 
@@ -677,6 +678,21 @@ button {
   -webkit-box-orient: vertical;
   line-clamp: 2;
   -webkit-line-clamp: 2;
+}
+
+.destination-nearest-stop {
+  color: #e8f3fb;
+  font-size: 0.68rem;
+  font-weight: 650;
+  line-height: 1.35;
+}
+
+.destination-direction {
+  display: block;
+  color: #e8f3fb;
+  font-size: 0.7rem;
+  font-weight: 650;
+  line-height: 1.35;
 }
 
 .empty-message,

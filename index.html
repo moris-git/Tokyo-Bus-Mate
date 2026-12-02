@@ -87,12 +87,12 @@
           <div class="home-hero">
             <p class="route-pill"><span class="route-dot"></span><span data-i18n="supportedRoute">都営バスの対象路線</span><strong>上23</strong></p>
             <h1 id="home-heading" class="home-heading" tabindex="-1" data-i18n="homeHeading">Where would you like to go?</h1>
-            <p class="home-intro" data-i18n="homeIntroduction">行き先を選び、下の「乗車停留所を選ぶ」から進みます。</p>
+            <p class="home-intro" data-i18n="homeIntroduction">観光地か目的の停留所を選び、バスの案内へ進みます。</p>
             <div id="destination-search-box" class="search-control">
-              <label id="destination-search-label" class="search-label" for="destination-search" data-i18n="searchLabel">目的地を検索</label>
+              <label id="destination-search-label" class="search-label" for="destination-search" data-i18n="searchLabel">観光地・停留所を検索</label>
               <label class="search-box">
                 <span class="search-icon" aria-hidden="true"></span>
-                <input id="destination-search" type="search" autocomplete="off" placeholder="目的地名を入力" data-i18n-placeholder="searchPlaceholder">
+                <input id="destination-search" type="search" autocomplete="off" placeholder="目的地名または停留所名" data-i18n-placeholder="searchPlaceholder">
               </label>
             </div>
           </div>
@@ -106,8 +106,19 @@
               <span id="destination-count" class="place-count"></span>
             </div>
             <div id="destination-list" class="destination-list" aria-label="目的地一覧" data-i18n-aria-label="destinationListLabel"></div>
-            <p id="empty-destinations" class="empty-message" hidden data-i18n="noDestinations">一致する行き先がありません。</p>
           </div>
+          <section class="destination-section" aria-labelledby="home-stop-destination-heading">
+            <div class="section-title-row">
+              <div>
+                <p class="eyebrow" data-i18n="yourDestinationStop">降車する停留所</p>
+                <h2 id="home-stop-destination-heading" data-i18n="stopDestinationsHeading">停留所を行き先にする</h2>
+                <p class="section-intro" data-i18n="stopDestinationsIntro">写真から目的の停留所を選べます。反対方向の停留所は行先表示で区別できます。</p>
+              </div>
+              <span id="stop-destination-count" class="place-count"></span>
+            </div>
+            <div id="stop-destination-list" class="destination-list" aria-label="降車停留所の行き先一覧" data-i18n-aria-label="stopDestinationListLabel"></div>
+          </section>
+          <p id="empty-destinations" class="empty-message" hidden data-i18n="noDestinationMatches">一致する観光地・停留所がありません。</p>
           <p id="home-note" class="home-note field-help" data-i18n="homeNote">路線・停留所の情報を読み込んでいます。</p>
         </section>
 

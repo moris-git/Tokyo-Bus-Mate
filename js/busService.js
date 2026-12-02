@@ -53,8 +53,36 @@ export async function loadBusData() {
     throw createServiceError("invalidDataFormat");
   }
 
+  const destinations = destinationsData.destinations.map((destination) => {
+    if (destination.type !== "stop") {
+      return destination;
+    }
+
+    const route = routesData.routes.find((item) => item.routeId === destination.routeId);
+    const routeDestination = route?.destinations.find(
+      (item) => item.destinationId === destination.id
+    );
+    if (!routeDestination) {
+      return null;
+    }
+    if (!routeDestination.alightingStop || !routeDestination.boardingStops?.length) {
+      throw createServiceError("invalidDataFormat");
+    }
+
+    return {
+      ...destination,
+      nameJa: routeDestination.alightingStop.nameJa,
+      nameEn: routeDestination.alightingStop.nameRomanized
+        || routeDestination.alightingStop.nameEn,
+      alightingNameJa: routeDestination.alightingStop.nameJa,
+      alightingNameRomanized: routeDestination.alightingStop.nameRomanized,
+      directionNameJa: routeDestination.boardingStops[0].headsigns?.[0]?.headsignJa,
+      boardingStopIds: routeDestination.boardingStops.map((stop) => stop.stopId)
+    };
+  }).filter(Boolean);
+
   return {
-    destinations: destinationsData.destinations,
+    destinations,
     routes: routesData.routes
   };
 }

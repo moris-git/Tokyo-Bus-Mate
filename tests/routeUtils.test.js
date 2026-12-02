@@ -292,11 +292,15 @@ test("適合便の行き先表示がなければ理由を付けて失敗する",
 
 test("生成したGTFSデータで設定済みの全目的地と乗車停留所から案内できる", () => {
   assert.deepEqual(
-    generatedData.destinations.map((destination) => destination.id),
+    generatedData.destinations
+      .filter((destination) => destination.type !== "stop")
+      .map((destination) => destination.id),
     ["ueno-zoo", "ueno-station", "ameyoko", "asakusa-shrine", "kaminarimon"]
   );
-
-  const route = generatedData.routes[0];
+  assert.equal(
+    generatedData.destinations.filter((destination) => destination.type === "stop").length,
+    17
+  );
 
   for (const destination of generatedData.destinations) {
     const destinationRoute = generatedData.routes.find(
@@ -311,9 +315,12 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
     assert.equal(destinationRoute.routeShortName, "上23");
     assert.equal(routeDestination.alightingStopId, destination.alightingStopId);
     assert.ok(routeDestination.verification.activeServiceTripCount > 0);
+    const expectedBoardingStopIds = destination.type === "stop"
+      ? routeDestination.boardingStops.map((stop) => stop.stopId)
+      : destination.boardingStopIds;
     assert.deepEqual(
       routeDestination.boardingStops.map((stop) => stop.stopId),
-      destination.boardingStopIds
+      expectedBoardingStopIds
     );
 
     const stopOptions = getBoardingStopOptions(routeDestination);
@@ -325,7 +332,7 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
     );
     assert.deepEqual(
       new Set(stopOptions.map((stop) => stop.stopId)),
-      new Set(destination.boardingStopIds)
+      new Set(expectedBoardingStopIds)
     );
 
     for (const stop of routeDestination.boardingStops) {
@@ -368,11 +375,61 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
   }
 });
 
-test("全目的地の写真パスがimages/spots内の画像を指している", async () => {
+test("観光地と停留所の写真パスがそれぞれの画像フォルダーを指している", async () => {
   for (const destination of generatedData.destinations) {
-    assert.match(destination.image, /^images\/spots\/.+\.jpg$/);
+    assert.match(
+      destination.image,
+      destination.type === "stop"
+        ? /^images\/stops\/.+\.jpg$/
+        : /^images\/spots\/.+\.jpg$/
+    );
     await access(new URL(`../${destination.image}`, import.meta.url));
   }
+});
+
+test("写真付き降車停留所を行き先カード一覧で選べる", () => {
+  const stopDestinationMarkup = htmlFile.slice(
+    htmlFile.indexOf('aria-labelledby="home-stop-destination-heading"'),
+    htmlFile.indexOf('id="home-note"')
+  );
+  assert.match(stopDestinationMarkup, /data-i18n="stopDestinationsHeading"/);
+  assert.match(stopDestinationMarkup, /data-i18n="stopDestinationsIntro"/);
+  for (const destination of generatedData.destinations.filter((item) => item.type === "stop")) {
+    const route = generatedData.routes.find((item) => item.routeId === destination.routeId);
+    assert.ok(
+      route?.destinations.some((item) => item.destinationId === destination.id),
+      `${destination.alightingStopId}のGTFS到達経路が必要です`
+    );
+  }
+});
+
+test("人気の観光地に最寄りの降車停留所名を表示できる", () => {
+  const places = generatedData.destinations.filter((destination) => destination.type !== "stop");
+  assert.ok(places.length > 0);
+  for (const place of places) {
+    assert.ok(place.alightingNameJa, `${place.nameJa}の降車停留所名が必要です`);
+    assert.ok(place.alightingNameRomanized, `${place.nameJa}の停留所ローマ字名が必要です`);
+  }
+  assert.equal(
+    getTranslation("ja", "destinationNearestStop", { stopName: "上野公園山下" }),
+    "最寄りの停留所：上野公園山下"
+  );
+  assert.equal(
+    getTranslation("en", "destinationNearestStop", { stopName: "Ueno-Koen-Yamashita" }),
+    "Nearest bus stop: Ueno-Koen-Yamashita"
+  );
+});
+
+test("降車先として選べる停留所名で目的地カードを検索できる", () => {
+  const destination = generatedData.destinations.find(
+    (item) => item.id === "stop-0035-10"
+  );
+  const route = generatedData.routes.find((item) => item.routeId === destination.routeId);
+  const routeDestination = route.destinations.find(
+    (item) => item.destinationId === destination.id
+  );
+  assert.equal(matchesDestinationQuery(destination, routeDestination, "浅草寿町"), true);
+  assert.equal(matchesDestinationQuery(destination, routeDestination, "浅草雷門"), false);
 });
 
 test("バスの乗り方ガイドは共通ヘッダーから開け、使用する写真が存在する", async () => {
@@ -415,7 +472,16 @@ test("目的地検索は目的地・降車停留所だけを照合し、乗車�
   const asakusaMatches = generatedData.destinations
     .filter((destination) => matches(destination.id, "浅草"))
     .map((destination) => destination.id);
-  assert.deepEqual(asakusaMatches, ["asakusa-shrine", "kaminarimon"]);
+  assert.deepEqual(asakusaMatches, [
+    "asakusa-shrine",
+    "kaminarimon",
+    "stop-0032-04",
+    "stop-0038-03",
+    "stop-0035-10",
+    "stop-0035-06",
+    "stop-0038-02",
+    "stop-0032-01"
+  ]);
 });
 
 test("乗車停留所検索は日本語・ローマ字に一致し、空白区切りの語も照合する", () => {
@@ -438,6 +504,10 @@ function guideForStop(destination, stopId) {
 test("画面文言を日本語と英語で取得できる", () => {
   assert.equal(getTranslation("ja", "welcomeHeading"), "はじめてでも、バスの乗り方がわかる。");
   assert.equal(getTranslation("en", "welcomeHeading"), "Ride the bus with confidence.");
+  assert.equal(getTranslation("ja", "searchLabel"), "キーワードを検索");
+  assert.equal(getTranslation("en", "searchLabel"), "Search by keyword");
+  assert.equal(getTranslation("ja", "searchPlaceholder"), "例：浅草");
+  assert.equal(getTranslation("en", "searchPlaceholder"), "e.g. Asakusa");
   assert.equal(getTranslation("ja", "guideHeading"), "バスを見つける");
   assert.equal(getTranslation("en", "guideHeading"), "Find Your Bus");
   assert.equal(getTranslation("ja", "arrivalTimeLabel"), "到着予定時刻の目安");
