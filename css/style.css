@@ -144,8 +144,36 @@ button {
   background: #fff;
 }
 
+.ride-guide-dialog[open] {
+  animation: ride-guide-slide-in 240ms cubic-bezier(0.2, 0.75, 0.3, 1) both;
+}
+
 .ride-guide-dialog::backdrop {
   background: rgba(15, 29, 44, 0.6);
+}
+
+.ride-guide-dialog[open]::backdrop {
+  animation: ride-guide-backdrop-in 180ms ease-out both;
+}
+
+@keyframes ride-guide-slide-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes ride-guide-backdrop-in {
+  from {
+    background: rgba(15, 29, 44, 0);
+  }
+  to {
+    background: rgba(15, 29, 44, 0.6);
+  }
 }
 
 .ride-guide-heading {
@@ -1847,6 +1875,7 @@ input:focus-visible {
   *::before,
   *::after {
     scroll-behavior: auto !important;
+    animation-duration: 0.01ms !important;
     transition-duration: 0.01ms !important;
   }
 }

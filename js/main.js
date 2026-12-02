@@ -1031,6 +1031,21 @@ document.querySelectorAll("[data-ride-guide-open]").forEach((button) => {
   button.addEventListener("click", () => rideGuideDialog.showModal());
 });
 rideGuideCloseButton.addEventListener("click", () => rideGuideDialog.close());
+rideGuideDialog.addEventListener("click", (event) => {
+  if (event.target !== rideGuideDialog) {
+    return;
+  }
+
+  const bounds = rideGuideDialog.getBoundingClientRect();
+  const clickedOutside =
+    event.clientX < bounds.left
+    || event.clientX > bounds.right
+    || event.clientY < bounds.top
+    || event.clientY > bounds.bottom;
+  if (clickedOutside) {
+    rideGuideDialog.close();
+  }
+});
 speakAlightingSoundwave.addEventListener("click", readAlightingStop);
 
 // アプリ起動時に、目的地と路線のデータを読み込みます。
