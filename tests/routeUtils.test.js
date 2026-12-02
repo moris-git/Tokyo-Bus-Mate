@@ -380,6 +380,14 @@ test("バスの乗り方ガイドは共通ヘッダーから開け、使用す�
   assert.equal([...htmlFile.matchAll(/data-i18n="rideGuideButton"/g)].length, 2);
   assert.match(htmlFile, /<dialog id="ride-guide-dialog"/);
   assert.match(htmlFile, /id="ride-guide-close"/);
+  assert.match(
+    htmlFile,
+    /src="\.\/images\/other\/11_車内設備\/next_stop_display_01\.jpg"[^>]*>[\s\S]*?<h3 data-i18n="rideGuideDisplayTitle"/
+  );
+  assert.match(
+    htmlFile,
+    /src="\.\/images\/other\/11_車内設備\/button\.jpg"[^>]*>[\s\S]*?<h3 data-i18n="rideGuideAlightTitle"/
+  );
   for (const match of htmlFile.matchAll(/src="\.\/(images\/other\/[^"]+)"/g)) {
     await access(new URL(`../${match[1]}`, import.meta.url));
   }
