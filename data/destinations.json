@@ -4,24 +4,7 @@
       "id": "ueno-zoo",
       "nameJa": "上野動物園",
       "nameEn": "Ueno Zoo",
-      "routeId": "070",
-      "alightingStopId": "0133-09",
-      "alightingNameJa": "上野公園山下",
-      "alightingNameRomanized": "Ueno-Koen-Yamashita",
-      "boardingStopIds": [
-        "0032-04",
-        "0038-03",
-        "0035-10",
-        "0396-02",
-        "1268-02",
-        "0601-01",
-        "0131-05"
-      ]
-    },
-    {
-      "id": "ueno-park",
-      "nameJa": "上野公園",
-      "nameEn": "Ueno Park",
+      "image": "images/spots/01_ueno_zoo/ueno_zoo_01.jpg",
       "routeId": "070",
       "alightingStopId": "0133-09",
       "alightingNameJa": "上野公園山下",
@@ -40,6 +23,7 @@
       "id": "ueno-station",
       "nameJa": "上野駅",
       "nameEn": "Ueno Station",
+      "image": "images/spots/03_ueno_station/ueno_station_01.jpg",
       "routeId": "070",
       "alightingStopId": "0131-05",
       "alightingNameJa": "上野駅前",
@@ -54,22 +38,61 @@
       ]
     },
     {
-      "id": "ueno-matsuzakaya",
-      "nameJa": "上野松坂屋",
-      "nameEn": "Ueno Matsuzakaya Department Store",
+      "id": "ameyoko",
+      "nameJa": "アメ横",
+      "nameEn": "Ameyoko",
+      "image": "images/spots/02_ameyoko/ameyoko_01.jpg",
       "routeId": "070",
-      "alightingStopId": "2000-10",
-      "alightingNameJa": "上野松坂屋前",
-      "alightingNameRomanized": "Ueno-Matsuzakaya-mae",
+      "alightingStopId": "0131-05",
+      "alightingNameJa": "上野駅前",
+      "alightingNameRomanized": "Ueno-Ekimae",
       "boardingStopIds": [
         "0032-04",
         "0038-03",
         "0035-10",
         "0396-02",
         "1268-02",
-        "0601-01",
-        "0131-05",
-        "0133-09"
+        "0601-01"
+      ]
+    },
+    {
+      "id": "asakusa-shrine",
+      "nameJa": "浅草神社",
+      "nameEn": "Asakusa Shrine",
+      "image": "images/spots/04_asakusa_shrine/asakusa_shrine_01.jpg",
+      "routeId": "070",
+      "alightingStopId": "0032-01",
+      "alightingNameJa": "浅草雷門",
+      "alightingNameRomanized": "Asakusa-Kaminarimon",
+      "boardingStopIds": [
+        "2000-07",
+        "0133-08",
+        "0131-02",
+        "0601-02",
+        "1268-01",
+        "0396-01",
+        "0035-06",
+        "0038-02"
+      ]
+    },
+    {
+      "id": "kaminarimon",
+      "nameJa": "雷門",
+      "nameEn": "Kaminarimon Gate",
+      "image": "images/spots/05_kaminarimon/kaminarimon_01.jpg",
+      "routeId": "070",
+      "alightingStopId": "0032-01",
+      "alightingNameJa": "浅草雷門",
+      "alightingNameRomanized": "Asakusa-Kaminarimon",
+      "boardingStopIds": [
+        "2000-07",
+        "0133-08",
+        "0131-02",
+        "0601-02",
+        "1268-01",
+        "0396-01",
+        "0035-06",
+        "0038-02"
       ]
     }
   ]

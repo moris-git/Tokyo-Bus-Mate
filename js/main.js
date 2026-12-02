@@ -1,8 +1,14 @@
 import {
   getBoardingStopOptions,
   getBusGuide,
+  getDistanceToStop,
+  getNearestBoardingStop,
   getEstimatedArrivalTime,
-  loadBusData
+  getNextScheduledBus,
+  loadBusScheduleData,
+  loadBusData,
+  matchesBoardingStopQuery,
+  matchesDestinationQuery
 } from "./busService.js";
 import { getTranslation } from "./translations.js";
 
@@ -13,25 +19,44 @@ const flowHeader = document.querySelector("#flow-header");
 const backButton = document.querySelector("#back-button");
 const welcomeActionButton = document.querySelector("#welcome-action-button");
 const destinationSearch = document.querySelector("#destination-search");
+const destinationSearchBox = document.querySelector("#destination-search-box");
+const destinationSearchLabel = document.querySelector("#destination-search-label");
+const homeHero = document.querySelector(".home-hero");
+const boardingSearchSlot = document.querySelector("#boarding-search-slot");
 const destinationList = document.querySelector("#destination-list");
 const destinationCount = document.querySelector("#destination-count");
 const emptyDestinations = document.querySelector("#empty-destinations");
 const boardingStopList = document.querySelector("#boarding-stop-list");
+const nearestStopDisplay = document.querySelector("#nearest-stop-display");
+const emptyBoardingStops = document.querySelector("#empty-boarding-stops");
+const nearbyStopsButton = document.querySelector("#nearby-stops-button");
+const nearbyStopsStatus = document.querySelector("#nearby-stops-status");
 const completeRouteStopList = document.querySelector("#complete-route-stop-list");
 const statusMessage = document.querySelector("#status-message");
 const homeActionButton = document.querySelector("#home-action-button");
 const flowActionButton = document.querySelector("#flow-action-button");
 const flowActionLabel = document.querySelector("#flow-action-label");
 const busMatchCheckbox = document.querySelector("#bus-match-checkbox");
+const nextBusButtons = [
+  document.querySelector("#next-bus-button"),
+  document.querySelector("#aboard-next-bus-button")
+];
+const previousBusButtons = [
+  document.querySelector("#previous-bus-button"),
+  document.querySelector("#aboard-previous-bus-button")
+];
 const speakAlightingSoundwave = document.querySelector("#speak-alighting-soundwave");
 const speechStatus = document.querySelector("#speech-status");
+const rideGuideDialog = document.querySelector("#ride-guide-dialog");
+const rideGuideCloseButton = document.querySelector("#ride-guide-close");
 const screenNames = ["welcome", "home", "boarding", "check", "aboard", "complete"];
 const stepByScreen = { home: 1, boarding: 2, check: 3, aboard: 4, complete: 5 };
 const destinationArt = {
   "ueno-zoo": "🐼",
-  "ueno-park": "🌸",
   "ueno-station": "🚉",
-  "ueno-matsuzakaya": "🏬"
+  ameyoko: "🛍️",
+  "asakusa-shrine": "⛩️",
+  kaminarimon: "🏮"
 };
 const stopImageById = {
   "0032-04": "09_asakusa-raimon/A_horizontal_01.jpg",
@@ -42,7 +67,16 @@ const stopImageById = {
   "0601-01": "04_shitaya-jinja/A_horizontal_01.jpg",
   "0131-05": "03_ueno-station/A_horizontal_01.jpg",
   "0133-09": "02_ueno-koen-yamashita/A_vertical_01.jpg",
-  "2000-10": "01_ueno-matsuzakaya/A_horizontal_01.jpg"
+  "2000-10": "01_ueno-matsuzakaya/A_horizontal_01.jpg",
+  "2000-07": "01_ueno-matsuzakaya/B_vertical_01.jpg",
+  "0133-08": "02_ueno-koen-yamashita/B_vertical_01.jpg",
+  "0131-02": "03_ueno-station/B_vertical_01.jpg",
+  "0601-02": "04_shitaya-jinja/B_vertical_01.jpg",
+  "1268-01": "05_higashi-ueno-6/B_vertical_01.jpg",
+  "0396-01": "06_kuramae/B_vertical_01.jpg",
+  "0035-06": "07_asakusa-kotobukicho/A_horizontal_02.jpg",
+  "0038-02": "08_asakusa-1/B_vertical_01.jpg",
+  "0032-01": "09_asakusa-raimon/A_horizontal_02.jpg"
 };
 const actionLabels = {
   boarding: "confirmBoardingStop",
@@ -59,12 +93,83 @@ let currentDestinationId = "";
 let currentBoardingStopId = "";
 let currentGuide = null;
 let estimatedArrivalTime = null;
+let selectedNextBus = null;
+let nextBusSearchAttempted = false;
+let previousArrivalStates = [];
 let currentError = null;
 let currentErrorIncludesServerHint = false;
+let homeSearchQuery = "";
+let boardingStopOptions = [];
+let currentLocation = null;
+let nearbyStopsStatusKey = "";
+let nearbyStopsRequestId = 0;
 
 // 選択中の言語で翻訳文を取得します。
 function text(key, values = {}) {
   return getTranslation(currentLanguage, key, values);
+}
+
+function updateSelectionIndicator(indicator, isSelected) {
+  indicator.classList.toggle("is-selected", isSelected);
+  indicator.replaceChildren();
+  if (isSelected) {
+    const check = document.createElement("span");
+    check.className = "selection-check";
+    check.setAttribute("aria-hidden", "true");
+    check.textContent = "✓";
+    indicator.append(check);
+  }
+
+  const label = document.createElement("span");
+  label.textContent = text(isSelected ? "selected" : "choose");
+  indicator.append(label);
+}
+
+function createSelectionIndicator(isSelected) {
+  const indicator = document.createElement("span");
+  indicator.className = "selection-indicator";
+  updateSelectionIndicator(indicator, isSelected);
+  return indicator;
+}
+
+function renderNearbyStopsStatus() {
+  nearbyStopsStatus.textContent = nearbyStopsStatusKey
+    ? text(nearbyStopsStatusKey)
+    : "";
+}
+
+function resetNearbyStops() {
+  nearbyStopsRequestId += 1;
+  currentLocation = null;
+  nearbyStopsStatusKey = "";
+  nearbyStopsButton.disabled = false;
+  nearestStopDisplay.replaceChildren();
+  nearestStopDisplay.hidden = true;
+  renderNearbyStopsStatus();
+}
+
+function formatStopDistance(distance) {
+  if (distance < 1000) {
+    return text("stopDistanceMeters", {
+      distance: Math.round(distance).toLocaleString(currentLanguage === "ja" ? "ja-JP" : "en-GB")
+    });
+  }
+
+  return text("stopDistanceKilometers", {
+    distance: (distance / 1000).toLocaleString(
+      currentLanguage === "ja" ? "ja-JP" : "en-GB",
+      { maximumFractionDigits: 1 }
+    )
+  });
+}
+
+function formatClockTime(date) {
+  return new Intl.DateTimeFormat(currentLanguage === "ja" ? "ja-JP" : "en-GB", {
+    timeZone: "Asia/Tokyo",
+    hour: "2-digit",
+    minute: "2-digit",
+    hourCycle: "h23"
+  }).format(date);
 }
 
 // HTMLの翻訳対象、入力ヒント、アクセシビリティラベルを選択言語に更新します。
@@ -90,6 +195,7 @@ function updateStaticText(language) {
   if (busData && currentScreen === "boarding") {
     populateBoardingStops(currentBoardingStopId);
   }
+  renderNearbyStopsStatus();
   renderStatusMessage();
   renderCurrentScreen();
   updateSpeechSupportStatus();
@@ -162,22 +268,13 @@ function readAlightingStop() {
   window.speechSynthesis.speak(utterance);
 }
 
-// 目的地名だけでなく、その目的地に向かえる乗車停留所名も検索対象にします。
+// 目的地名と乗降停留所名を使い、検索語の順序や表記ゆれを許容して絞り込みます。
 function destinationMatchesQuery(destination, query) {
-  const destinationNames = `${destination.nameJa} ${destination.nameEn ?? ""}`.toLocaleLowerCase();
-  if (destinationNames.includes(query)) {
-    return true;
-  }
-
   const { routeDestination } = getRouteDestination(destination);
-  return routeDestination?.boardingStops.some((stop) =>
-    `${stop.nameJa} ${stop.nameRomanized ?? ""} ${stop.nameEn ?? ""}`
-      .toLocaleLowerCase()
-      .includes(query)
-  ) ?? false;
+  return matchesDestinationQuery(destination, routeDestination, query);
 }
 
-// 検索条件に合う目的地だけを、写真差し替え用の仮画像付きカードとして描画します。
+// 検索条件に合う目的地だけを、登録された写真付きカードとして描画します。
 function renderDestinations() {
   if (!busData) {
     return;
@@ -210,8 +307,12 @@ function renderDestinations() {
       updateActionState();
     });
 
-    const image = document.createElement("span");
-    image.className = `destination-image destination-art--${destination.id}`;
+    const image = document.createElement("img");
+    image.className = "destination-image";
+    image.src = `./${destination.image}`;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
     image.setAttribute("aria-hidden", "true");
 
     const content = document.createElement("span");
@@ -222,16 +323,8 @@ function renderDestinations() {
     const englishName = document.createElement("span");
     englishName.className = "destination-name-en";
     englishName.textContent = destination.nameEn || destination.nameJa;
-    const selection = document.createElement("span");
-    selection.className = "destination-selection";
-    selection.textContent = destination.id === currentDestinationId
-      ? text("selected")
-      : text("choose");
-    const photoNote = document.createElement("span");
-    photoNote.className = "destination-photo-note";
-    photoNote.textContent = text("photoComingSoon");
-    content.append(japaneseName, englishName, selection);
-    card.append(image, content, photoNote);
+    content.append(japaneseName, englishName);
+    card.append(image, content, createSelectionIndicator(destination.id === currentDestinationId));
     destinationList.append(card);
   }
 
@@ -253,7 +346,7 @@ function getRouteDestination(destination) {
   return { route, routeDestination };
 }
 
-// 路線上の全停留所を表示し、選択目的地へ行けない停留所は無効にします。
+// 選択した目的地まで乗車できる停留所だけを表示します。
 function populateBoardingStops(selectedStopId = "") {
   const destination = getSelectedDestination();
   const { route, routeDestination } = getRouteDestination(destination);
@@ -269,21 +362,28 @@ function populateBoardingStops(selectedStopId = "") {
   destinationArtElement.className = `mini-art destination-art--${destination.id}`;
   destinationArtElement.textContent = destinationArt[destination.id] ?? "📍";
   boardingStopList.replaceChildren();
-  for (const { stop, isAvailable } of getBoardingStopOptions(route, routeDestination)) {
+  nearestStopDisplay.replaceChildren();
+  const stopsInRouteOrder = getBoardingStopOptions(routeDestination);
+  const nearestStop = getNearestBoardingStop(routeDestination, currentLocation);
+  boardingStopOptions = stopsInRouteOrder;
+  for (const stop of stopsInRouteOrder) {
+    const card = document.createElement("div");
+    card.className = "boarding-stop-card";
+    const isNearestStop = stop.stopId === nearestStop?.stopId;
+    if (isNearestStop) {
+      card.classList.add("is-nearest");
+    }
     const option = document.createElement("button");
     option.type = "button";
     option.className = "boarding-stop-option";
-    option.disabled = !isAvailable;
     option.dataset.stopId = stop.stopId;
     option.setAttribute("aria-pressed", String(stop.stopId === selectedStopId));
-    if (isAvailable) {
-      option.addEventListener("click", () => {
-        currentBoardingStopId = stop.stopId;
-        currentGuide = null;
-        renderBoardingStops();
-        updateActionState();
-      });
-    }
+    option.addEventListener("click", () => {
+      currentBoardingStopId = stop.stopId;
+      currentGuide = null;
+      renderBoardingStops();
+      updateActionState();
+    });
 
     const imagePath = stopImageById[stop.stopId];
     if (!imagePath) {
@@ -298,23 +398,72 @@ function populateBoardingStops(selectedStopId = "") {
     thumbnail.setAttribute("aria-hidden", "true");
     const copy = document.createElement("span");
     copy.className = "stop-copy";
+    if (isNearestStop) {
+      const nearestBadge = document.createElement("span");
+      nearestBadge.className = "nearest-stop-badge";
+      nearestBadge.textContent = text("nearestStop");
+      copy.append(nearestBadge);
+    }
     const romanizedName = document.createElement("strong");
     romanizedName.textContent = `${stop.nameJa} (${getRomanizedStopName(stop)})`;
     copy.append(romanizedName);
-    option.append(thumbnail, copy);
-    if (isAvailable) {
-      const radio = document.createElement("span");
-      radio.className = "radio-mark";
-      radio.setAttribute("aria-hidden", "true");
-      option.append(radio);
-    } else {
-      const unavailableNote = document.createElement("small");
-      unavailableNote.className = "stop-unavailable-note";
-      unavailableNote.textContent = text("boardingStopUnavailable");
-      copy.append(unavailableNote);
+    if (isNearestStop && currentLocation) {
+      const distance = getDistanceToStop(currentLocation, stop);
+      if (distance !== null) {
+        const distanceLabel = document.createElement("small");
+        distanceLabel.className = "stop-distance";
+        distanceLabel.textContent = formatStopDistance(distance);
+        copy.append(distanceLabel);
+      }
     }
-    boardingStopList.append(option);
+    option.append(thumbnail, copy);
+    option.append(createSelectionIndicator(stop.stopId === selectedStopId));
+
+    const locationHint = document.createElement("div");
+    locationHint.className = "stop-location-hint";
+    const locationDetails = document.createElement("div");
+    locationDetails.className = "stop-location-tooltip";
+    locationDetails.id = `stop-location-${stop.stopId}`;
+    const locationDescription = document.createElement("p");
+    locationDescription.textContent = stop.locationDescription
+      ? text("stopLocationConnections", {
+        description: stop.locationDescription.replaceAll(":", "・")
+      })
+      : text("stopLocationUnlisted");
+    locationDetails.append(locationDescription);
+    if (stop.locationUrl) {
+      const locationLink = document.createElement("a");
+      locationLink.href = stop.locationUrl;
+      locationLink.target = "_blank";
+      locationLink.rel = "noopener noreferrer";
+      locationLink.textContent = text("stopLocationOfficialLink");
+      locationDetails.append(locationLink);
+    }
+
+    const locationToggle = document.createElement("button");
+    locationToggle.type = "button";
+    locationToggle.className = "stop-location-toggle";
+    locationToggle.textContent = "?";
+    locationToggle.setAttribute("aria-expanded", "false");
+    locationToggle.setAttribute("aria-controls", locationDetails.id);
+    locationToggle.setAttribute(
+      "aria-label",
+      text("stopLocationToggleLabel", { stopName: stop.nameJa })
+    );
+    locationToggle.addEventListener("click", () => {
+      const expanded = locationToggle.getAttribute("aria-expanded") !== "true";
+      locationToggle.setAttribute("aria-expanded", String(expanded));
+    });
+    locationHint.append(locationToggle, locationDetails);
+
+    card.append(option, locationHint);
+    if (stop.stopId === nearestStop?.stopId) {
+      nearestStopDisplay.append(card);
+    } else {
+      boardingStopList.append(card);
+    }
   }
+  nearestStopDisplay.hidden = !nearestStop;
 
   currentBoardingStopId = routeDestination.boardingStops.some((stop) =>
     stop.stopId === selectedStopId
@@ -324,10 +473,48 @@ function populateBoardingStops(selectedStopId = "") {
 
 // 停留所候補の選択状態を、現在選ばれているIDに合わせて表示します。
 function renderBoardingStops() {
-  const buttons = boardingStopList.querySelectorAll(".boarding-stop-option");
-  buttons.forEach((button) => {
+  const cards = [
+    ...nearestStopDisplay.querySelectorAll(".boarding-stop-card"),
+    ...boardingStopList.querySelectorAll(".boarding-stop-card")
+  ];
+  const stopsById = new Map(
+    boardingStopOptions.map((stop) => [stop.stopId, stop])
+  );
+  let visibleCount = 0;
+  let visibleColumnIndex = 0;
+  cards.forEach((card) => {
+    const button = card.querySelector(".boarding-stop-option");
+    const stop = stopsById.get(button.dataset.stopId);
+    const matches = stop && matchesBoardingStopQuery(stop, destinationSearch.value);
+    card.hidden = !matches;
+    const isNearestStop = card.classList.contains("is-nearest");
+    card.classList.toggle(
+      "is-right-column",
+      Boolean(matches && !isNearestStop && visibleColumnIndex % 2 === 1)
+    );
+    if (matches) {
+      visibleCount += 1;
+      if (!isNearestStop) {
+        visibleColumnIndex += 1;
+      }
+    }
     button.setAttribute("aria-pressed", String(button.dataset.stopId === currentBoardingStopId));
+    updateSelectionIndicator(
+      button.querySelector(".selection-indicator"),
+      button.dataset.stopId === currentBoardingStopId
+    );
   });
+  nearestStopDisplay.hidden = !nearestStopDisplay.querySelector(
+    ".boarding-stop-card:not([hidden])"
+  );
+  if (currentBoardingStopId) {
+    const selectedStop = stopsById.get(currentBoardingStopId);
+    if (!selectedStop || !matchesBoardingStopQuery(selectedStop, destinationSearch.value)) {
+      currentBoardingStopId = "";
+    }
+  }
+  emptyBoardingStops.hidden = visibleCount > 0;
+  updateActionState();
 }
 
 // 選択内容から案内を組み立て、バス確認・降車案内・旅程画面へ反映します。
@@ -339,7 +526,6 @@ function renderGuide() {
   const {
     destination,
     route,
-    headsigns,
     headsignJa,
     boardingStop,
     alightingStop
@@ -356,38 +542,32 @@ function renderGuide() {
     destinationArt[destination.id] ?? "📍";
   document.querySelector("#route-number").textContent = route.routeShortName;
   document.querySelector("#bus-headsign").textContent = headsignJa;
-  // 複数の適合する便が別の行き先表示を使う場合は、追加候補も一覧で確認できます。
-  const additionalHeadsigns = document.querySelector("#additional-headsigns");
-  additionalHeadsigns.replaceChildren();
-  for (const headsign of headsigns.slice(1)) {
-    const item = document.createElement("li");
-    item.textContent = headsign.headsignJa;
-    additionalHeadsigns.append(item);
-  }
-  additionalHeadsigns.hidden = headsigns.length <= 1;
-  // 3/5と4/5に同じ到着予定時刻を表示します。
-  const formattedArrivalTime = estimatedArrivalTime
-    ? new Intl.DateTimeFormat(currentLanguage === "ja" ? "ja-JP" : "en-GB", {
-      timeZone: "Asia/Tokyo",
-      hour: "2-digit",
-      minute: "2-digit",
-      hourCycle: "h23"
-    }).format(estimatedArrivalTime)
-    : text("arrivalTimeUnavailable");
+  const formattedArrivalTime = nextBusSearchAttempted
+    ? selectedNextBus
+      ? formatClockTime(selectedNextBus.arrivalTime)
+      : text("nextBusUnavailable")
+    : estimatedArrivalTime
+      ? formatClockTime(estimatedArrivalTime)
+      : text("arrivalTimeUnavailable");
+  const arrivalTimeNote = nextBusSearchAttempted
+    ? selectedNextBus
+      ? text("nextBusArrivalNote", {
+        departureTime: formatClockTime(selectedNextBus.departureTime)
+      })
+      : text("nextBusUnavailableNote")
+    : text("arrivalTimeNote");
   document.querySelector("#arrival-time").textContent = formattedArrivalTime;
   document.querySelector("#aboard-arrival-time").textContent = formattedArrivalTime;
+  document.querySelector("#arrival-time-note").textContent = arrivalTimeNote;
+  document.querySelector("#aboard-arrival-time-note").textContent = arrivalTimeNote;
+  previousBusButtons.forEach((button) => {
+    button.disabled = previousArrivalStates.length === 0;
+  });
   const art = document.querySelector("#aboard-destination-art");
-  art.className = `destination-photo destination-art--${destination.id}`;
-  art.replaceChildren();
-  const subject = document.createElement("span");
-  subject.className = "art-subject";
-  subject.setAttribute("aria-hidden", "true");
-  subject.textContent = destinationArt[destination.id] ?? "📍";
-  art.append(subject);
-  art.setAttribute(
-    "aria-label",
-    currentLanguage === "en" ? `${destination.nameEn} illustration` : `${destination.nameJa}のイメージ`
-  );
+  art.src = `./${destination.image}`;
+  art.alt = currentLanguage === "en"
+    ? `${destination.nameEn} photo`
+    : `${destination.nameJa}の写真`;
   const primaryAlightingName = currentLanguage === "en"
     ? getRomanizedStopName(alightingStop)
     : alightingStop.nameJa;
@@ -519,6 +699,21 @@ function renderCurrentScreen() {
     document.querySelector(`#screen-${screenName}`).hidden = screenName !== currentScreen;
   }
 
+  if (currentScreen === "boarding") {
+    boardingSearchSlot.append(destinationSearchBox);
+  } else if (currentScreen === "home") {
+    homeHero.append(destinationSearchBox);
+  }
+  const isBoardingSearch = destinationSearchBox.parentElement === boardingSearchSlot;
+  const searchLabelKey = isBoardingSearch ? "boardingStopSearchLabel" : "searchLabel";
+  const searchPlaceholderKey = isBoardingSearch
+    ? "boardingStopSearchPlaceholder"
+    : "searchPlaceholder";
+  destinationSearchLabel.dataset.i18n = searchLabelKey;
+  destinationSearchLabel.textContent = text(searchLabelKey);
+  destinationSearch.dataset.i18nPlaceholder = searchPlaceholderKey;
+  destinationSearch.placeholder = text(searchPlaceholderKey);
+
   if (currentScreen === "home") {
     document.querySelector("#home-note").textContent =
       text(busData ? "homeReady" : "homeNote");
@@ -551,6 +746,7 @@ function renderStatusMessage() {
   const knownErrorCodes = [
     "destinationLoadError",
     "routeDataLoadError",
+    "nextBusDataLoadError",
     "invalidDataFormat",
     "destinationMissing",
     "routeMissing",
@@ -582,13 +778,30 @@ function setScreen(screenName, moveFocus = true) {
     throw new Error(`画面が見つかりません: ${screenName}`);
   }
 
+  if (currentScreen === "boarding" && screenName !== "boarding") {
+    nearbyStopsRequestId += 1;
+    nearbyStopsButton.disabled = false;
+  }
+  if (screenName === "home") {
+    resetNearbyStops();
+  }
+
   // 降車画面を離れたら、読み上げが画面外で続かないよう音声キューを停止します。
   if (currentScreen === "aboard" && screenName !== "aboard" && supportsSpeechSynthesis()) {
     window.speechSynthesis.cancel();
   }
 
+  if (screenName === "home") {
+    destinationSearch.value = homeSearchQuery;
+  }
+
   currentScreen = screenName;
   renderCurrentScreen();
+  if (screenName === "home") {
+    renderDestinations();
+  } else if (screenName === "boarding") {
+    renderBoardingStops();
+  }
   if (moveFocus) {
     document.querySelector(`#screen-${screenName} .screen-heading, #screen-${screenName} .home-heading`)
       ?.focus();
@@ -606,7 +819,10 @@ function openBoardingScreen() {
       throw error;
     }
     currentError = null;
+    homeSearchQuery = destinationSearch.value;
+    destinationSearch.value = "";
     populateBoardingStops(currentBoardingStopId);
+    renderNearbyStopsStatus();
     setScreen("boarding");
   } catch (error) {
     showError(error);
@@ -617,17 +833,25 @@ function openBoardingScreen() {
 function openBusCheck() {
   try {
     currentGuide = getBusGuide(busData, currentDestinationId, currentBoardingStopId);
-    // 3/5画面を開いた時刻に、GTFSから算出した所要時間を加えて到着予定時刻を固定します。
     estimatedArrivalTime = getEstimatedArrivalTime(
       currentGuide.estimatedRideMinutes,
       new Date()
     );
+    selectedNextBus = null;
+    nextBusSearchAttempted = false;
+    previousArrivalStates = [];
     currentError = null;
     busMatchCheckbox.checked = false;
     renderStatusMessage();
     setScreen("check");
   } catch (error) {
     currentGuide = null;
+    selectedNextBus = null;
+    nextBusSearchAttempted = false;
+    previousArrivalStates = [];
+    previousBusButtons.forEach((button) => {
+      button.disabled = true;
+    });
     showError(error);
   }
 }
@@ -676,13 +900,63 @@ document.querySelectorAll("[data-language]").forEach((button) => {
 });
 
 // 検索、画面遷移、バス一致確認などのユーザー操作を登録します。
-destinationSearch.addEventListener("input", renderDestinations);
+destinationSearch.addEventListener("input", () => {
+  if (currentScreen === "boarding") {
+    renderBoardingStops();
+  } else {
+    renderDestinations();
+  }
+});
 welcomeActionButton.addEventListener("click", () => {
   currentError = null;
   renderStatusMessage();
   setScreen("home");
 });
 homeActionButton.addEventListener("click", openBoardingScreen);
+nearbyStopsButton.addEventListener("click", () => {
+  if (!navigator.geolocation) {
+    nearbyStopsStatusKey = "geolocationUnsupported";
+    renderNearbyStopsStatus();
+    return;
+  }
+
+  const requestId = ++nearbyStopsRequestId;
+  nearbyStopsButton.disabled = true;
+  nearbyStopsStatusKey = "nearbyStopsLocating";
+  renderNearbyStopsStatus();
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      if (requestId !== nearbyStopsRequestId) {
+        return;
+      }
+      currentLocation = {
+        latitude: position.coords.latitude,
+        longitude: position.coords.longitude
+      };
+      nearbyStopsStatusKey = "nearestStopShown";
+      populateBoardingStops(currentBoardingStopId);
+      renderNearbyStopsStatus();
+      nearbyStopsButton.disabled = false;
+    },
+    (error) => {
+      if (requestId !== nearbyStopsRequestId) {
+        return;
+      }
+      nearbyStopsStatusKey = error.code === 1
+        ? "geolocationPermissionDenied"
+        : error.code === 3
+          ? "geolocationTimedOut"
+          : "geolocationUnavailable";
+      renderNearbyStopsStatus();
+      nearbyStopsButton.disabled = false;
+    },
+    {
+      enableHighAccuracy: false,
+      maximumAge: 60_000,
+      timeout: 10_000
+    }
+  );
+});
 flowActionButton.addEventListener("click", () => {
   if (currentScreen === "boarding") {
     openBusCheck();
@@ -696,6 +970,67 @@ flowActionButton.addEventListener("click", () => {
 });
 backButton.addEventListener("click", goBack);
 busMatchCheckbox.addEventListener("change", updateActionState);
+async function showNextBus() {
+  nextBusButtons.forEach((button) => {
+    button.disabled = true;
+  });
+  previousBusButtons.forEach((button) => {
+    button.disabled = true;
+  });
+  document.querySelector("#arrival-time-note").textContent = text("nextBusLoading");
+  document.querySelector("#aboard-arrival-time-note").textContent = text("nextBusLoading");
+  try {
+    const scheduleData = await loadBusScheduleData();
+    const now = new Date();
+    const nextBus = getNextScheduledBus(
+      currentGuide,
+      scheduleData,
+      now,
+      selectedNextBus?.departureTime ?? now
+    );
+    previousArrivalStates.push({
+      selectedNextBus,
+      nextBusSearchAttempted
+    });
+    selectedNextBus = nextBus;
+    nextBusSearchAttempted = true;
+    currentError = null;
+    renderGuide();
+    renderStatusMessage();
+  } catch (error) {
+    showError(error);
+    renderGuide();
+  } finally {
+    nextBusButtons.forEach((button) => {
+      button.disabled = false;
+    });
+    previousBusButtons.forEach((button) => {
+      button.disabled = previousArrivalStates.length === 0;
+    });
+  }
+}
+
+function showPreviousBus() {
+  const previousState = previousArrivalStates.pop();
+  if (!previousState) {
+    return;
+  }
+
+  selectedNextBus = previousState.selectedNextBus;
+  nextBusSearchAttempted = previousState.nextBusSearchAttempted;
+  renderGuide();
+}
+
+nextBusButtons.forEach((button) => {
+  button.addEventListener("click", showNextBus);
+});
+previousBusButtons.forEach((button) => {
+  button.addEventListener("click", showPreviousBus);
+});
+document.querySelectorAll("[data-ride-guide-open]").forEach((button) => {
+  button.addEventListener("click", () => rideGuideDialog.showModal());
+});
+rideGuideCloseButton.addEventListener("click", () => rideGuideDialog.close());
 speakAlightingSoundwave.addEventListener("click", readAlightingStop);
 
 // アプリ起動時に、目的地と路線のデータを読み込みます。

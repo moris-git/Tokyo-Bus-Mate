@@ -1,18 +1,24 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import { isAlightingStopAfter } from "../js/routeUtils.js";
 import {
   getBoardingStopOptions,
   getBusGuide,
-  getEstimatedArrivalTime
+  getDistanceToStop,
+  getEstimatedArrivalTime,
+  getNearestBoardingStop,
+  getNextScheduledBus,
+  matchesBoardingStopQuery,
+  matchesDestinationQuery
 } from "../js/busService.js";
 import { getTranslation } from "../js/translations.js";
 
 // 実際に画面が利用する加工済みデータを読み込み、データ更新時の不整合もテストします。
-const [destinationsFile, routesFile, htmlFile] = await Promise.all([
+const [destinationsFile, routesFile, schedulesFile, htmlFile] = await Promise.all([
   readFile(new URL("../data/destinations.json", import.meta.url), "utf8"),
   readFile(new URL("../data/bus-routes.json", import.meta.url), "utf8"),
+  readFile(new URL("../data/bus-schedules.json", import.meta.url), "utf8"),
   readFile(new URL("../index.html", import.meta.url), "utf8")
 ]);
 const htmlTranslationKeys = [...htmlFile.matchAll(/data-i18n(?:-aria-label|-placeholder)?="([^"]+)"/g)]
@@ -21,6 +27,7 @@ const generatedData = {
   destinations: JSON.parse(destinationsFile).destinations,
   routes: JSON.parse(routesFile).routes
 };
+const generatedScheduleData = JSON.parse(schedulesFile);
 
 const sampleData = {
   // 順序の異常などを独立して確認するための、最小限のテスト用データです。
@@ -61,7 +68,29 @@ test("欠損値や数値以外の停車順序は無効と判定する", () => {
   assert.equal(isAlightingStopAfter(21, Number.NaN), false);
 });
 
-test("GTFS所要時間を現在時刻に加えて到着予定時刻を計算する", () => {
+test("現在地に最も近い停留所を特定し、他の候補の停車順は維持する", () => {
+  const routeDestination = {
+    boardingStops: [
+      { stopId: "far", stopSequence: 1, latitude: 35.7, longitude: 139.8 },
+      { stopId: "near", stopSequence: 2, latitude: 35.681, longitude: 139.767 },
+      { stopId: "middle", stopSequence: 3, latitude: 35.69, longitude: 139.78 }
+    ]
+  };
+  const location = { latitude: 35.6812, longitude: 139.7671 };
+
+  assert.equal(getNearestBoardingStop(routeDestination, location).stopId, "near");
+  assert.ok(getDistanceToStop(location, routeDestination.boardingStops[1]) < 30);
+  assert.deepEqual(
+    getBoardingStopOptions(routeDestination).map((stop) => stop.stopId),
+    ["far", "near", "middle"]
+  );
+  assert.equal(
+    getNearestBoardingStop(routeDestination, { latitude: Number.NaN, longitude: 0 }),
+    null
+  );
+});
+
+test("GTFS乗車時間を現在時刻に加えて到着時刻の目安を計算する", () => {
   const currentTime = new Date("2026-11-24T14:53:00+09:00");
   assert.equal(
     getEstimatedArrivalTime(11, currentTime)?.toISOString(),
@@ -69,6 +98,147 @@ test("GTFS所要時間を現在時刻に加えて到着予定時刻を計算す�
   );
   assert.equal(getEstimatedArrivalTime(null, currentTime), null);
   assert.equal(getEstimatedArrivalTime(0, currentTime), null);
+});
+
+test("運行カレンダーに従い、次の時刻表便を選び、再操作で次便へ進める", () => {
+  const serviceCalendar = {
+    calendar: [{
+      service_id: "weekday",
+      monday: "1",
+      tuesday: "1",
+      wednesday: "1",
+      thursday: "1",
+      friday: "1",
+      saturday: "0",
+      sunday: "0",
+      start_date: "20261108",
+      end_date: "20291107"
+    }],
+    calendarDates: []
+  };
+  const guide = {
+    route: { routeId: "route" },
+    destination: { id: "destination" },
+    boardingStop: { stopId: "stop" }
+  };
+  const scheduleData = {
+    serviceCalendar,
+    schedules: [{
+      routeId: "route",
+      destinationId: "destination",
+      boardingStopId: "stop",
+      scheduledTrips: [
+        { serviceId: "weekday", departureTimeSeconds: 6 * 3600, arrivalTimeSeconds: 6 * 3600 + 600 },
+        { serviceId: "weekday", departureTimeSeconds: 7 * 3600, arrivalTimeSeconds: 7 * 3600 + 600 },
+        { serviceId: "weekday", departureTimeSeconds: 8 * 3600, arrivalTimeSeconds: 8 * 3600 + 600 }
+      ]
+    }]
+  };
+  const currentTime = new Date("2026-12-01T06:30:00+09:00");
+  const nextBus = getNextScheduledBus(guide, scheduleData, currentTime);
+
+  assert.equal(nextBus.departureTime.toISOString(), "2026-11-30T22:00:00.000Z");
+  assert.equal(nextBus.arrivalTime.toISOString(), "2026-11-30T22:10:00.000Z");
+  const followingBus = getNextScheduledBus(
+    guide,
+    scheduleData,
+    currentTime,
+    nextBus.departureTime
+  );
+  assert.equal(followingBus.departureTime.toISOString(), "2026-11-30T23:00:00.000Z");
+});
+
+test("GTFSの24時超え便は前日の運行サービスとして検索する", () => {
+  const serviceCalendar = {
+    calendar: [{
+      service_id: "daily",
+      monday: "1",
+      tuesday: "1",
+      wednesday: "1",
+      thursday: "1",
+      friday: "1",
+      saturday: "1",
+      sunday: "1",
+      start_date: "20261108",
+      end_date: "20291107"
+    }],
+    calendarDates: []
+  };
+  const guide = {
+    route: { routeId: "route" },
+    destination: { id: "destination" },
+    boardingStop: { stopId: "stop" }
+  };
+  const scheduleData = {
+    serviceCalendar,
+    schedules: [{
+      routeId: "route",
+      destinationId: "destination",
+      boardingStopId: "stop",
+      scheduledTrips: [{
+        serviceId: "daily",
+        departureTimeSeconds: 24 * 3600 + 20 * 60,
+        arrivalTimeSeconds: 24 * 3600 + 45 * 60
+      }]
+    }]
+  };
+  const nextBus = getNextScheduledBus(
+    guide,
+    scheduleData,
+    new Date("2026-12-02T00:10:00+09:00")
+  );
+
+  assert.equal(nextBus.departureTime.toISOString(), "2026-12-01T15:20:00.000Z");
+  assert.equal(nextBus.arrivalTime.toISOString(), "2026-12-01T15:45:00.000Z");
+});
+
+test("calendar_datesの運休・臨時運行例外を通常カレンダーより優先する", () => {
+  const serviceCalendar = {
+    calendar: [{
+      service_id: "weekday",
+      monday: "1",
+      tuesday: "1",
+      wednesday: "1",
+      thursday: "1",
+      friday: "1",
+      saturday: "0",
+      sunday: "0",
+      start_date: "20261108",
+      end_date: "20291107"
+    }],
+    calendarDates: [
+      { service_id: "weekday", date: "20261201", exception_type: "2" },
+      { service_id: "special", date: "20261201", exception_type: "1" }
+    ]
+  };
+  const guide = {
+    route: { routeId: "route" },
+    destination: { id: "destination" },
+    boardingStop: { stopId: "stop" }
+  };
+  const scheduleData = {
+    serviceCalendar,
+    schedules: [{
+      routeId: "route",
+      destinationId: "destination",
+      boardingStopId: "stop",
+      scheduledTrips: [
+        { serviceId: "weekday", departureTimeSeconds: 7 * 3600, arrivalTimeSeconds: 7 * 3600 + 600 },
+        { serviceId: "special", departureTimeSeconds: 7 * 3600 + 1800, arrivalTimeSeconds: 7 * 3600 + 2400 }
+      ]
+    }]
+  };
+  const currentTime = new Date("2026-12-01T06:00:00+09:00");
+  const nextBus = getNextScheduledBus(guide, scheduleData, currentTime);
+  const followingBus = getNextScheduledBus(
+    guide,
+    scheduleData,
+    currentTime,
+    nextBus.departureTime
+  );
+
+  assert.equal(nextBus.departureTime.toISOString(), "2026-11-30T22:30:00.000Z");
+  assert.equal(followingBus.departureTime.toISOString(), "2026-12-01T22:00:00.000Z");
 });
 
 test("目的地と検証済み路線・停留所を結び付けて案内を作る", () => {
@@ -121,17 +291,12 @@ test("適合便の行き先表示がなければ理由を付けて失敗する",
 });
 
 test("生成したGTFSデータで設定済みの全目的地と乗車停留所から案内できる", () => {
-  assert.equal(generatedData.destinations.length, 4);
+  assert.deepEqual(
+    generatedData.destinations.map((destination) => destination.id),
+    ["ueno-zoo", "ueno-station", "ameyoko", "asakusa-shrine", "kaminarimon"]
+  );
 
   const route = generatedData.routes[0];
-  const allRouteStopIds = new Set();
-  for (const routeDestination of route.destinations) {
-    for (const boardingStop of routeDestination.boardingStops) {
-      for (const stop of boardingStop.itineraryStops) {
-        allRouteStopIds.add(stop.stopId);
-      }
-    }
-  }
 
   for (const destination of generatedData.destinations) {
     const destinationRoute = generatedData.routes.find(
@@ -151,20 +316,38 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
       destination.boardingStopIds
     );
 
-    const stopOptions = getBoardingStopOptions(destinationRoute, routeDestination);
+    const stopOptions = getBoardingStopOptions(routeDestination);
     assert.deepEqual(
-      stopOptions.filter((option) => option.isAvailable).map((option) => option.stop.stopId),
-      destination.boardingStopIds
+      stopOptions.map((stop) => stop.stopId),
+      [...routeDestination.boardingStops]
+        .sort((first, second) => first.stopSequence - second.stopSequence)
+        .map((stop) => stop.stopId)
     );
-    assert.ok(stopOptions.some((option) => !option.isAvailable));
-    for (const stopId of allRouteStopIds) {
-      assert.ok(stopOptions.some((option) => option.stop.stopId === stopId));
-    }
+    assert.deepEqual(
+      new Set(stopOptions.map((stop) => stop.stopId)),
+      new Set(destination.boardingStopIds)
+    );
 
     for (const stop of routeDestination.boardingStops) {
       assert.ok(stop.orderedTripCount > 0);
       assert.ok(stop.headsigns.length > 0);
+      assert.ok(Number.isFinite(stop.latitude) && Math.abs(stop.latitude) <= 90);
+      assert.ok(Number.isFinite(stop.longitude) && Math.abs(stop.longitude) <= 180);
+      assert.equal(typeof stop.locationDescription, "string");
+      assert.match(stop.locationUrl, /^https:\/\/tobus\.jp\//);
       assert.equal(guideForStop(destination, stop.stopId).headsignJa, stop.headsigns[0].headsignJa);
+      const stopSchedule = generatedScheduleData.schedules.find((schedule) =>
+        schedule.routeId === destination.routeId
+        && schedule.destinationId === destination.id
+        && schedule.boardingStopId === stop.stopId
+      );
+      assert.ok(stopSchedule, `${destination.nameJa}の時刻表が必要です`);
+      assert.equal(stopSchedule.scheduledTrips.length, stop.scheduledTripCount);
+      assert.ok(stopSchedule.scheduledTrips.every((trip) =>
+        Number.isFinite(trip.departureTimeSeconds)
+        && Number.isFinite(trip.arrivalTimeSeconds)
+        && trip.arrivalTimeSeconds > trip.departureTimeSeconds
+      ));
       assert.equal(stop.estimatedRideMinutes === null, stop.scheduledTripCount === 0);
       if (stop.estimatedRideMinutes !== null) {
         assert.ok(Number.isInteger(stop.estimatedRideMinutes));
@@ -185,6 +368,60 @@ test("生成したGTFSデータで設定済みの全目的地と乗車停留所�
   }
 });
 
+test("全目的地の写真パスがimages/spots内の画像を指している", async () => {
+  for (const destination of generatedData.destinations) {
+    assert.match(destination.image, /^images\/spots\/.+\.jpg$/);
+    await access(new URL(`../${destination.image}`, import.meta.url));
+  }
+});
+
+test("バスの乗り方ガイドは共通ヘッダーから開け、使用する写真が存在する", async () => {
+  assert.equal([...htmlFile.matchAll(/data-ride-guide-open/g)].length, 2);
+  assert.equal([...htmlFile.matchAll(/data-i18n="rideGuideButton"/g)].length, 2);
+  assert.match(htmlFile, /<dialog id="ride-guide-dialog"/);
+  assert.match(htmlFile, /id="ride-guide-close"/);
+  for (const match of htmlFile.matchAll(/src="\.\/(images\/other\/[^"]+)"/g)) {
+    await access(new URL(`../${match[1]}`, import.meta.url));
+  }
+  assert.equal([...htmlFile.matchAll(/src="\.\/images\/other\//g)].length, 4);
+});
+
+test("目的地検索は目的地・降車停留所だけを照合し、乗車停留所は含めない", () => {
+  const matches = (destinationId, query) => {
+    const destination = generatedData.destinations.find((item) => item.id === destinationId);
+    const route = generatedData.routes.find((item) => item.routeId === destination.routeId);
+    const routeDestination = route.destinations.find(
+      (item) => item.destinationId === destination.id
+    );
+    return matchesDestinationQuery(destination, routeDestination, query);
+  };
+
+  assert.equal(matches("ueno-zoo", "上野公園山下"), true);
+  assert.equal(matches("ueno-zoo", "yamashita ueno"), true);
+  assert.equal(matches("ueno-zoo", "asakusa itchome"), false);
+  assert.equal(matches("kaminarimon", "浅草雷門"), true);
+  assert.equal(matches("asakusa-shrine", "kaminarimon"), true);
+  assert.equal(matches("ameyoko", "存在しない場所"), false);
+  assert.equal(matches("ameyoko", ""), true);
+
+  const asakusaMatches = generatedData.destinations
+    .filter((destination) => matches(destination.id, "浅草"))
+    .map((destination) => destination.id);
+  assert.deepEqual(asakusaMatches, ["asakusa-shrine", "kaminarimon"]);
+});
+
+test("乗車停留所検索は日本語・ローマ字に一致し、空白区切りの語も照合する", () => {
+  const stop = generatedData.routes[0].destinations[0].boardingStops[0];
+  assert.equal(matchesBoardingStopQuery(stop, stop.nameJa), true);
+  assert.equal(matchesBoardingStopQuery(stop, stop.nameRomanized), true);
+  assert.equal(
+    matchesBoardingStopQuery(stop, `${stop.nameJa} ${stop.nameRomanized.split(/\s+/)[0]}`),
+    true
+  );
+  assert.equal(matchesBoardingStopQuery(stop, "not a stop"), false);
+  assert.equal(matchesBoardingStopQuery(stop, ""), true);
+});
+
 // 目的地を通る便の表示と時刻表上の所要時間が生成データから取得できることを確認します。
 function guideForStop(destination, stopId) {
   return getBusGuide(generatedData, destination.id, stopId);
@@ -195,16 +432,12 @@ test("画面文言を日本語と英語で取得できる", () => {
   assert.equal(getTranslation("en", "welcomeHeading"), "Ride the bus with confidence.");
   assert.equal(getTranslation("ja", "guideHeading"), "バスを見つける");
   assert.equal(getTranslation("en", "guideHeading"), "Find Your Bus");
-  assert.equal(getTranslation("ja", "arrivalTimeLabel"), "到着予定時刻");
+  assert.equal(getTranslation("ja", "arrivalTimeLabel"), "到着予定時刻の目安");
   assert.equal(getTranslation("en", "arrivalTimeLabel"), "Estimated arrival time");
-  assert.equal(
-    getTranslation("ja", "boardingStopUnavailable"),
-    "この停留所からは選択した目的地へ行けません"
-  );
-  assert.equal(
-    getTranslation("en", "boardingStopUnavailable"),
-    "You cannot reach your destination from this stop"
-  );
+  assert.equal(getTranslation("ja", "nearestStop"), "最寄りの停留所");
+  assert.equal(getTranslation("en", "nearestStop"), "Nearest stop");
+  assert.equal(getTranslation("ja", "previousBusButton"), "前の時刻に戻す");
+  assert.equal(getTranslation("en", "previousBusButton"), "Show previous time");
   assert.equal(getTranslation("ja", "speakAlightingStop"), "停留所名を音声で聞く");
   assert.equal(
     getTranslation("ja", "speechStopUnavailable"),
@@ -248,19 +481,45 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
     );
   }
   assert.match(htmlFile, /id="flow-progress"/);
-  assert.match(htmlFile, /id="additional-headsigns"/);
+  assert.match(htmlFile, /id="boarding-search-slot"/);
+  assert.match(htmlFile, /id="nearby-stops-button"[^>]*data-i18n="findNearbyStops"/);
+  assert.ok(
+    htmlFile.indexOf('id="nearest-stop-display"')
+      > htmlFile.indexOf('id="nearby-stops-button"')
+  );
+  assert.ok(
+    htmlFile.indexOf('id="nearest-stop-display"')
+      < htmlFile.indexOf('id="nearby-stops-status"')
+  );
+  assert.match(htmlFile, /id="nearby-stops-status"[^>]*aria-live="polite"/);
+  assert.equal([...htmlFile.matchAll(/type="search"/g)].length, 1);
+  assert.match(
+    htmlFile,
+    /<label id="destination-search-label" class="search-label" for="destination-search" data-i18n="searchLabel">/
+  );
+  assert.doesNotMatch(htmlFile, /id="destination-search-label" class="visually-hidden"/);
+  assert.doesNotMatch(htmlFile, /id="additional-headsigns"/);
+  assert.match(
+    htmlFile,
+    /class="destination-sign-main"[\s\S]*?id="route-number"[\s\S]*?id="bus-headsign"/
+  );
   const arrivalTimeIndex = htmlFile.indexOf('id="arrival-time"');
   const checkScreenIndex = htmlFile.indexOf('id="screen-check"');
   const aboardScreenIndex = htmlFile.indexOf('id="screen-aboard"');
   const aboardArrivalTimeIndex = htmlFile.indexOf('id="aboard-arrival-time"');
   const listenNoteIndex = htmlFile.indexOf('class="listen-note"');
   const aboardHeadingIndex = htmlFile.indexOf('id="aboard-heading"');
+  const aboardImageIndex = htmlFile.indexOf('id="aboard-destination-art"');
+  const fareSummaryIndex = htmlFile.indexOf('class="fare-summary"');
   const completeScreenIndex = htmlFile.indexOf('id="screen-complete"');
   const routeStopListIndex = htmlFile.indexOf('id="route-stop-list"');
   assert.ok(arrivalTimeIndex > checkScreenIndex && arrivalTimeIndex < aboardScreenIndex);
   assert.ok(aboardArrivalTimeIndex > aboardScreenIndex && aboardArrivalTimeIndex < completeScreenIndex);
-  assert.ok(listenNoteIndex > htmlFile.indexOf('id="aboard-destination-art"'));
-  assert.ok(listenNoteIndex < aboardHeadingIndex);
+  assert.ok(aboardHeadingIndex > aboardScreenIndex && aboardHeadingIndex < aboardImageIndex);
+  assert.ok(aboardImageIndex < listenNoteIndex);
+  assert.ok(listenNoteIndex < fareSummaryIndex);
+  assert.ok(aboardHeadingIndex < fareSummaryIndex);
+  assert.match(htmlFile, /<img id="aboard-destination-art" class="destination-photo" alt="">/);
   assert.ok(routeStopListIndex > checkScreenIndex && routeStopListIndex < aboardScreenIndex);
   assert.doesNotMatch(htmlFile, /<details class="route-details"|class="trip-endpoints"/);
   assert.doesNotMatch(htmlFile, /id="check-ride-minutes"/);
@@ -269,7 +528,12 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /id="speech-status"[^>]*aria-live="polite"/);
   assert.match(htmlFile, /id="destination-list"/);
   assert.match(htmlFile, /id="bus-match-checkbox"/);
+  assert.match(htmlFile, /id="next-bus-button"[^>]*data-i18n="nextBusButton"/);
+  assert.match(htmlFile, /id="previous-bus-button"[^>]*data-i18n="previousBusButton"[^>]*disabled/);
+  assert.match(htmlFile, /id="aboard-next-bus-button"[^>]*data-i18n="nextBusButton"/);
+  assert.match(htmlFile, /id="aboard-previous-bus-button"[^>]*data-i18n="previousBusButton"[^>]*disabled/);
   assert.match(htmlFile, /id="welcome-action-button"/);
   assert.match(htmlFile, /class="welcome-steps"/);
+  assert.doesNotMatch(htmlFile, /journey-flow|journeyFlow/);
   assert.doesNotMatch(htmlFile, /class="bus-illustration"/);
 });
