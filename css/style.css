@@ -1222,15 +1222,14 @@ button {
 }
 
 .destination-headsign {
+  min-width: 0;
   color: #fff;
-  font-size: clamp(2rem, 8.5vw, 2.7rem);
+  font-size: clamp(1.25rem, 6vw, 2.7rem);
   font-weight: 800;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.06em;
   line-height: 1.35;
   text-align: center;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
   -webkit-text-stroke: 0.45px #101820;
   text-shadow:
     -1px -1px 0 #101820,
