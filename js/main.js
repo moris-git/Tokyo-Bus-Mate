@@ -465,40 +465,43 @@ function populateBoardingStops(selectedStopId = "") {
 
     const locationHint = document.createElement("div");
     locationHint.className = "stop-location-hint";
-    const locationDetails = document.createElement("div");
-    locationDetails.className = "stop-location-tooltip";
-    locationDetails.id = `stop-location-${stop.stopId}`;
-    const locationDescription = document.createElement("p");
-    locationDescription.textContent = stop.locationDescription
-      ? text("stopLocationConnections", {
-        description: stop.locationDescription.replaceAll(":", "・")
-      })
-      : text("stopLocationUnlisted");
-    locationDetails.append(locationDescription);
-    if (stop.locationUrl) {
-      const locationLink = document.createElement("a");
-      locationLink.href = stop.locationUrl;
-      locationLink.target = "_blank";
-      locationLink.rel = "noopener noreferrer";
-      locationLink.textContent = text("stopLocationOfficialLink");
-      locationDetails.append(locationLink);
-    }
-
     const locationToggle = document.createElement("button");
     locationToggle.type = "button";
     locationToggle.className = "stop-location-toggle";
-    locationToggle.textContent = "?";
-    locationToggle.setAttribute("aria-expanded", "false");
-    locationToggle.setAttribute("aria-controls", locationDetails.id);
-    locationToggle.setAttribute(
-      "aria-label",
+    locationToggle.textContent = "⤢";
+    locationToggle.setAttribute("aria-label", 
       text("stopLocationToggleLabel", { stopName: stop.nameJa })
     );
     locationToggle.addEventListener("click", () => {
-      const expanded = locationToggle.getAttribute("aria-expanded") !== "true";
-      locationToggle.setAttribute("aria-expanded", String(expanded));
+      // Create and show image modal
+      const modal = document.createElement("dialog");
+      modal.className = "stop-image-modal";
+      
+      const modalContent = document.createElement("div");
+      modalContent.className = "stop-image-modal-content";
+      
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "stop-image-modal-close";
+      closeButton.textContent = "×";
+      closeButton.setAttribute("aria-label", "Close");
+      closeButton.addEventListener("click", () => modal.close());
+      
+      const img = document.createElement("img");
+      img.src = `./images/stops/${stopImageById[stop.stopId]}`;
+      img.alt = `${stop.nameJa}`;
+      
+      modalContent.append(closeButton, img);
+      modal.append(modalContent);
+      document.body.append(modal);
+      modal.showModal();
+      
+      modal.addEventListener("close", () => modal.remove());
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.close();
+      });
     });
-    locationHint.append(locationToggle, locationDetails);
+    locationHint.append(locationToggle);
 
     card.append(option, locationHint);
     if (stop.stopId === nearestStop?.stopId) {
