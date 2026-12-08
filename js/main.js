@@ -39,7 +39,6 @@ const statusMessage = document.querySelector("#status-message");
 const homeActionButton = document.querySelector("#home-action-button");
 const flowActionButton = document.querySelector("#flow-action-button");
 const flowActionLabel = document.querySelector("#flow-action-label");
-const busMatchCheckbox = document.querySelector("#bus-match-checkbox");
 const nextBusButtons = [
   document.querySelector("#next-bus-button"),
   document.querySelector("#aboard-next-bus-button")
@@ -732,9 +731,7 @@ function updateActionState() {
   welcomeActionButton.disabled = !busData;
   const enabled = currentScreen === "boarding"
     ? Boolean(currentBoardingStopId)
-    : currentScreen === "check"
-      ? busMatchCheckbox.checked
-      : true;
+    : true;
   flowActionButton.disabled = !enabled;
 }
 
@@ -903,7 +900,6 @@ function openBusCheck() {
     nextBusSearchAttempted = false;
     previousArrivalStates = [];
     currentError = null;
-    busMatchCheckbox.checked = false;
     renderStatusMessage();
     setScreen("check");
   } catch (error) {
@@ -1031,7 +1027,6 @@ flowActionButton.addEventListener("click", () => {
   }
 });
 backButton.addEventListener("click", goBack);
-busMatchCheckbox.addEventListener("change", updateActionState);
 async function showNextBus() {
   nextBusButtons.forEach((button) => {
     button.disabled = true;
