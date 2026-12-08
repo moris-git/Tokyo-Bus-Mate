@@ -899,12 +899,26 @@ function showError(error, includeLocalServerHint = false) {
   renderStatusMessage();
 }
 
+function navigationState(screenName) {
+  return {
+    ...window.history.state,
+    busMateNavigation: {
+      screenName,
+      destinationId: currentDestinationId,
+      boardingStopId: currentBoardingStopId
+    }
+  };
+}
+
 // 指定画面へ移動し、進捗表示を更新して見出しへフォーカスを移します。
-function setScreen(screenName, moveFocus = true) {
+function setScreen(screenName, moveFocus = true, recordHistory = true) {
   if (!screenNames.includes(screenName)) {
     throw new Error(`画面が見つかりません: ${screenName}`);
   }
 
+  if (currentScreen !== screenName) {
+    document.querySelectorAll("dialog[open]").forEach((dialog) => dialog.close());
+  }
   if (currentScreen === "boarding" && screenName !== "boarding") {
     nearbyStopsRequestId += 1;
     nearbyStopsButton.disabled = false;
@@ -936,6 +950,9 @@ function setScreen(screenName, moveFocus = true) {
     document.querySelector(`#screen-${screenName} .screen-heading, #screen-${screenName} .home-heading`)
       ?.focus();
     window.scrollTo(0, 0);
+  }
+  if (recordHistory) {
+    window.history.pushState(navigationState(screenName), "");
   }
 }
 
@@ -990,23 +1007,34 @@ function openBusCheck() {
   setScreen("check");
 }
 
-// 現在の案内ステップに応じて、前の画面へ戻ります。
+// 画面上の戻るボタンと端末の戻る操作で同じ履歴を使います。
 function goBack() {
-  // 目的地選択画面のヘッダー操作は、最初の説明ホームへ戻します。
-  if (currentScreen === "home") {
-    setScreen("welcome");
-    return;
+  window.history.back();
+}
+
+function handleHistoryNavigation(event) {
+  const saved = event.state?.busMateNavigation;
+  let screenName = screenNames.includes(saved?.screenName) ? saved.screenName : "welcome";
+
+  // 再読み込み後や選択変更後の古い履歴では、必要な選択からやり直します。
+  if (!busData) {
+    screenName = "welcome";
+  } else if (screenName !== "welcome" && screenName !== "home"
+    && (!currentDestinationId || saved.destinationId !== currentDestinationId)) {
+    screenName = "home";
+  } else if (["stop-directions", "check", "aboard", "complete"].includes(screenName)
+    && (!currentGuide || saved.boardingStopId !== currentBoardingStopId)) {
+    screenName = "boarding";
   }
 
-  const previousScreen = {
-    boarding: "home",
-    "stop-directions": "boarding",
-    check: "stop-directions",
-    aboard: "check",
-    complete: "aboard"
-  }[currentScreen];
-  if (previousScreen) {
-    setScreen(previousScreen);
+  if (screenName === "boarding" && currentScreen === "home") {
+    homeSearchQuery = destinationSearch.value;
+    destinationSearch.value = "";
+    populateBoardingStops(currentBoardingStopId);
+  }
+  setScreen(screenName, true, false);
+  if (screenName !== saved?.screenName) {
+    window.history.replaceState(navigationState(screenName), "");
   }
 }
 
@@ -1022,6 +1050,8 @@ async function initialize() {
 }
 
 // 初期表示は英語にし、データ読み込み中は開始ボタンを無効にします。
+window.history.replaceState(navigationState("welcome"), "");
+window.addEventListener("popstate", handleHistoryNavigation);
 updateStaticText(currentLanguage);
 renderCurrentScreen();
 
