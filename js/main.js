@@ -2,6 +2,7 @@ import {
   getBoardingStopOptions,
   getBusGuide,
   getDistanceToStop,
+  hasBoardingStopOption,
   getNearestBoardingStop,
   getEstimatedArrivalTime,
   getNextScheduledBus,
@@ -25,6 +26,8 @@ const homeHero = document.querySelector(".home-hero");
 const boardingSearchSlot = document.querySelector("#boarding-search-slot");
 const destinationList = document.querySelector("#destination-list");
 const destinationCount = document.querySelector("#destination-count");
+const stopDestinationList = document.querySelector("#stop-destination-list");
+const stopDestinationCount = document.querySelector("#stop-destination-count");
 const emptyDestinations = document.querySelector("#empty-destinations");
 const boardingStopList = document.querySelector("#boarding-stop-list");
 const nearestStopDisplay = document.querySelector("#nearest-stop-display");
@@ -36,14 +39,11 @@ const statusMessage = document.querySelector("#status-message");
 const homeActionButton = document.querySelector("#home-action-button");
 const flowActionButton = document.querySelector("#flow-action-button");
 const flowActionLabel = document.querySelector("#flow-action-label");
-const busMatchCheckbox = document.querySelector("#bus-match-checkbox");
 const nextBusButtons = [
-  document.querySelector("#next-bus-button"),
-  document.querySelector("#aboard-next-bus-button")
+  document.querySelector("#next-bus-button")
 ];
 const previousBusButtons = [
-  document.querySelector("#previous-bus-button"),
-  document.querySelector("#aboard-previous-bus-button")
+  document.querySelector("#previous-bus-button")
 ];
 const speakAlightingSoundwave = document.querySelector("#speak-alighting-soundwave");
 const speechStatus = document.querySelector("#speech-status");
@@ -78,6 +78,7 @@ const stopImageById = {
   "0038-02": "08_asakusa-1/B_vertical_01.jpg",
   "0032-01": "09_asakusa-raimon/A_horizontal_02.jpg"
 };
+const stopImageIds = new Set(Object.keys(stopImageById));
 const actionLabels = {
   boarding: "confirmBoardingStop",
   check: "foundMyBus",
@@ -274,62 +275,102 @@ function destinationMatchesQuery(destination, query) {
   return matchesDestinationQuery(destination, routeDestination, query);
 }
 
-// 検索条件に合う目的地だけを、登録された写真付きカードとして描画します。
+function selectDestination(destination) {
+  if (currentDestinationId !== destination.id) {
+    currentBoardingStopId = "";
+  }
+  currentDestinationId = destination.id;
+  currentGuide = null;
+  renderDestinations();
+  updateActionState();
+}
+
+function createDestinationCard(destination) {
+  const isSelected = destination.id === currentDestinationId;
+  const nearestStopName = destination.type !== "stop"
+    ? currentLanguage === "en"
+      ? destination.alightingNameRomanized || destination.alightingNameJa
+      : destination.alightingNameJa
+    : "";
+  const card = document.createElement("button");
+  card.type = "button";
+  card.className = "destination-card";
+  card.setAttribute("aria-pressed", String(isSelected));
+  const ariaLabelParts = [
+    destination.nameEn || destination.nameJa,
+    destination.nameJa
+  ];
+  if (nearestStopName) {
+    ariaLabelParts.push(text("destinationNearestStop", { stopName: nearestStopName }));
+  }
+  ariaLabelParts.push(isSelected ? text("selected") : text("choose"));
+  card.setAttribute("aria-label", ariaLabelParts.join(", "));
+  card.addEventListener("click", () => selectDestination(destination));
+
+  const image = document.createElement("img");
+  image.className = "destination-image";
+  image.src = `./${destination.image}`;
+  image.alt = "";
+  image.loading = "lazy";
+  image.decoding = "async";
+  image.setAttribute("aria-hidden", "true");
+
+  const content = document.createElement("span");
+  content.className = "destination-card-content";
+  const japaneseName = document.createElement("span");
+  japaneseName.className = "destination-name-ja";
+  japaneseName.textContent = destination.nameJa;
+  const englishName = document.createElement("span");
+  englishName.className = "destination-name-en";
+  englishName.textContent = destination.nameEn || destination.nameJa;
+  content.append(japaneseName, englishName);
+  if (nearestStopName) {
+    const nearestStop = document.createElement("span");
+    nearestStop.className = "destination-nearest-stop";
+    nearestStop.textContent = text("destinationNearestStop", { stopName: nearestStopName });
+    content.append(nearestStop);
+  }
+  if (destination.type === "stop" && destination.directionNameJa) {
+    const direction = document.createElement("span");
+    direction.className = "destination-direction";
+    direction.textContent = text("stopDestinationDirection", {
+      direction: destination.directionNameJa
+    });
+    content.append(direction);
+  }
+  card.append(image, content, createSelectionIndicator(isSelected));
+  return card;
+}
+
+// 検索結果を観光地と降車停留所に分け、どちらも選択可能なカードとして表示します。
 function renderDestinations() {
   if (!busData) {
     return;
   }
 
   const query = destinationSearch.value.trim().toLocaleLowerCase();
-  const destinations = busData.destinations.filter((destination) =>
+  const selectableDestinations = busData.destinations.filter((destination) => {
+    if (destination.type !== "stop") {
+      return true;
+    }
+    const { routeDestination } = getRouteDestination(destination);
+    return hasBoardingStopOption(routeDestination, stopImageIds);
+  });
+  const matches = selectableDestinations.filter((destination) =>
     destinationMatchesQuery(destination, query)
   );
-  destinationList.replaceChildren();
+  const places = matches.filter((destination) => destination.type !== "stop");
+  const stops = matches.filter((destination) => destination.type === "stop");
+  destinationList.replaceChildren(...places.map(createDestinationCard));
+  stopDestinationList.replaceChildren(...stops.map(createDestinationCard));
 
-  for (const destination of destinations) {
-    const card = document.createElement("button");
-    card.type = "button";
-    card.className = "destination-card";
-    card.setAttribute("aria-pressed", String(destination.id === currentDestinationId));
-    card.setAttribute(
-      "aria-label",
-      `${destination.nameEn || destination.nameJa}, ${destination.nameJa}, ${
-        destination.id === currentDestinationId ? text("selected") : text("choose")
-      }`
-    );
-    card.addEventListener("click", () => {
-      if (currentDestinationId !== destination.id) {
-        currentBoardingStopId = "";
-      }
-      currentDestinationId = destination.id;
-      currentGuide = null;
-      renderDestinations();
-      updateActionState();
-    });
-
-    const image = document.createElement("img");
-    image.className = "destination-image";
-    image.src = `./${destination.image}`;
-    image.alt = "";
-    image.loading = "lazy";
-    image.decoding = "async";
-    image.setAttribute("aria-hidden", "true");
-
-    const content = document.createElement("span");
-    content.className = "destination-card-content";
-    const japaneseName = document.createElement("span");
-    japaneseName.className = "destination-name-ja";
-    japaneseName.textContent = destination.nameJa;
-    const englishName = document.createElement("span");
-    englishName.className = "destination-name-en";
-    englishName.textContent = destination.nameEn || destination.nameJa;
-    content.append(japaneseName, englishName);
-    card.append(image, content, createSelectionIndicator(destination.id === currentDestinationId));
-    destinationList.append(card);
-  }
-
-  destinationCount.textContent = text("placeCount", { count: destinations.length });
-  emptyDestinations.hidden = destinations.length > 0;
+  destinationCount.textContent = text("placeCount", {
+    count: places.length
+  });
+  stopDestinationCount.textContent = text("placeCount", {
+    count: stops.length
+  });
+  emptyDestinations.hidden = query.length === 0 || matches.length > 0;
   updateActionState();
 }
 
@@ -363,8 +404,11 @@ function populateBoardingStops(selectedStopId = "") {
   destinationArtElement.textContent = destinationArt[destination.id] ?? "📍";
   boardingStopList.replaceChildren();
   nearestStopDisplay.replaceChildren();
-  const stopsInRouteOrder = getBoardingStopOptions(routeDestination);
-  const nearestStop = getNearestBoardingStop(routeDestination, currentLocation);
+  const stopsInRouteOrder = getBoardingStopOptions(routeDestination, stopImageIds);
+  const nearestStop = getNearestBoardingStop(
+    { boardingStops: stopsInRouteOrder },
+    currentLocation
+  );
   boardingStopOptions = stopsInRouteOrder;
   for (const stop of stopsInRouteOrder) {
     const card = document.createElement("div");
@@ -385,17 +429,14 @@ function populateBoardingStops(selectedStopId = "") {
       updateActionState();
     });
 
-    const imagePath = stopImageById[stop.stopId];
-    if (!imagePath) {
-      throw new Error(`停留所の画像設定がありません: ${stop.stopId}`);
-    }
     const thumbnail = document.createElement("img");
     thumbnail.className = "stop-thumbnail";
-    thumbnail.src = `./images/stops/${imagePath}`;
+    thumbnail.src = `./images/stops/${stopImageById[stop.stopId]}`;
     thumbnail.alt = "";
     thumbnail.loading = "lazy";
     thumbnail.decoding = "async";
     thumbnail.setAttribute("aria-hidden", "true");
+    option.append(thumbnail);
     const copy = document.createElement("span");
     copy.className = "stop-copy";
     if (isNearestStop) {
@@ -416,45 +457,60 @@ function populateBoardingStops(selectedStopId = "") {
         copy.append(distanceLabel);
       }
     }
-    option.append(thumbnail, copy);
+    option.append(copy);
     option.append(createSelectionIndicator(stop.stopId === selectedStopId));
 
     const locationHint = document.createElement("div");
     locationHint.className = "stop-location-hint";
-    const locationDetails = document.createElement("div");
-    locationDetails.className = "stop-location-tooltip";
-    locationDetails.id = `stop-location-${stop.stopId}`;
-    const locationDescription = document.createElement("p");
-    locationDescription.textContent = stop.locationDescription
-      ? text("stopLocationConnections", {
-        description: stop.locationDescription.replaceAll(":", "・")
-      })
-      : text("stopLocationUnlisted");
-    locationDetails.append(locationDescription);
-    if (stop.locationUrl) {
-      const locationLink = document.createElement("a");
-      locationLink.href = stop.locationUrl;
-      locationLink.target = "_blank";
-      locationLink.rel = "noopener noreferrer";
-      locationLink.textContent = text("stopLocationOfficialLink");
-      locationDetails.append(locationLink);
-    }
-
     const locationToggle = document.createElement("button");
     locationToggle.type = "button";
     locationToggle.className = "stop-location-toggle";
-    locationToggle.textContent = "?";
-    locationToggle.setAttribute("aria-expanded", "false");
-    locationToggle.setAttribute("aria-controls", locationDetails.id);
-    locationToggle.setAttribute(
-      "aria-label",
+    locationToggle.textContent = "⤢";
+    locationToggle.setAttribute("aria-label", 
       text("stopLocationToggleLabel", { stopName: stop.nameJa })
     );
     locationToggle.addEventListener("click", () => {
-      const expanded = locationToggle.getAttribute("aria-expanded") !== "true";
-      locationToggle.setAttribute("aria-expanded", String(expanded));
+      // Create and show image modal
+      const modal = document.createElement("dialog");
+      modal.className = "stop-image-modal";
+      
+      const modalContent = document.createElement("div");
+      modalContent.className = "stop-image-modal-content";
+      
+      const closeButton = document.createElement("button");
+      closeButton.type = "button";
+      closeButton.className = "stop-image-modal-close";
+      closeButton.textContent = "×";
+      closeButton.setAttribute("aria-label", "Close");
+      closeButton.addEventListener("click", () => modal.close());
+      
+      const img = document.createElement("img");
+      img.src = `./images/stops/${stopImageById[stop.stopId]}`;
+      img.alt = `${stop.nameJa}`;
+      
+      modalContent.append(closeButton, img);
+      
+      const descriptionKey = `stopDescription_${stop.stopId.replace(/-/g, "_")}`;
+      try {
+        const description = text(descriptionKey);
+        const descriptionElement = document.createElement("p");
+        descriptionElement.className = "stop-image-description";
+        descriptionElement.textContent = description;
+        modalContent.append(descriptionElement);
+      } catch (e) {
+        // 説明がない場合はスキップ
+      }
+      
+      modal.append(modalContent);
+      document.body.append(modal);
+      modal.showModal();
+      
+      modal.addEventListener("close", () => modal.remove());
+      modal.addEventListener("click", (e) => {
+        if (e.target === modal) modal.close();
+      });
     });
-    locationHint.append(locationToggle, locationDetails);
+    locationHint.append(locationToggle);
 
     card.append(option, locationHint);
     if (stop.stopId === nearestStop?.stopId) {
@@ -465,7 +521,7 @@ function populateBoardingStops(selectedStopId = "") {
   }
   nearestStopDisplay.hidden = !nearestStop;
 
-  currentBoardingStopId = routeDestination.boardingStops.some((stop) =>
+  currentBoardingStopId = stopsInRouteOrder.some((stop) =>
     stop.stopId === selectedStopId
   ) ? selectedStopId : "";
   renderBoardingStops();
@@ -664,15 +720,16 @@ function renderRouteStops() {
 // 必須の選択やバス一致確認の状態に応じて、次へ進むボタンを有効化します。
 function updateActionState() {
   const selectedDestinationIsVisible =
-    destinationList.querySelector('.destination-card[aria-pressed="true"]') !== null;
+    document.querySelector(
+      '#destination-list .destination-card[aria-pressed="true"], '
+      + '#stop-destination-list .destination-card[aria-pressed="true"]'
+    ) !== null;
   homeActionButton.disabled = !busData || !currentDestinationId ||
     (currentScreen === "home" && !selectedDestinationIsVisible);
   welcomeActionButton.disabled = !busData;
   const enabled = currentScreen === "boarding"
     ? Boolean(currentBoardingStopId)
-    : currentScreen === "check"
-      ? busMatchCheckbox.checked
-      : true;
+    : true;
   flowActionButton.disabled = !enabled;
 }
 
@@ -841,7 +898,6 @@ function openBusCheck() {
     nextBusSearchAttempted = false;
     previousArrivalStates = [];
     currentError = null;
-    busMatchCheckbox.checked = false;
     renderStatusMessage();
     setScreen("check");
   } catch (error) {
@@ -969,7 +1025,6 @@ flowActionButton.addEventListener("click", () => {
   }
 });
 backButton.addEventListener("click", goBack);
-busMatchCheckbox.addEventListener("change", updateActionState);
 async function showNextBus() {
   nextBusButtons.forEach((button) => {
     button.disabled = true;
@@ -1031,6 +1086,21 @@ document.querySelectorAll("[data-ride-guide-open]").forEach((button) => {
   button.addEventListener("click", () => rideGuideDialog.showModal());
 });
 rideGuideCloseButton.addEventListener("click", () => rideGuideDialog.close());
+rideGuideDialog.addEventListener("click", (event) => {
+  if (event.target !== rideGuideDialog) {
+    return;
+  }
+
+  const bounds = rideGuideDialog.getBoundingClientRect();
+  const clickedOutside =
+    event.clientX < bounds.left
+    || event.clientX > bounds.right
+    || event.clientY < bounds.top
+    || event.clientY > bounds.bottom;
+  if (clickedOutside) {
+    rideGuideDialog.close();
+  }
+});
 speakAlightingSoundwave.addEventListener("click", readAlightingStop);
 
 // アプリ起動時に、目的地と路線のデータを読み込みます。

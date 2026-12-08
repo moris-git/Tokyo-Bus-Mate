@@ -258,7 +258,7 @@ async function main() {
   for (const destination of destinationsData.destinations ?? []) {
     if (!destination.routeId || !destination.alightingStopId
       || !Array.isArray(destination.boardingStopIds)
-      || destination.boardingStopIds.length === 0) {
+      || (destination.type !== "stop" && destination.boardingStopIds.length === 0)) {
       throw new Error(`目的地「${destination.id}」に路線または停留所の設定がありません。`);
     }
 
@@ -302,7 +302,8 @@ async function main() {
 
     for (const destination of routeDestinations) {
       const alightingStop = stopById.get(destination.alightingStopId);
-      if (!alightingStop || alightingStop.stop_name !== destination.alightingNameJa) {
+      if (!alightingStop
+        || (destination.type !== "stop" && alightingStop.stop_name !== destination.alightingNameJa)) {
         throw new Error(
           `降車停留所ID ${destination.alightingStopId} と設定された停留所名が一致しません。`
         );
@@ -366,7 +367,12 @@ async function main() {
           continue;
         }
 
-        for (const boardingStopId of wantedBoardingStopIds) {
+        const tripBoardingStopIds = destination.type === "stop"
+          ? tripStops
+            .filter((stop) => stop.stopSequence < alightingSequence)
+            .map((stop) => stop.stopId)
+          : wantedBoardingStopIds;
+        for (const boardingStopId of tripBoardingStopIds) {
           const boardingSequence = stopSequenceById.get(boardingStopId);
           // 乗車位置が降車位置と同じか後なら、その便は案内候補にしません。
           if (!Number.isFinite(boardingSequence) || boardingSequence >= alightingSequence) {
@@ -458,7 +464,12 @@ async function main() {
       }
 
       // 設定された全乗車停留所について、同じ便で移動できることを確認します。
-      const boardingStops = destination.boardingStopIds.map((stopId) => {
+      const boardingStopIds = destination.type === "stop"
+        ? [...boardingStopStats.keys()].sort((first, second) =>
+          boardingStopStats.get(first).stopSequence - boardingStopStats.get(second).stopSequence
+        )
+        : destination.boardingStopIds;
+      const boardingStops = boardingStopIds.map((stopId) => {
         const stop = stopById.get(stopId);
         const stats = boardingStopStats.get(stopId);
         if (!stop || !stats) {
@@ -490,6 +501,17 @@ async function main() {
           activeTripCountOnFeedStart: stats.activeTripCount
         };
       });
+      if (boardingStops.length === 0) {
+        if (destination.type === "stop") {
+          console.warn(
+            `降車停留所ID ${destination.alightingStopId} はGTFS上で到達できないため、選択肢から除外します。`
+          );
+          continue;
+        }
+        throw new Error(
+          `降車停留所ID ${destination.alightingStopId} へ到達できる乗車停留所がGTFSにありません。`
+        );
+      }
 
       for (const boardingStop of boardingStops) {
         const stats = boardingStopStats.get(boardingStop.stopId);
@@ -516,6 +538,12 @@ async function main() {
             alightingStop.stop_id
           ),
           nameRomanized: destination.alightingNameRomanized
+            || getRomanizedName(findEnglishTranslation(
+              translations,
+              "stops",
+              "stop_name",
+              alightingStop.stop_id
+            ))
         },
         boardingStops,
         verification: {
@@ -553,10 +581,11 @@ async function main() {
   console.log(`${path.relative(projectRoot, scheduleOutputPath)} をGTFSから作成しました。`);
   for (const route of output.routes) {
     for (const destination of route.destinations) {
-      const stopSummary = destination.boardingStops
-        .map((stop) => `${stop.nameJa}：停車順を確認した便 ${stop.orderedTripCount} 件`)
-        .join("、");
-      console.log(`${route.routeShortName}・${destination.alightingStop.nameJa}：${stopSummary}`);
+      console.log(
+        `${route.routeShortName}・${destination.alightingStop.nameJa}：`
+        + `乗車停留所 ${destination.boardingStops.length} か所、`
+        + `経路確認済み便 ${destination.boardingStops[0].orderedTripCount} 件`
+      );
     }
   }
 }
