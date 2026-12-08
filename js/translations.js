@@ -135,7 +135,16 @@ const messages = {
     boardingStopNotVerified: "選択した乗車停留所から目的地までの経路は確認されていません。",
     invalidStopOrder: "降車停留所が乗車停留所より後にありません。経路データを確認してください。",
     tripHeadsignMissing: "この乗降区間に対応する行き先表示がGTFSにありません。",
-    unexpectedError: "予期しないエラーが発生しました。"
+    unexpectedError: "予期しないエラーが発生しました。",
+    stopDescription_2000_10: "上野松坂屋前 — 8番のりば。上野方面のGTFS上の停車位置は6番。",
+    stopDescription_0133_09: "上野公園山下 — 京成上野駅正面口の前。右側に並ぶ様子を確認。",
+    stopDescription_0131_05: "上野駅前 — 現地メモ：①〜③のうち中央の②。高架下にある",
+    stopDescription_0601_01: "下谷神社前 — 屋根付き。道路向かいの赤い鳥居が目印になりそう。",
+    stopDescription_1268_02: "東上野六丁目 — 屋根付き。",
+    stopDescription_0396_02: "菊屋橋 — 柱型の停留所。",
+    stopDescription_0035_10: "浅草寿町 — ドトールの前。",
+    stopDescription_0038_03: "浅草一丁目 — 赤い柱・公衆電話が目印。写真には3番のりばが写る",
+    stopDescription_0032_04: "浅草雷門 — 商店街の屋根と道路向かいの店舗が目印。"
   },
   en: {
     pageTitle: "Tokyo Bus Mate - Bus Guide",
@@ -272,7 +281,16 @@ const messages = {
     boardingStopNotVerified: "The selected boarding stop has not been verified for this destination.",
     invalidStopOrder: "The alighting stop does not come after the boarding stop. Check the route data.",
     tripHeadsignMissing: "No destination display is available in GTFS for this part of the route.",
-    unexpectedError: "An unexpected error occurred."
+    unexpectedError: "An unexpected error occurred.",
+    stopDescription_2000_10: "Ueno Matsuzakaya Mae — Stop #8. The GTFS stop position for the Ueno direction is #6.",
+    stopDescription_0133_09: "Ueno Park Yamashita — In front of Keisei Ueno Station main entrance. Check the view on the right side.",
+    stopDescription_0131_05: "Ueno Station Mae — Field note: Stop #2 (center) of the three stops ①②③. Located under the overpass.",
+    stopDescription_0601_01: "Shitaya Shrine Mae — Covered shelter. The red torii gate across the street is a good landmark.",
+    stopDescription_1268_02: "Higashi-Ueno 6-chome — Covered shelter.",
+    stopDescription_0396_02: "Kikuya Bridge — Pillar-type shelter.",
+    stopDescription_0035_10: "Asakusa Kotobukicho — In front of Doutor.",
+    stopDescription_0038_03: "Asakusa 1-chome — Red pillar and public phone booth are landmarks. Photo shows stop #3.",
+    stopDescription_0032_04: "Asakusa Kaminarimon — Shopping arcade roof and store across the street are landmarks."
   }
 };
 

@@ -1020,6 +1020,17 @@ button {
   object-fit: contain;
 }
 
+.stop-image-description {
+  padding: 15px 20px;
+  color: #17243b;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  margin: 0;
+  word-break: break-word;
+  background: white;
+  border-top: 1px solid #e0e0e0;
+}
+
 .stop-image-modal-close {
   position: absolute;
   top: 10px;

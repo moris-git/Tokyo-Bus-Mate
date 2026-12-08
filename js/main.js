@@ -492,6 +492,18 @@ function populateBoardingStops(selectedStopId = "") {
       img.alt = `${stop.nameJa}`;
       
       modalContent.append(closeButton, img);
+      
+      const descriptionKey = `stopDescription_${stop.stopId.replace(/-/g, "_")}`;
+      try {
+        const description = text(descriptionKey);
+        const descriptionElement = document.createElement("p");
+        descriptionElement.className = "stop-image-description";
+        descriptionElement.textContent = description;
+        modalContent.append(descriptionElement);
+      } catch (e) {
+        // 説明がない場合はスキップ
+      }
+      
       modal.append(modalContent);
       document.body.append(modal);
       modal.showModal();
