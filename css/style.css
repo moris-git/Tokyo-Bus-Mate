@@ -957,7 +957,7 @@ button {
   left: 10px;
   right: 10px;
   width: auto;
-  height: 30px;
+  height: 44px;
   pointer-events: none;
 }
 
@@ -967,18 +967,43 @@ button {
   top: 0;
   left: 0;
   display: grid;
-  width: 30px;
-  height: 30px;
-  min-height: 30px;
+  width: 44px;
+  height: 44px;
+  min-height: 44px;
   padding: 0;
   place-items: center;
   border: 1px solid #d5e0e8;
   border-radius: 50%;
   color: #17243b;
-  background: rgba(255, 255, 255, 0.94);
-  font-size: 1rem;
+  background: rgba(255, 255, 255, 0.78);
   font-weight: 750;
   pointer-events: auto;
+}
+
+.stop-zoom-icon {
+  position: relative;
+  display: grid;
+  width: 16px;
+  height: 16px;
+  margin: -3px 3px 0 0;
+  place-items: center;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  font-size: 12px;
+  line-height: 1;
+}
+
+.stop-zoom-icon::after {
+  position: absolute;
+  top: 11px;
+  left: 11px;
+  width: 8px;
+  height: 2px;
+  transform: rotate(45deg);
+  transform-origin: left center;
+  border-radius: 2px;
+  background: currentColor;
+  content: "";
 }
 
 .stop-location-toggle:focus-visible {
@@ -987,36 +1012,50 @@ button {
 }
 
 .stop-image-modal {
-  position: fixed;
-  inset: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(0, 0, 0, 0.6);
+  width: min(600px, calc(100% - 24px));
+  max-width: none;
+  max-height: 90vh;
+  max-height: 90dvh;
+  padding: 0;
+  overflow: auto;
   border: none;
+  border-radius: 12px;
+  background: #fff;
+  color: #17243b;
   z-index: 1000;
 }
 
 .stop-image-modal::backdrop {
-  background: rgba(0, 0, 0, 0.6);
+  background: rgba(15, 29, 44, 0.6);
 }
 
 .stop-image-modal-content {
-  position: relative;
-  max-width: 90vw;
-  max-height: 90vh;
-  background: transparent;
-  border-radius: 12px;
-  overflow: hidden;
-  box-shadow: none;
+  background: #fff;
+}
+
+.stop-image-modal-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 16px;
+}
+
+.stop-image-modal-heading h2 {
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  overflow-wrap: anywhere;
 }
 
 .stop-image-modal-content img {
   display: block;
-  width: 100%;
+  width: auto;
+  max-width: 100%;
   height: auto;
-  max-height: 85vh;
+  max-height: 55vh;
+  max-height: 55dvh;
+  margin: 0 auto;
   object-fit: contain;
 }
 
@@ -1028,24 +1067,20 @@ button {
   margin: 0;
   word-break: break-word;
   background: white;
-  border-top: 1px solid #e0e0e0;
 }
 
 .stop-image-modal-close {
-  position: absolute;
-  top: 10px;
-  right: 10px;
-  width: 36px;
-  height: 36px;
+  flex: 0 0 auto;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border: none;
   border-radius: 50%;
-  background: rgba(255, 255, 255, 0.95);
+  background: #f0f4f8;
   color: #17243b;
   font-size: 1.5rem;
   font-weight: bold;
   cursor: pointer;
-  z-index: 1001;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1053,7 +1088,7 @@ button {
 }
 
 .stop-image-modal-close:hover {
-  background: white;
+  background: #e2eaf1;
 }
 
 .stop-image-modal-close:focus-visible {

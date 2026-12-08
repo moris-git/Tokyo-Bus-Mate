@@ -13,7 +13,7 @@ import {
   matchesBoardingStopQuery,
   matchesDestinationQuery
 } from "../js/busService.js";
-import { getTranslation } from "../js/translations.js";
+import { getStopPhotoDescription, getTranslation } from "../js/translations.js";
 
 // 実際に画面が利用する加工済みデータを読み込み、データ更新時の不整合もテストします。
 const [destinationsFile, routesFile, schedulesFile, htmlFile] = await Promise.all([
@@ -482,6 +482,16 @@ test("バスの乗り方ガイドは共通ヘッダーから開け、使用す�
     await access(new URL(`../${match[1]}`, import.meta.url));
   }
   assert.equal([...htmlFile.matchAll(/src="\.\/images\/other\//g)].length, 4);
+});
+
+test("停留所の写真説明は写真固有の説明と確認案内を使い、未登録の写真にも確認案内を表示する", () => {
+  for (const language of ["ja", "en"]) {
+    const guidance = getTranslation(language, "stopPhotoDescription");
+    const specific = getTranslation(language, "stopDescription_0131_05");
+    assert.equal(getStopPhotoDescription(language, "0131-05"), `${specific} ${guidance}`);
+    assert.equal(getStopPhotoDescription(language, "0131-02"), guidance);
+  }
+  assert.throws(() => getStopPhotoDescription("invalid", "0131-02"));
 });
 
 test("目的地検索は目的地・降車停留所だけを照合し、乗車停留所は含めない", () => {

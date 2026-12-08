@@ -11,7 +11,7 @@ import {
   matchesBoardingStopQuery,
   matchesDestinationQuery
 } from "./busService.js";
-import { getTranslation } from "./translations.js";
+import { getStopPhotoDescription, getTranslation } from "./translations.js";
 
 // HTMLに定義した要素を取得し、画面更新とユーザー操作で共有します。
 const page = document.querySelector(".page");
@@ -465,50 +465,51 @@ function populateBoardingStops(selectedStopId = "") {
     const locationToggle = document.createElement("button");
     locationToggle.type = "button";
     locationToggle.className = "stop-location-toggle";
-    locationToggle.textContent = "⤢";
-    locationToggle.setAttribute("aria-label", 
+    const zoomIcon = document.createElement("span");
+    zoomIcon.className = "stop-zoom-icon";
+    zoomIcon.setAttribute("aria-hidden", "true");
+    zoomIcon.textContent = "+";
+    locationToggle.append(zoomIcon);
+    locationToggle.setAttribute("aria-label",
       text("stopLocationToggleLabel", { stopName: stop.nameJa })
     );
     locationToggle.addEventListener("click", () => {
-      // Create and show image modal
       const modal = document.createElement("dialog");
       modal.className = "stop-image-modal";
-      
+      modal.setAttribute("aria-labelledby", "stop-image-modal-title");
+
       const modalContent = document.createElement("div");
       modalContent.className = "stop-image-modal-content";
-      
+      const heading = document.createElement("div");
+      heading.className = "stop-image-modal-heading";
+      const title = document.createElement("h2");
+      title.id = "stop-image-modal-title";
+      title.textContent = currentLanguage === "en"
+        ? `${getRomanizedStopName(stop)} (${stop.nameJa})`
+        : stop.nameJa;
       const closeButton = document.createElement("button");
       closeButton.type = "button";
       closeButton.className = "stop-image-modal-close";
       closeButton.textContent = "×";
-      closeButton.setAttribute("aria-label", "Close");
+      closeButton.setAttribute("aria-label", text("stopPhotoClose"));
       closeButton.addEventListener("click", () => modal.close());
-      
+      heading.append(title, closeButton);
+
       const img = document.createElement("img");
       img.src = `./images/stops/${stopImageById[stop.stopId]}`;
-      img.alt = `${stop.nameJa}`;
-      
-      modalContent.append(closeButton, img);
-      
-      const descriptionKey = `stopDescription_${stop.stopId.replace(/-/g, "_")}`;
-      try {
-        const description = text(descriptionKey);
-        const descriptionElement = document.createElement("p");
-        descriptionElement.className = "stop-image-description";
-        descriptionElement.textContent = description;
-        modalContent.append(descriptionElement);
-      } catch (e) {
-        // 説明がない場合はスキップ
-      }
-      
+      img.alt = stop.nameJa;
+      const descriptionElement = document.createElement("p");
+      descriptionElement.className = "stop-image-description";
+      descriptionElement.textContent = getStopPhotoDescription(currentLanguage, stop.stopId);
+      modalContent.append(heading, img, descriptionElement);
+
       modal.append(modalContent);
       document.body.append(modal);
-      modal.showModal();
-      
       modal.addEventListener("close", () => modal.remove());
       modal.addEventListener("click", (e) => {
         if (e.target === modal) modal.close();
       });
+      modal.showModal();
     });
     locationHint.append(locationToggle);
 

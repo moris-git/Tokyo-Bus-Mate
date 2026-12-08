@@ -63,7 +63,9 @@ const messages = {
     geolocationTimedOut: "現在地の取得がタイムアウトしました。もう一度お試しください。",
     stopDistanceMeters: "現在地から約{distance}m",
     stopDistanceKilometers: "現在地から約{distance}km",
-    stopLocationToggleLabel: "{stopName}の位置情報",
+    stopLocationToggleLabel: "{stopName}の写真を拡大",
+    stopPhotoClose: "写真を閉じる",
+    stopPhotoDescription: "写真を参考に、停留所名とバスの行き先を現地で確認してください。",
     stopLocationConnections: "GTFS記載の乗り換え案内：{description}",
     stopLocationUnlisted: "近くの駅情報はGTFSに記載されていません。正確な位置は公式案内でご確認ください。",
     stopLocationOfficialLink: "東京都交通局の公式停留所案内を見る",
@@ -136,15 +138,15 @@ const messages = {
     invalidStopOrder: "降車停留所が乗車停留所より後にありません。経路データを確認してください。",
     tripHeadsignMissing: "この乗降区間に対応する行き先表示がGTFSにありません。",
     unexpectedError: "予期しないエラーが発生しました。",
-    stopDescription_2000_10: "上野松坂屋前 — 8番のりば。上野方面のGTFS上の停車位置は6番。",
-    stopDescription_0133_09: "上野公園山下 — 京成上野駅正面口の前。右側に並ぶ様子を確認。",
-    stopDescription_0131_05: "上野駅前 — 現地メモ：①〜③のうち中央の②。高架下にある",
-    stopDescription_0601_01: "下谷神社前 — 屋根付き。道路向かいの赤い鳥居が目印になりそう。",
-    stopDescription_1268_02: "東上野六丁目 — 屋根付き。",
-    stopDescription_0396_02: "菊屋橋 — 柱型の停留所。",
-    stopDescription_0035_10: "浅草寿町 — ドトールの前。",
-    stopDescription_0038_03: "浅草一丁目 — 赤い柱・公衆電話が目印。写真には3番のりばが写る",
-    stopDescription_0032_04: "浅草雷門 — 商店街の屋根と道路向かいの店舗が目印。"
+    stopDescription_2000_10: "写真には、屋根のある8番のりばが写っています。",
+    stopDescription_0133_09: "写真には、6番の停留所標識が写っています。",
+    stopDescription_0131_05: "写真には、高架下にある2番のりばが写っています。",
+    stopDescription_0601_01: "写真には、屋根付きの停留所と道路向かいの赤い鳥居が写っています。",
+    stopDescription_1268_02: "写真には、屋根とベンチのある停留所が写っています。",
+    stopDescription_0396_02: "写真には、緑色の柱型の停留所標識が写っています。",
+    stopDescription_0035_10: "写真には、屋根のある停留所と近くのドトールが写っています。",
+    stopDescription_0038_03: "写真には、3番の停留所標識と公衆電話が写っています。",
+    stopDescription_0032_04: "写真には、赤い柱のそばに停留所標識が写っています。"
   },
   en: {
     pageTitle: "Tokyo Bus Mate - Bus Guide",
@@ -209,7 +211,9 @@ const messages = {
     geolocationTimedOut: "Location request timed out. Please try again.",
     stopDistanceMeters: "About {distance} m away",
     stopDistanceKilometers: "About {distance} km away",
-    stopLocationToggleLabel: "Location information for {stopName}",
+    stopLocationToggleLabel: "Enlarge photo of {stopName}",
+    stopPhotoClose: "Close photo",
+    stopPhotoDescription: "Use the photo as a reference, then check the stop name and bus destination at the stop.",
     stopLocationConnections: "Transfer information listed in the GTFS feed (Japanese): {description}",
     stopLocationUnlisted: "The GTFS feed does not list nearby stations. Check the official stop guide for the exact location.",
     stopLocationOfficialLink: "Open the official Toei Bus stop guide",
@@ -282,17 +286,25 @@ const messages = {
     invalidStopOrder: "The alighting stop does not come after the boarding stop. Check the route data.",
     tripHeadsignMissing: "No destination display is available in GTFS for this part of the route.",
     unexpectedError: "An unexpected error occurred.",
-    stopDescription_2000_10: "Ueno Matsuzakaya Mae — Stop #8. The GTFS stop position for the Ueno direction is #6.",
-    stopDescription_0133_09: "Ueno Park Yamashita — In front of Keisei Ueno Station main entrance. Check the view on the right side.",
-    stopDescription_0131_05: "Ueno Station Mae — Field note: Stop #2 (center) of the three stops ①②③. Located under the overpass.",
-    stopDescription_0601_01: "Shitaya Shrine Mae — Covered shelter. The red torii gate across the street is a good landmark.",
-    stopDescription_1268_02: "Higashi-Ueno 6-chome — Covered shelter.",
-    stopDescription_0396_02: "Kikuya Bridge — Pillar-type shelter.",
-    stopDescription_0035_10: "Asakusa Kotobukicho — In front of Doutor.",
-    stopDescription_0038_03: "Asakusa 1-chome — Red pillar and public phone booth are landmarks. Photo shows stop #3.",
-    stopDescription_0032_04: "Asakusa Kaminarimon — Shopping arcade roof and store across the street are landmarks."
+    stopDescription_2000_10: "The photo shows the covered stop numbered 8.",
+    stopDescription_0133_09: "The photo shows the stop sign numbered 6.",
+    stopDescription_0131_05: "The photo shows stop number 2 under the elevated roadway.",
+    stopDescription_0601_01: "The photo shows a covered stop and a red torii gate across the road.",
+    stopDescription_1268_02: "The photo shows a covered stop with a bench.",
+    stopDescription_0396_02: "The photo shows a green, pillar-shaped bus stop sign.",
+    stopDescription_0035_10: "The photo shows a covered stop near a Doutor coffee shop.",
+    stopDescription_0038_03: "The photo shows stop number 3 and a public phone booth.",
+    stopDescription_0032_04: "The photo shows a bus stop sign beside a red pillar."
   }
 };
+
+export function getStopPhotoDescription(language, stopId) {
+  const key = `stopDescription_${stopId.replace(/-/g, "_")}`;
+  const guidance = getTranslation(language, "stopPhotoDescription");
+  return Object.hasOwn(messages[language], key)
+    ? `${getTranslation(language, key)} ${guidance}`
+    : guidance;
+}
 
 /**
  * 選択中の言語に対応する文言を返し、必要な値をテンプレートへ埋め込みます。
