@@ -12,6 +12,7 @@ import {
   matchesDestinationQuery
 } from "./busService.js";
 import { getStopPhotoDescription, getTranslation } from "./translations.js";
+import { getStopNavigation } from "./stopNavigation.js";
 
 // HTMLに定義した要素を取得し、画面更新とユーザー操作で共有します。
 const page = document.querySelector(".page");
@@ -49,8 +50,8 @@ const speakAlightingSoundwave = document.querySelector("#speak-alighting-soundwa
 const speechStatus = document.querySelector("#speech-status");
 const rideGuideDialog = document.querySelector("#ride-guide-dialog");
 const rideGuideCloseButton = document.querySelector("#ride-guide-close");
-const screenNames = ["welcome", "home", "boarding", "check", "aboard", "complete"];
-const stepByScreen = { home: 1, boarding: 2, check: 3, aboard: 4, complete: 5 };
+const screenNames = ["welcome", "home", "boarding", "stop-directions", "check", "aboard", "complete"];
+const stepByScreen = { home: 1, boarding: 2, "stop-directions": 3, check: 4, aboard: 5, complete: 6 };
 const destinationArt = {
   "ueno-zoo": "🐼",
   "ueno-station": "🚉",
@@ -62,10 +63,9 @@ const stopImageById = {
   "0032-04": "09_asakusa-raimon/A_horizontal_01.jpg",
   "0038-03": "08_asakusa-1/A_horizontal_02.jpg",
   "0035-10": "07_asakusa-kotobukicho/A_horizontal_01.jpg",
-  "0396-02": "06_kuramae/A_horizontal_01.jpg",
+  "0396-02": "06_kikuyabashi/A_horizontal_01.jpg",
   "1268-02": "05_higashi-ueno-6/A_horizontal_01.jpg",
   "0601-01": "04_shitaya-jinja/A_horizontal_01.jpg",
-  "0131-05": "03_ueno-station/A_horizontal_01.jpg",
   "0133-09": "02_ueno-koen-yamashita/A_vertical_01.jpg",
   "2000-10": "01_ueno-matsuzakaya/A_horizontal_01.jpg",
   "2000-07": "01_ueno-matsuzakaya/B_vertical_01.jpg",
@@ -73,14 +73,21 @@ const stopImageById = {
   "0131-02": "03_ueno-station/B_vertical_01.jpg",
   "0601-02": "04_shitaya-jinja/B_vertical_01.jpg",
   "1268-01": "05_higashi-ueno-6/B_vertical_01.jpg",
-  "0396-01": "06_kuramae/B_vertical_01.jpg",
+  "0396-01": "06_kikuyabashi/B_vertical_01.jpg",
   "0035-06": "07_asakusa-kotobukicho/A_horizontal_02.jpg",
   "0038-02": "08_asakusa-1/B_vertical_01.jpg",
   "0032-01": "09_asakusa-raimon/A_horizontal_02.jpg"
 };
-const stopImageIds = new Set(Object.keys(stopImageById));
+// 0131-05は写真の対応を確認中ですが、停留所の選択肢からは除外しません。
+const stopImageIds = new Set([...Object.keys(stopImageById), "0131-05"]);
+// 写真と選択した乗り場の対応を確認するまで注意を表示します。
+const unverifiedPhotoStopIds = new Set([
+  "0601-01", "0601-02", "1268-01", "1268-02", "0396-02", "0035-10", "0038-03",
+  "0032-04", "0133-09"
+]);
 const actionLabels = {
   boarding: "confirmBoardingStop",
+  "stop-directions": "stopDirectionsContinue",
   check: "foundMyBus",
   aboard: "gotIt",
   complete: "returnHome"
@@ -429,14 +436,16 @@ function populateBoardingStops(selectedStopId = "") {
       updateActionState();
     });
 
-    const thumbnail = document.createElement("img");
-    thumbnail.className = "stop-thumbnail";
-    thumbnail.src = `./images/stops/${stopImageById[stop.stopId]}`;
-    thumbnail.alt = "";
-    thumbnail.loading = "lazy";
-    thumbnail.decoding = "async";
-    thumbnail.setAttribute("aria-hidden", "true");
-    option.append(thumbnail);
+    if (stopImageById[stop.stopId]) {
+      const thumbnail = document.createElement("img");
+      thumbnail.className = "stop-thumbnail";
+      thumbnail.src = `./images/stops/${stopImageById[stop.stopId]}`;
+      thumbnail.alt = "";
+      thumbnail.loading = "lazy";
+      thumbnail.decoding = "async";
+      thumbnail.setAttribute("aria-hidden", "true");
+      option.append(thumbnail);
+    }
     const copy = document.createElement("span");
     copy.className = "stop-copy";
     if (isNearestStop) {
@@ -448,6 +457,17 @@ function populateBoardingStops(selectedStopId = "") {
     const romanizedName = document.createElement("strong");
     romanizedName.textContent = `${stop.nameJa} (${getRomanizedStopName(stop)})`;
     copy.append(romanizedName);
+    if (!stopImageById[stop.stopId]) {
+      const photoStatus = document.createElement("small");
+      photoStatus.className = "stop-photo-status";
+      photoStatus.textContent = text("photoComingSoon");
+      copy.append(photoStatus);
+    } else if (unverifiedPhotoStopIds.has(stop.stopId)) {
+      const photoStatus = document.createElement("small");
+      photoStatus.className = "stop-photo-status";
+      photoStatus.textContent = text("stopPhotoUnverifiedShort");
+      copy.append(photoStatus);
+    }
     if (isNearestStop && currentLocation) {
       const distance = getDistanceToStop(currentLocation, stop);
       if (distance !== null) {
@@ -462,6 +482,7 @@ function populateBoardingStops(selectedStopId = "") {
 
     const locationHint = document.createElement("div");
     locationHint.className = "stop-location-hint";
+    locationHint.hidden = !stopImageById[stop.stopId];
     const locationToggle = document.createElement("button");
     locationToggle.type = "button";
     locationToggle.className = "stop-location-toggle";
@@ -500,7 +521,10 @@ function populateBoardingStops(selectedStopId = "") {
       img.alt = stop.nameJa;
       const descriptionElement = document.createElement("p");
       descriptionElement.className = "stop-image-description";
-      descriptionElement.textContent = getStopPhotoDescription(currentLanguage, stop.stopId);
+      descriptionElement.textContent = [
+        unverifiedPhotoStopIds.has(stop.stopId) ? text("stopPhotoUnverified") : "",
+        getStopPhotoDescription(currentLanguage, stop.stopId)
+      ].filter(Boolean).join(" ");
       modalContent.append(heading, img, descriptionElement);
 
       modal.append(modalContent);
@@ -587,6 +611,9 @@ function renderGuide() {
     boardingStop,
     alightingStop
   } = currentGuide;
+  if (currentScreen === "stop-directions") {
+    renderStopDirections(boardingStop);
+  }
   // 停留所を切り替えたとき、前の停留所名に関する再生結果を残さないようにします。
   speechStatus.textContent = supportsSpeechSynthesis()
     ? ""
@@ -668,6 +695,48 @@ function renderGuide() {
   summaryArt.textContent =
     destinationArt[destination.id] ?? "📍";
   renderRouteStops();
+}
+
+// 登録済みの乗り場だけ、写真とGoogleマップの固定地図・徒歩ルートを表示します。
+function renderStopDirections(stop) {
+  const navigation = getStopNavigation(stop.stopId);
+  const available = document.querySelector("#stop-directions-available");
+  const unavailable = document.querySelector("#stop-directions-unavailable");
+  const map = document.querySelector("#stop-directions-map");
+  const mapUnavailable = document.querySelector("#stop-directions-map-unavailable");
+  const photo = document.querySelector("#stop-directions-photo");
+  const photoUnavailable = document.querySelector("#stop-directions-photo-unavailable");
+  const photoWarning = document.querySelector("#stop-directions-photo-warning");
+  const link = document.querySelector("#stop-directions-link");
+  document.querySelector("#stop-directions-name").textContent =
+    currentLanguage === "en" ? `${getRomanizedStopName(stop)} (${stop.nameJa})` : stop.nameJa;
+  available.hidden = !navigation;
+  unavailable.hidden = Boolean(navigation);
+  if (!navigation) {
+    map.removeAttribute("src");
+    photo.removeAttribute("src");
+    link.removeAttribute("href");
+    return;
+  }
+  const photoPath = stopImageById[stop.stopId];
+  photo.hidden = !photoPath;
+  photoUnavailable.hidden = Boolean(photoPath);
+  if (photoPath) {
+    photo.src = `./images/stops/${photoPath}`;
+  } else {
+    photo.removeAttribute("src");
+  }
+  photo.alt = text("stopDirectionsPhotoAlt", { stopName: stop.nameJa });
+  photoWarning.hidden = !photoPath || !unverifiedPhotoStopIds.has(stop.stopId);
+  map.title = text("stopDirectionsMapTitle", { stopName: stop.nameJa });
+  map.hidden = !navigation.embedUrl;
+  mapUnavailable.hidden = Boolean(navigation.embedUrl);
+  if (!navigation.embedUrl) {
+    map.removeAttribute("src");
+  } else if (map.getAttribute("src") !== navigation.embedUrl) {
+    map.src = navigation.embedUrl;
+  }
+  link.href = navigation.directionsUrl;
 }
 
 // 乗車停留所から降車停留所までの経路を、停車順に一覧表示します。
@@ -779,7 +848,7 @@ function renderCurrentScreen() {
 
   if (!isWelcomeScreen) {
     const step = stepByScreen[currentScreen];
-    document.querySelector("#step-count").textContent = `${step}/5`;
+    document.querySelector("#step-count").textContent = `${step}/6`;
     document.querySelectorAll("[data-progress-bar]").forEach((bar) => {
       bar.classList.toggle("is-complete", Number(bar.dataset.progressBar) <= step);
     });
@@ -840,6 +909,9 @@ function setScreen(screenName, moveFocus = true) {
     nearbyStopsRequestId += 1;
     nearbyStopsButton.disabled = false;
   }
+  if (currentScreen === "stop-directions" && screenName !== "stop-directions") {
+    document.querySelector("#stop-directions-map").removeAttribute("src");
+  }
   if (screenName === "home") {
     resetNearbyStops();
   }
@@ -887,20 +959,17 @@ function openBoardingScreen() {
   }
 }
 
-// 選択済みの目的地と停留所を検証し、バス確認画面を開きます。
-function openBusCheck() {
+// 乗降順を検証してから、乗り場までの案内へ進みます。
+function openStopDirections() {
   try {
     currentGuide = getBusGuide(busData, currentDestinationId, currentBoardingStopId);
-    estimatedArrivalTime = getEstimatedArrivalTime(
-      currentGuide.estimatedRideMinutes,
-      new Date()
-    );
+    estimatedArrivalTime = null;
     selectedNextBus = null;
     nextBusSearchAttempted = false;
     previousArrivalStates = [];
     currentError = null;
     renderStatusMessage();
-    setScreen("check");
+    setScreen("stop-directions");
   } catch (error) {
     currentGuide = null;
     selectedNextBus = null;
@@ -913,6 +982,14 @@ function openBusCheck() {
   }
 }
 
+// バスを確認する時点の時刻で到着目安を計算し、選択済みの時刻表便は維持します。
+function openBusCheck() {
+  if (!nextBusSearchAttempted) {
+    estimatedArrivalTime = getEstimatedArrivalTime(currentGuide.estimatedRideMinutes, new Date());
+  }
+  setScreen("check");
+}
+
 // 現在の案内ステップに応じて、前の画面へ戻ります。
 function goBack() {
   // 目的地選択画面のヘッダー操作は、最初の説明ホームへ戻します。
@@ -923,7 +1000,8 @@ function goBack() {
 
   const previousScreen = {
     boarding: "home",
-    check: "boarding",
+    "stop-directions": "boarding",
+    check: "stop-directions",
     aboard: "check",
     complete: "aboard"
   }[currentScreen];
@@ -1016,6 +1094,8 @@ nearbyStopsButton.addEventListener("click", () => {
 });
 flowActionButton.addEventListener("click", () => {
   if (currentScreen === "boarding") {
+    openStopDirections();
+  } else if (currentScreen === "stop-directions") {
     openBusCheck();
   } else if (currentScreen === "check") {
     setScreen("aboard");
