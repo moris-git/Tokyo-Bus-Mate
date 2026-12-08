@@ -40,12 +40,10 @@ const homeActionButton = document.querySelector("#home-action-button");
 const flowActionButton = document.querySelector("#flow-action-button");
 const flowActionLabel = document.querySelector("#flow-action-label");
 const nextBusButtons = [
-  document.querySelector("#next-bus-button"),
-  document.querySelector("#aboard-next-bus-button")
+  document.querySelector("#next-bus-button")
 ];
 const previousBusButtons = [
-  document.querySelector("#previous-bus-button"),
-  document.querySelector("#aboard-previous-bus-button")
+  document.querySelector("#previous-bus-button")
 ];
 const speakAlightingSoundwave = document.querySelector("#speak-alighting-soundwave");
 const speechStatus = document.querySelector("#speech-status");

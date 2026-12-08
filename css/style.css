@@ -1193,6 +1193,9 @@ button {
   letter-spacing: 0.12em;
   line-height: 1.35;
   text-align: center;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
   -webkit-text-stroke: 0.45px #101820;
   text-shadow:
     -1px -1px 0 #101820,
@@ -1455,6 +1458,9 @@ button {
   font-size: clamp(1.8rem, 6vw, 2.2rem);
   font-weight: 800;
   line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .alighting-secondary-name {
