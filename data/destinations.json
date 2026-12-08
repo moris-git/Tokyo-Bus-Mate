@@ -125,7 +125,7 @@
       "routeId": "070",
       "alightingStopId": "0396-02",
       "boardingStopIds": [],
-      "image": "images/stops/06_kuramae/A_horizontal_01.jpg"
+      "image": "images/stops/06_kikuyabashi/A_horizontal_01.jpg"
     },
     {
       "id": "stop-1268-02",
@@ -205,7 +205,7 @@
       "routeId": "070",
       "alightingStopId": "0396-01",
       "boardingStopIds": [],
-      "image": "images/stops/06_kuramae/B_vertical_01.jpg"
+      "image": "images/stops/06_kikuyabashi/B_vertical_01.jpg"
     },
     {
       "id": "stop-0035-06",

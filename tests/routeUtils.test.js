@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { access, readFile } from "node:fs/promises";
+import { runInNewContext } from "node:vm";
 import { isAlightingStopAfter } from "../js/routeUtils.js";
 import {
   getBoardingStopOptions,
@@ -13,7 +14,8 @@ import {
   matchesBoardingStopQuery,
   matchesDestinationQuery
 } from "../js/busService.js";
-import { getTranslation } from "../js/translations.js";
+import { getStopPhotoDescription, getTranslation } from "../js/translations.js";
+import { getStopNavigation } from "../js/stopNavigation.js";
 
 // 実際に画面が利用する加工済みデータを読み込み、データ更新時の不整合もテストします。
 const [destinationsFile, routesFile, schedulesFile, htmlFile] = await Promise.all([
@@ -484,6 +486,16 @@ test("バスの乗り方ガイドは共通ヘッダーから開け、使用す�
   assert.equal([...htmlFile.matchAll(/src="\.\/images\/other\//g)].length, 4);
 });
 
+test("停留所の写真説明は写真固有の説明と確認案内を使い、未登録の写真にも確認案内を表示する", () => {
+  for (const language of ["ja", "en"]) {
+    const guidance = getTranslation(language, "stopPhotoDescription");
+    const specific = getTranslation(language, "stopDescription_0131_05");
+    assert.equal(getStopPhotoDescription(language, "0131-05"), `${specific} ${guidance}`);
+    assert.equal(getStopPhotoDescription(language, "0131-02"), guidance);
+  }
+  assert.throws(() => getStopPhotoDescription("invalid", "0131-02"));
+});
+
 test("目的地検索は目的地・降車停留所だけを照合し、乗車停留所は含めない", () => {
   const matches = (destinationId, query) => {
     const destination = generatedData.destinations.find((item) => item.id === destinationId);
@@ -584,8 +596,279 @@ test("HTMLで使うすべての翻訳キーが日本語と英語に登録され�
   }
 });
 
-test("説明用ホームと5段階の案内画面はHTMLに定義する", () => {
-  for (const screenName of ["welcome", "home", "boarding", "check", "aboard", "complete"]) {
+test("確認済みの乗り場だけ固定地図と徒歩ルートを表示する", () => {
+  const navigation = getStopNavigation("0131-02");
+  assert.ok(navigation);
+  const embed = new URL(navigation.embedUrl);
+  assert.equal(embed.origin, "https://www.google.com");
+  assert.equal(embed.pathname, "/maps/embed");
+  assert.ok(embed.searchParams.get("pb"));
+  const directions = new URL(navigation.directionsUrl);
+  assert.equal(directions.origin, "https://www.google.com");
+  assert.equal(directions.pathname, "/maps/dir/");
+  assert.equal(directions.searchParams.get("api"), "1");
+  assert.equal(directions.searchParams.get("travelmode"), "walking");
+  assert.equal(directions.searchParams.get("destination"), "35.711829,139.776905");
+  assert.equal(directions.searchParams.has("origin"), false);
+  assert.equal(getStopNavigation("unknown"), null);
+  assert.ok(generatedData.routes.some((route) =>
+    route.destinations.some((destination) =>
+      destination.boardingStops.some((stop) =>
+        stop.stopId === "0131-02"
+        && stop.latitude === 35.711829
+        && stop.longitude === 139.776905
+      )
+    )
+  ));
+});
+
+test("上野駅前⑤の地図と徒歩ルートを対応する乗り場に表示する", () => {
+  const navigation = getStopNavigation("0131-05");
+  assert.ok(navigation);
+  const embed = new URL(navigation.embedUrl);
+  assert.equal(embed.origin, "https://www.google.com");
+  assert.equal(embed.pathname, "/maps/embed");
+  assert.ok(embed.searchParams.get("pb").includes("0x60188e9ee1a4335d:0xdef79296d3afa637"));
+  const directions = new URL(navigation.directionsUrl);
+  assert.equal(directions.searchParams.get("travelmode"), "walking");
+  assert.equal(directions.searchParams.has("origin"), false);
+  const stop = getBusGuide(generatedData, "ueno-zoo", "0131-05").boardingStop;
+  assert.equal(stop.nameJa, "上野駅前");
+  assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+});
+
+test("上野松坂屋前の平井駅前方面に地図と徒歩ルートを登録する", () => {
+  const navigation = getStopNavigation("2000-07");
+  assert.ok(navigation);
+  const embed = new URL(navigation.embedUrl);
+  assert.equal(embed.origin, "https://www.google.com");
+  assert.equal(embed.pathname, "/maps/embed");
+  assert.ok(embed.searchParams.get("pb").includes("0x60188c2001f06955:0x25f3b3855cd1af2e"));
+  const directions = new URL(navigation.directionsUrl);
+  assert.equal(directions.searchParams.get("destination"), "35.706982,139.772549");
+  assert.equal(directions.searchParams.get("travelmode"), "walking");
+  assert.equal(directions.searchParams.has("origin"), false);
+  assert.equal(getStopNavigation("2000-10"), null);
+  const stop = getBusGuide(generatedData, "kaminarimon", "2000-07").boardingStop;
+  assert.equal(stop.nameJa, "上野松坂屋前");
+  assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+});
+
+test("上野公園山下⑥の地図と徒歩ルートを対応する乗り場に表示する", () => {
+  const navigation = getStopNavigation("0133-08");
+  assert.ok(navigation);
+  const embed = new URL(navigation.embedUrl);
+  assert.equal(embed.origin, "https://www.google.com");
+  assert.equal(embed.pathname, "/maps/embed");
+  assert.ok(embed.searchParams.get("pb").includes("0x60188e9e6cd2d017:0x81afeec452f40a9"));
+  const directions = new URL(navigation.directionsUrl);
+  assert.equal(directions.searchParams.get("travelmode"), "walking");
+  assert.equal(directions.searchParams.has("origin"), false);
+  const stop = getBusGuide(generatedData, "stop-0131-02", "0133-08").boardingStop;
+  assert.equal(stop.nameJa, "上野公園山下");
+  assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+});
+
+test("上野公園山下⑧の地図と徒歩ルートを対応する乗り場に表示する", () => {
+  const navigation = getStopNavigation("0133-09");
+  assert.ok(navigation);
+  const embed = new URL(navigation.embedUrl);
+  assert.equal(embed.origin, "https://www.google.com");
+  assert.equal(embed.pathname, "/maps/embed");
+  assert.ok(embed.searchParams.get("pb").includes("0x60188e9e6a86ac6f:0x19e58e381264942d"));
+  const directions = new URL(navigation.directionsUrl);
+  assert.equal(directions.searchParams.get("travelmode"), "walking");
+  assert.equal(directions.searchParams.has("origin"), false);
+  const stop = getBusGuide(generatedData, "stop-2000-10", "0133-09").boardingStop;
+  assert.equal(stop.nameJa, "上野公園山下");
+  assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+});
+
+test("下谷神社前の平井駅前方面に地図と徒歩ルートを登録する", () => {
+  const navigation = getStopNavigation("0601-02");
+  assert.ok(navigation);
+  const embed = new URL(navigation.embedUrl);
+  assert.equal(embed.origin, "https://www.google.com");
+  assert.equal(embed.pathname, "/maps/embed");
+  assert.ok(embed.searchParams.get("pb").includes("0x60188e985c8d2bf7:0xf42cd268f615afcd"));
+  const directions = new URL(navigation.directionsUrl);
+  assert.equal(directions.searchParams.get("travelmode"), "walking");
+  assert.equal(directions.searchParams.has("origin"), false);
+  const stop = getBusGuide(generatedData, "kaminarimon", "0601-02").boardingStop;
+  assert.equal(stop.nameJa, "下谷神社前");
+  assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+});
+
+test("下谷神社前の上野松坂屋前方面に別の地図と徒歩ルートを登録する", () => {
+  const navigation = getStopNavigation("0601-01");
+  assert.ok(navigation);
+  const embed = new URL(navigation.embedUrl);
+  assert.equal(embed.origin, "https://www.google.com");
+  assert.equal(embed.pathname, "/maps/embed");
+  assert.ok(embed.searchParams.get("pb").includes("0x60188e985d950967:0x73a2691af22418a1"));
+  const directions = new URL(navigation.directionsUrl);
+  assert.equal(directions.searchParams.get("travelmode"), "walking");
+  assert.equal(directions.searchParams.has("origin"), false);
+  const stop = getBusGuide(generatedData, "ueno-zoo", "0601-01").boardingStop;
+  assert.equal(stop.nameJa, "下谷神社前");
+  assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+  assert.notEqual(directions.searchParams.get("destination"),
+    new URL(getStopNavigation("0601-02").directionsUrl).searchParams.get("destination"));
+});
+
+test("東上野六丁目の両方面にそれぞれの地図と徒歩ルートを登録する", () => {
+  for (const [stopId, destinationId, placeId] of [
+    ["1268-01", "kaminarimon", "0x60188ebd686921e3:0xb20ae71791947d67"],
+    ["1268-02", "ueno-zoo", "0x60188ebd56a59147:0x5e2756914d1ec70d"]
+  ]) {
+    const navigation = getStopNavigation(stopId);
+    assert.ok(navigation);
+    const embed = new URL(navigation.embedUrl);
+    assert.equal(embed.origin, "https://www.google.com");
+    assert.equal(embed.pathname, "/maps/embed");
+    assert.ok(embed.searchParams.get("pb").includes(placeId));
+    const directions = new URL(navigation.directionsUrl);
+    assert.equal(directions.searchParams.get("travelmode"), "walking");
+    assert.equal(directions.searchParams.has("origin"), false);
+    const stop = getBusGuide(generatedData, destinationId, stopId).boardingStop;
+    assert.equal(stop.nameJa, "東上野六丁目");
+    assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+  }
+});
+
+test("菊屋橋の両方面にそれぞれの地図と徒歩ルートを登録する", () => {
+  for (const [stopId, destinationId, placeId] of [
+    ["0396-01", "kaminarimon", "0x60188ebc32c34e4d:0x4b534cbc279be852"],
+    ["0396-02", "ueno-zoo", "0x60188ebc31fb4667:0x891f14409034c906"]
+  ]) {
+    const navigation = getStopNavigation(stopId);
+    assert.ok(navigation);
+    const embed = new URL(navigation.embedUrl);
+    assert.equal(embed.origin, "https://www.google.com");
+    assert.equal(embed.pathname, "/maps/embed");
+    assert.ok(embed.searchParams.get("pb").includes(placeId));
+    const directions = new URL(navigation.directionsUrl);
+    assert.equal(directions.searchParams.get("travelmode"), "walking");
+    assert.equal(directions.searchParams.has("origin"), false);
+    const stop = getBusGuide(generatedData, destinationId, stopId).boardingStop;
+    assert.equal(stop.nameJa, "菊屋橋");
+    assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+  }
+});
+
+test("浅草寿町の両方面にそれぞれの地図と徒歩ルートを登録する", () => {
+  for (const [stopId, destinationId, placeId] of [
+    ["0035-06", "kaminarimon", "0x60188ebf31c46be5:0x82645c675eddf9b8"],
+    ["0035-10", "ueno-zoo", "0x60188ebed4436d47:0xc327e7b66906cc26"]
+  ]) {
+    const navigation = getStopNavigation(stopId);
+    assert.ok(navigation);
+    const embed = new URL(navigation.embedUrl);
+    assert.equal(embed.origin, "https://www.google.com");
+    assert.equal(embed.pathname, "/maps/embed");
+    assert.ok(embed.searchParams.get("pb").includes(placeId));
+    const directions = new URL(navigation.directionsUrl);
+    assert.equal(directions.searchParams.get("travelmode"), "walking");
+    assert.equal(directions.searchParams.has("origin"), false);
+    const stop = getBusGuide(generatedData, destinationId, stopId).boardingStop;
+    assert.equal(stop.nameJa, "浅草寿町");
+    assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+  }
+});
+
+test("浅草一丁目の両方面にそれぞれの地図と徒歩ルートを登録する", () => {
+  for (const [stopId, destinationId, placeId] of [
+    ["0038-02", "kaminarimon", "0x60188ebf429309b5:0x9e74042527e29407"],
+    ["0038-03", "ueno-zoo", "0x60188ebf153affaf:0x7df395ff722be580"]
+  ]) {
+    const navigation = getStopNavigation(stopId);
+    assert.ok(navigation);
+    const embed = new URL(navigation.embedUrl);
+    assert.equal(embed.origin, "https://www.google.com");
+    assert.equal(embed.pathname, "/maps/embed");
+    assert.ok(embed.searchParams.get("pb").includes(placeId));
+    const directions = new URL(navigation.directionsUrl);
+    assert.equal(directions.searchParams.get("travelmode"), "walking");
+    assert.equal(directions.searchParams.has("origin"), false);
+    const stop = getBusGuide(generatedData, destinationId, stopId).boardingStop;
+    assert.equal(stop.nameJa, "浅草一丁目");
+    assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+  }
+});
+
+test("浅草雷門⑤の地図と徒歩ルートを対応する乗り場に表示する", () => {
+  const navigation = getStopNavigation("0032-04");
+  assert.ok(navigation);
+  const embed = new URL(navigation.embedUrl);
+  assert.equal(embed.origin, "https://www.google.com");
+  assert.equal(embed.pathname, "/maps/embed");
+  assert.ok(embed.searchParams.get("pb").includes("0x60188ec725dc6865:0x4ce17343a7a05844"));
+  const directions = new URL(navigation.directionsUrl);
+  assert.equal(directions.searchParams.get("travelmode"), "walking");
+  assert.equal(directions.searchParams.has("origin"), false);
+  const stop = getBusGuide(generatedData, "ueno-zoo", "0032-04").boardingStop;
+  assert.equal(stop.nameJa, "浅草雷門");
+  assert.equal(`${stop.latitude},${stop.longitude}`, directions.searchParams.get("destination"));
+  assert.equal(getStopNavigation("0032-01"), null);
+});
+
+test("乗り場への案内は停留所選択とバス確認の間にあり、未登録時も続行できる", () => {
+  const boardingIndex = htmlFile.indexOf('id="screen-boarding"');
+  const directionsIndex = htmlFile.indexOf('id="screen-stop-directions"');
+  const checkIndex = htmlFile.indexOf('id="screen-check"');
+  assert.ok(boardingIndex < directionsIndex && directionsIndex < checkIndex);
+  assert.equal([...htmlFile.matchAll(/data-progress-bar="\d+"/g)].length, 6);
+  assert.match(htmlFile, /id="stop-directions-unavailable"[^>]*hidden/);
+  assert.match(htmlFile, /id="stop-directions-map"[^>]*title=/);
+  assert.match(htmlFile, /id="stop-directions-map-unavailable"[^>]*hidden/);
+  assert.match(htmlFile, /id="stop-directions-photo-unavailable"[^>]*hidden/);
+  assert.match(htmlFile, /id="stop-directions-link"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
+});
+
+test("写真がない乗り場でも地図と徒歩ルートを表示し、写真の表示状態を切り替える", async () => {
+  const source = await readFile(new URL("../js/main.js", import.meta.url), "utf8");
+  const functionSource = source.slice(
+    source.indexOf("function renderStopDirections(stop) {"),
+    source.indexOf("// 乗車停留所から降車停留所までの経路")
+  );
+  const elements = new Map();
+  const document = {
+    querySelector(selector) {
+      if (!elements.has(selector)) {
+        elements.set(selector, {
+          removeAttribute(name) { delete this[name]; },
+          getAttribute(name) { return this[name]; }
+        });
+      }
+      return elements.get(selector);
+    }
+  };
+  const render = runInNewContext(`${functionSource}\nrenderStopDirections`, {
+    document,
+    getStopNavigation,
+    stopImageById: { "0133-09": "photo.jpg" },
+    unverifiedPhotoStopIds: new Set(["0133-09"]),
+    currentLanguage: "ja",
+    text: (key) => key
+  });
+  render({ stopId: "0133-09", nameJa: "上野公園山下" });
+  assert.equal(elements.get("#stop-directions-photo").hidden, false);
+  assert.equal(elements.get("#stop-directions-photo-warning").hidden, false);
+  render({ stopId: "0131-05", nameJa: "上野駅前" });
+  assert.equal(elements.get("#stop-directions-available").hidden, false);
+  assert.equal(elements.get("#stop-directions-photo").hidden, true);
+  assert.equal(elements.get("#stop-directions-photo").src, undefined);
+  assert.equal(elements.get("#stop-directions-photo-unavailable").hidden, false);
+  assert.equal(elements.get("#stop-directions-photo-warning").hidden, true);
+  assert.equal(elements.get("#stop-directions-map").src, getStopNavigation("0131-05").embedUrl);
+  assert.equal(elements.get("#stop-directions-link").href, getStopNavigation("0131-05").directionsUrl);
+  render({ stopId: "0133-09", nameJa: "上野公園山下" });
+  assert.equal(elements.get("#stop-directions-photo").hidden, false);
+  assert.equal(elements.get("#stop-directions-photo-unavailable").hidden, true);
+});
+
+test("説明用ホームと6段階の案内画面はHTMLに定義する", () => {
+  for (const screenName of ["welcome", "home", "boarding", "stop-directions", "check", "aboard", "complete"]) {
     assert.ok(
       htmlFile.includes(`id="screen-${screenName}"`),
       `${screenName}画面のテンプレートが必要です`
