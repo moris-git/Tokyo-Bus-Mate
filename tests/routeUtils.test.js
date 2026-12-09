@@ -848,6 +848,8 @@ test("写真がない乗り場でも地図と徒歩ルートを表示し、写�
     getStopNavigation,
     stopImageById: { "0133-09": "photo.jpg" },
     unverifiedPhotoStopIds: new Set(["0133-09"]),
+    walkingRouteStatusKey: "",
+    activeWalkingRoute: null,
     currentLanguage: "ja",
     text: (key) => key
   });
