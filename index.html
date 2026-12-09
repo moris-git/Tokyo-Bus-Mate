@@ -29,7 +29,7 @@
           <img class="flow-brand" src="./images/brand/title-logo.png" alt="Tokyo Bus Mate">
           <div class="flow-header-tools">
             <button class="ride-guide-open" type="button" data-ride-guide-open aria-label="バスの乗り方ガイドを開く" data-i18n-aria-label="rideGuideOpen"><span aria-hidden="true">?</span><span data-i18n="rideGuideButton">バスの乗り方</span></button>
-            <span id="step-count" class="step-count">1/5</span>
+            <span id="step-count" class="step-count">1/6</span>
           </div>
           <div id="flow-progress" class="flow-progress" aria-label="案内の進み具合" data-i18n-aria-label="progressLabel">
             <span data-progress-bar="1"></span>
@@ -37,6 +37,7 @@
             <span data-progress-bar="3"></span>
             <span data-progress-bar="4"></span>
             <span data-progress-bar="5"></span>
+            <span data-progress-bar="6"></span>
           </div>
           <div class="flow-language-switch language-switch" role="group" aria-label="表示言語" data-i18n-aria-label="languageSelection">
             <button type="button" class="language-button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
@@ -87,12 +88,12 @@
           <div class="home-hero">
             <p class="route-pill"><span class="route-dot"></span><span data-i18n="supportedRoute">都営バスの対象路線</span><strong>上23</strong></p>
             <h1 id="home-heading" class="home-heading" tabindex="-1" data-i18n="homeHeading">Where would you like to go?</h1>
-            <p class="home-intro" data-i18n="homeIntroduction">行き先を選び、下の「乗車停留所を選ぶ」から進みます。</p>
+            <p class="home-intro" data-i18n="homeIntroduction">観光地か目的の停留所を選び、バスの案内へ進みます。</p>
             <div id="destination-search-box" class="search-control">
-              <label id="destination-search-label" class="search-label" for="destination-search" data-i18n="searchLabel">目的地を検索</label>
+              <label id="destination-search-label" class="search-label" for="destination-search" data-i18n="searchLabel">観光地・停留所を検索</label>
               <label class="search-box">
                 <span class="search-icon" aria-hidden="true"></span>
-                <input id="destination-search" type="search" autocomplete="off" placeholder="目的地名を入力" data-i18n-placeholder="searchPlaceholder">
+                <input id="destination-search" type="search" autocomplete="off" placeholder="目的地名または停留所名" data-i18n-placeholder="searchPlaceholder">
               </label>
             </div>
           </div>
@@ -106,8 +107,19 @@
               <span id="destination-count" class="place-count"></span>
             </div>
             <div id="destination-list" class="destination-list" aria-label="目的地一覧" data-i18n-aria-label="destinationListLabel"></div>
-            <p id="empty-destinations" class="empty-message" hidden data-i18n="noDestinations">一致する行き先がありません。</p>
           </div>
+          <section class="destination-section" aria-labelledby="home-stop-destination-heading">
+            <div class="section-title-row">
+              <div>
+                <p class="eyebrow" data-i18n="yourDestinationStop">降車する停留所</p>
+                <h2 id="home-stop-destination-heading" data-i18n="stopDestinationsHeading">停留所を行き先にする</h2>
+                <p class="section-intro" data-i18n="stopDestinationsIntro">写真から目的の停留所を選べます。反対方向の停留所は行先表示で区別できます。</p>
+              </div>
+              <span id="stop-destination-count" class="place-count"></span>
+            </div>
+            <div id="stop-destination-list" class="destination-list" aria-label="降車停留所の行き先一覧" data-i18n-aria-label="stopDestinationListLabel"></div>
+          </section>
+          <p id="empty-destinations" class="empty-message" hidden data-i18n="noDestinationMatches">一致する観光地・停留所がありません。</p>
           <p id="home-note" class="home-note field-help" data-i18n="homeNote">路線・停留所の情報を読み込んでいます。</p>
         </section>
 
@@ -123,13 +135,34 @@
             </div>
             <span class="destination-flag" aria-hidden="true">⚑</span>
           </div>
-          <p class="screen-intro" data-i18n="boardingScreenIntro">目的地まで行ける停留所を選び、下の「乗るバスを確認する」を押してください。</p>
+          <p class="screen-intro" data-i18n="boardingScreenIntro">目的地まで行ける停留所を選び、下の「乗り場への案内を見る」を押してください。</p>
           <button id="nearby-stops-button" class="secondary-button nearby-stops-button" type="button" data-i18n="findNearbyStops">現在地から最寄りの停留所を表示</button>
           <div id="nearest-stop-display" class="nearest-stop-display" hidden></div>
           <p id="nearby-stops-status" class="nearby-stops-status" role="status" aria-live="polite"></p>
           <div id="boarding-search-slot"></div>
           <div id="boarding-stop-list" class="boarding-stop-list" role="group" aria-label="乗車停留所一覧" data-i18n-aria-label="boardingStopListLabel"></div>
           <p id="empty-boarding-stops" class="empty-message" hidden data-i18n="noBoardingStops">一致する停留所がありません。</p>
+        </section>
+
+        <!-- 確認済みの乗り場だけ地図と徒歩ルートを表示し、未確認の場合も次へ進めます。 -->
+        <section id="screen-stop-directions" class="screen flow-screen stop-directions-screen" aria-labelledby="stop-directions-heading" hidden>
+          <p class="eyebrow" data-i18n="stopDirectionsEyebrow">乗車停留所への案内</p>
+          <h1 id="stop-directions-heading" class="screen-heading" tabindex="-1" data-i18n="stopDirectionsHeading">乗車停留所へ向かう</h1>
+          <p id="stop-directions-name" class="stop-directions-name"></p>
+          <div id="stop-directions-available" hidden>
+            <img id="stop-directions-photo" class="stop-directions-photo" alt="" hidden>
+            <p id="stop-directions-photo-unavailable" class="info-note" role="status" hidden data-i18n="photoComingSoon">写真準備中</p>
+            <p id="stop-directions-photo-warning" class="info-note" hidden data-i18n="stopPhotoUnverified">写真は選択した方向の乗り場と異なる可能性があります。現地の表示を確認してください。</p>
+            <p class="stop-directions-note" data-i18n="stopDirectionsCheck">地図の位置は目安です。写真がある場合は参考にし、停留所の表示で乗り場とバスの行き先を確認してください。</p>
+            <iframe id="stop-directions-map" class="stop-directions-map" title="乗車停留所の地図" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
+            <p id="stop-directions-map-unavailable" class="info-note" role="status" hidden data-i18n="stopDirectionsMapUnavailable">地図は準備中です。徒歩ルートはGoogleマップで確認できます。</p>
+            <p class="stop-directions-note" data-i18n="walkingRoutePrivacy">経路表示では、現在地と乗り場の位置をGoogleに送信します。位置情報の許可が必要です。</p>
+            <button id="walking-route-button" class="secondary-button" type="button" data-i18n="showWalkingRoute">現在地からの徒歩経路を表示</button>
+            <p id="walking-route-status" class="stop-directions-note" role="status" aria-live="polite"></p>
+            <p class="stop-directions-note" data-i18n="stopDirectionsPrivacy">地図を表示する場合はGoogleから読み込まれます。徒歩ルートを開くとGoogleマップに移動し、Google側で位置情報の許可を求められる場合があります。</p>
+            <a id="stop-directions-link" class="secondary-button stop-directions-link" target="_blank" rel="noopener noreferrer" data-i18n="stopDirectionsOpenMap">Googleマップで徒歩ルートを見る</a>
+          </div>
+          <p id="stop-directions-unavailable" class="info-note" role="status" hidden data-i18n="stopDirectionsUnavailable">この乗り場の地図は準備中です。停留所の表示を確認し、次の画面へ進んでください。</p>
         </section>
 
         <!-- GTFSで乗降順を確認した便の行き先表示を中心に示し、系統番号は補助情報として表示します。 -->
@@ -147,11 +180,6 @@
               </div>
             </div>
           </div>
-          <label class="match-confirmation">
-            <input id="bus-match-checkbox" type="checkbox">
-            <span class="checkmark" aria-hidden="true">✓</span>
-            <span><strong data-i18n="busMatchQuestion">行き先表示は一致していますか？</strong><small data-i18n="busMatchHelp">バス前面の行き先表示を確認してください。</small></span>
-          </label>
           <!-- 今すぐ乗車した場合のGTFS所要時間に基づく到着時刻目安です。 -->
           <div class="arrival-time">
             <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
@@ -185,10 +213,6 @@
             <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
             <strong id="aboard-arrival-time" aria-live="polite"></strong>
             <small id="aboard-arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
-            <div class="next-bus-controls">
-              <button id="aboard-previous-bus-button" class="secondary-button" type="button" data-i18n="previousBusButton" disabled>前の時刻に戻す</button>
-              <button id="aboard-next-bus-button" class="secondary-button" type="button" data-i18n="nextBusButton">次のバスを表示</button>
-            </div>
           </div>
           <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
         </section>
@@ -220,7 +244,7 @@
         </section>
       </main>
 
-      <!-- 現在の画面に応じた次の操作を、下部の共通ボタンから実行します。 -->
+      <!-- 現在の画面に応じた次の操作を、画面下部の共通ボタンから実行します。 -->
       <div id="screen-actions" class="screen-actions">
         <button id="welcome-action-button" class="primary-button" type="button" disabled>
           <span data-i18n="startJourney">案内をはじめる</span><span class="button-arrow" aria-hidden="true">→</span>
@@ -259,11 +283,11 @@
           <div><h3 data-i18n="rideGuideBoardTitle">前扉から乗車・先払い</h3><p data-i18n="rideGuideBoardText">上23系統は前扉から乗り、乗車時に運賃を支払います。ICカードは読み取り部にタッチし、現金は運賃箱に入れてください。必要に応じて車内の両替機をご利用ください。</p></div>
         </li>
         <li>
-          <img src="./images/other/10_バス車両・行先表示/onboard_destination_display_01.jpg" alt="" loading="lazy">
+          <img src="./images/other/11_車内設備/next_stop_display_01.jpg" alt="" loading="lazy">
           <div><h3 data-i18n="rideGuideDisplayTitle">車内表示とアナウンスを確認</h3><p data-i18n="rideGuideDisplayText">走行中は車内表示とアナウンスを確認し、アプリに表示された降車停留所と照らし合わせます。</p></div>
         </li>
         <li>
-          <img src="./images/other/11_車内設備/next_stop_display_01.jpg" alt="" loading="lazy">
+          <img src="./images/other/11_車内設備/button.jpg" alt="" loading="lazy">
           <div><h3 data-i18n="rideGuideAlightTitle">降車ボタンを押して降りる</h3><p data-i18n="rideGuideAlightText">降車停留所の案内があったら降車ボタンを押します。バスが停車してから、足元に注意して降りてください。</p></div>
         </li>
       </ol>

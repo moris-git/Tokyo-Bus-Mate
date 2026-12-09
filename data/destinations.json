@@ -94,6 +94,142 @@
         "0035-06",
         "0038-02"
       ]
+    },
+    {
+      "id": "stop-0032-04",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0032-04",
+      "boardingStopIds": [],
+      "image": "images/stops/09_asakusa-raimon/A_horizontal_01.jpg"
+    },
+    {
+      "id": "stop-0038-03",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0038-03",
+      "boardingStopIds": [],
+      "image": "images/stops/08_asakusa-1/A_horizontal_02.jpg"
+    },
+    {
+      "id": "stop-0035-10",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0035-10",
+      "boardingStopIds": [],
+      "image": "images/stops/07_asakusa-kotobukicho/A_horizontal_01.jpg"
+    },
+    {
+      "id": "stop-0396-02",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0396-02",
+      "boardingStopIds": [],
+      "image": "images/stops/06_kikuyabashi/A_horizontal_01.jpg"
+    },
+    {
+      "id": "stop-1268-02",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "1268-02",
+      "boardingStopIds": [],
+      "image": "images/stops/05_higashi-ueno-6/A_horizontal_01.jpg"
+    },
+    {
+      "id": "stop-0601-01",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0601-01",
+      "boardingStopIds": [],
+      "image": "images/stops/04_shitaya-jinja/A_horizontal_01.jpg"
+    },
+    {
+      "id": "stop-0131-05",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0131-05",
+      "boardingStopIds": [],
+      "image": "images/stops/03_ueno-station/A_horizontal_01.jpg"
+    },
+    {
+      "id": "stop-0133-09",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0133-09",
+      "boardingStopIds": [],
+      "image": "images/stops/02_ueno-koen-yamashita/A_vertical_01.jpg"
+    },
+    {
+      "id": "stop-2000-10",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "2000-10",
+      "boardingStopIds": [],
+      "image": "images/stops/01_ueno-matsuzakaya/A_horizontal_01.jpg"
+    },
+    {
+      "id": "stop-0133-08",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0133-08",
+      "boardingStopIds": [],
+      "image": "images/stops/02_ueno-koen-yamashita/B_vertical_01.jpg"
+    },
+    {
+      "id": "stop-0131-02",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0131-02",
+      "boardingStopIds": [],
+      "image": "images/stops/03_ueno-station/B_vertical_01.jpg"
+    },
+    {
+      "id": "stop-0601-02",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0601-02",
+      "boardingStopIds": [],
+      "image": "images/stops/04_shitaya-jinja/B_vertical_01.jpg"
+    },
+    {
+      "id": "stop-1268-01",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "1268-01",
+      "boardingStopIds": [],
+      "image": "images/stops/05_higashi-ueno-6/B_vertical_01.jpg"
+    },
+    {
+      "id": "stop-0396-01",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0396-01",
+      "boardingStopIds": [],
+      "image": "images/stops/06_kikuyabashi/B_vertical_01.jpg"
+    },
+    {
+      "id": "stop-0035-06",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0035-06",
+      "boardingStopIds": [],
+      "image": "images/stops/07_asakusa-kotobukicho/A_horizontal_02.jpg"
+    },
+    {
+      "id": "stop-0038-02",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0038-02",
+      "boardingStopIds": [],
+      "image": "images/stops/08_asakusa-1/B_vertical_01.jpg"
+    },
+    {
+      "id": "stop-0032-01",
+      "type": "stop",
+      "routeId": "070",
+      "alightingStopId": "0032-01",
+      "boardingStopIds": [],
+      "image": "images/stops/09_asakusa-raimon/A_horizontal_02.jpg"
     }
   ]
 }
