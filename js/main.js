@@ -711,6 +711,7 @@ function renderStopDirections(stop) {
   const photoUnavailable = document.querySelector("#stop-directions-photo-unavailable");
   const photoWarning = document.querySelector("#stop-directions-photo-warning");
   const link = document.querySelector("#stop-directions-link");
+  const walkingRouteButton = document.querySelector("#walking-route-button");
   document.querySelector("#walking-route-status").textContent =
     walkingRouteStatusKey ? text(walkingRouteStatusKey) : "";
   document.querySelector("#stop-directions-name").textContent =
@@ -723,6 +724,11 @@ function renderStopDirections(stop) {
     link.removeAttribute("href");
     return;
   }
+  walkingRouteButton.textContent = text(
+    activeWalkingRoute?.stopId === stop.stopId
+      ? "refreshWalkingRoute"
+      : "showWalkingRoute"
+  );
   const photoPath = stopImageById[stop.stopId];
   photo.hidden = !photoPath;
   photoUnavailable.hidden = Boolean(photoPath);

@@ -832,10 +832,12 @@ test("写真がない乗り場でも地図と徒歩ルートを表示し、写�
     source.indexOf("// 乗車停留所から降車停留所までの経路")
   );
   const elements = new Map();
+  const state = { activeWalkingRoute: null };
   const document = {
     querySelector(selector) {
       if (!elements.has(selector)) {
         elements.set(selector, {
+          textContent: "",
           removeAttribute(name) { delete this[name]; },
           getAttribute(name) { return this[name]; }
         });
@@ -849,14 +851,19 @@ test("写真がない乗り場でも地図と徒歩ルートを表示し、写�
     stopImageById: { "0133-09": "photo.jpg" },
     unverifiedPhotoStopIds: new Set(["0133-09"]),
     walkingRouteStatusKey: "",
-    activeWalkingRoute: null,
+    get activeWalkingRoute() { return state.activeWalkingRoute; },
     currentLanguage: "ja",
     text: (key) => key
   });
   render({ stopId: "0133-09", nameJa: "上野公園山下" });
+  assert.equal(elements.get("#walking-route-button").textContent, "showWalkingRoute");
   assert.equal(elements.get("#stop-directions-photo").hidden, false);
   assert.equal(elements.get("#stop-directions-photo-warning").hidden, false);
+  state.activeWalkingRoute = { stopId: "0133-09", url: "walking-route-url" };
+  render({ stopId: "0133-09", nameJa: "上野公園山下" });
+  assert.equal(elements.get("#walking-route-button").textContent, "refreshWalkingRoute");
   render({ stopId: "0131-05", nameJa: "上野駅前" });
+  assert.equal(elements.get("#walking-route-button").textContent, "showWalkingRoute");
   assert.equal(elements.get("#stop-directions-available").hidden, false);
   assert.equal(elements.get("#stop-directions-photo").hidden, true);
   assert.equal(elements.get("#stop-directions-photo").src, undefined);
