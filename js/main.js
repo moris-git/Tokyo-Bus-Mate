@@ -12,7 +12,7 @@ import {
   matchesDestinationQuery
 } from "./busService.js";
 import { getStopPhotoDescription, getTranslation } from "./translations.js";
-import { getStopNavigation } from "./stopNavigation.js";
+import { getStopNavigation, getWalkingRouteEmbedUrl } from "./stopNavigation.js";
 
 // HTMLに定義した要素を取得し、画面更新とユーザー操作で共有します。
 const page = document.querySelector(".page");
@@ -111,6 +111,9 @@ let boardingStopOptions = [];
 let currentLocation = null;
 let nearbyStopsStatusKey = "";
 let nearbyStopsRequestId = 0;
+let walkingRouteRequestId = 0;
+let walkingRouteStatusKey = "";
+let activeWalkingRoute = null;
 
 // 選択中の言語で翻訳文を取得します。
 function text(key, values = {}) {
@@ -708,6 +711,8 @@ function renderStopDirections(stop) {
   const photoUnavailable = document.querySelector("#stop-directions-photo-unavailable");
   const photoWarning = document.querySelector("#stop-directions-photo-warning");
   const link = document.querySelector("#stop-directions-link");
+  document.querySelector("#walking-route-status").textContent =
+    walkingRouteStatusKey ? text(walkingRouteStatusKey) : "";
   document.querySelector("#stop-directions-name").textContent =
     currentLanguage === "en" ? `${getRomanizedStopName(stop)} (${stop.nameJa})` : stop.nameJa;
   available.hidden = !navigation;
@@ -729,12 +734,15 @@ function renderStopDirections(stop) {
   photo.alt = text("stopDirectionsPhotoAlt", { stopName: stop.nameJa });
   photoWarning.hidden = !photoPath || !unverifiedPhotoStopIds.has(stop.stopId);
   map.title = text("stopDirectionsMapTitle", { stopName: stop.nameJa });
-  map.hidden = !navigation.embedUrl;
-  mapUnavailable.hidden = Boolean(navigation.embedUrl);
-  if (!navigation.embedUrl) {
+  const mapUrl = activeWalkingRoute?.stopId === stop.stopId
+    ? activeWalkingRoute.url
+    : navigation.embedUrl;
+  map.hidden = !mapUrl;
+  mapUnavailable.hidden = Boolean(mapUrl);
+  if (!mapUrl) {
     map.removeAttribute("src");
-  } else if (map.getAttribute("src") !== navigation.embedUrl) {
-    map.src = navigation.embedUrl;
+  } else if (map.getAttribute("src") !== mapUrl) {
+    map.src = mapUrl;
   }
   link.href = navigation.directionsUrl;
 }
@@ -924,6 +932,10 @@ function setScreen(screenName, moveFocus = true, recordHistory = true) {
     nearbyStopsButton.disabled = false;
   }
   if (currentScreen === "stop-directions" && screenName !== "stop-directions") {
+    walkingRouteRequestId += 1;
+    walkingRouteStatusKey = "";
+    activeWalkingRoute = null;
+    document.querySelector("#walking-route-button").disabled = false;
     document.querySelector("#stop-directions-map").removeAttribute("src");
   }
   if (screenName === "home") {
@@ -1078,6 +1090,69 @@ welcomeActionButton.addEventListener("click", () => {
   setScreen("home");
 });
 homeActionButton.addEventListener("click", openBoardingScreen);
+document.querySelector("#walking-route-button").addEventListener("click", async (event) => {
+  if (!navigator.geolocation) {
+    walkingRouteStatusKey = "walkingRouteUnavailable";
+    renderStopDirections(currentGuide.boardingStop);
+    return;
+  }
+  const requestId = ++walkingRouteRequestId;
+  const stop = currentGuide.boardingStop;
+  const button = event.currentTarget;
+  button.disabled = true;
+  walkingRouteStatusKey = "walkingRouteLoading";
+  renderStopDirections(stop);
+  let apiKey;
+  try {
+    const response = await fetch("./maps-config.json", { cache: "no-store" });
+    if (!response.ok) {
+      throw new Error("Maps configuration unavailable");
+    }
+    const config = await response.json();
+    if (typeof config.mapsEmbedApiKey !== "string" || !config.mapsEmbedApiKey.trim()) {
+      throw new Error("Maps Embed API key is missing");
+    }
+    apiKey = config.mapsEmbedApiKey;
+  } catch {
+    if (requestId === walkingRouteRequestId) {
+      walkingRouteStatusKey = "walkingRouteConfigError";
+      button.disabled = false;
+      renderStopDirections(stop);
+    }
+    return;
+  }
+  if (requestId !== walkingRouteRequestId) {
+    return;
+  }
+  navigator.geolocation.getCurrentPosition(
+    (position) => {
+      if (requestId !== walkingRouteRequestId) {
+        return;
+      }
+      try {
+        const url = getWalkingRouteEmbedUrl(stop.stopId, {
+          latitude: position.coords.latitude,
+          longitude: position.coords.longitude
+        }, apiKey, currentLanguage);
+        activeWalkingRoute = { stopId: stop.stopId, url };
+        walkingRouteStatusKey = "walkingRouteRequested";
+      } catch {
+        walkingRouteStatusKey = "walkingRouteLocationError";
+      }
+      button.disabled = false;
+      renderStopDirections(stop);
+    },
+    () => {
+      if (requestId !== walkingRouteRequestId) {
+        return;
+      }
+      walkingRouteStatusKey = "walkingRouteLocationError";
+      button.disabled = false;
+      renderStopDirections(stop);
+    },
+    { enableHighAccuracy: true, maximumAge: 0, timeout: 15_000 }
+  );
+});
 nearbyStopsButton.addEventListener("click", () => {
   if (!navigator.geolocation) {
     nearbyStopsStatusKey = "geolocationUnsupported";

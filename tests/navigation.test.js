@@ -53,6 +53,9 @@ function createApp() {
     let currentGuide = null;
     let busData = {};
     let nearbyStopsRequestId = 0;
+    let walkingRouteRequestId = 0;
+    let walkingRouteStatusKey = "";
+    let activeWalkingRoute = null;
     let homeSearchQuery = "";
     let populated = 0;
     const nearbyStopsButton = {};

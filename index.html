@@ -156,6 +156,9 @@
             <p class="stop-directions-note" data-i18n="stopDirectionsCheck">地図の位置は目安です。写真がある場合は参考にし、停留所の表示で乗り場とバスの行き先を確認してください。</p>
             <iframe id="stop-directions-map" class="stop-directions-map" title="乗車停留所の地図" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
             <p id="stop-directions-map-unavailable" class="info-note" role="status" hidden data-i18n="stopDirectionsMapUnavailable">地図は準備中です。徒歩ルートはGoogleマップで確認できます。</p>
+            <p class="stop-directions-note" data-i18n="walkingRoutePrivacy">経路表示では、現在地と乗り場の位置をGoogleに送信します。位置情報の許可が必要です。</p>
+            <button id="walking-route-button" class="secondary-button" type="button" data-i18n="showWalkingRoute">現在地からの徒歩経路を表示</button>
+            <p id="walking-route-status" class="stop-directions-note" role="status" aria-live="polite"></p>
             <p class="stop-directions-note" data-i18n="stopDirectionsPrivacy">地図を表示する場合はGoogleから読み込まれます。徒歩ルートを開くとGoogleマップに移動し、Google側で位置情報の許可を求められる場合があります。</p>
             <a id="stop-directions-link" class="secondary-button stop-directions-link" target="_blank" rel="noopener noreferrer" data-i18n="stopDirectionsOpenMap">Googleマップで徒歩ルートを見る</a>
           </div>

@@ -95,3 +95,24 @@ export function getStopNavigation(stopId) {
   directions.searchParams.set("travelmode", "walking");
   return { embedUrl: stop.embedUrl, directionsUrl: directions.href };
 }
+
+export function getWalkingRouteEmbedUrl(stopId, location, apiKey, language) {
+  const stop = stopMaps[stopId];
+  if (!stop) {
+    throw new Error("Unknown boarding stop");
+  }
+  if (typeof apiKey !== "string" || !apiKey.trim()) {
+    throw new Error("Maps Embed API key is missing");
+  }
+  if (!Number.isFinite(location?.latitude) || Math.abs(location.latitude) > 90
+    || !Number.isFinite(location?.longitude) || Math.abs(location.longitude) > 180) {
+    throw new Error("Invalid location");
+  }
+  const url = new URL("https://www.google.com/maps/embed/v1/directions");
+  url.searchParams.set("key", apiKey.trim());
+  url.searchParams.set("origin", `${location.latitude},${location.longitude}`);
+  url.searchParams.set("destination", `${stop.latitude},${stop.longitude}`);
+  url.searchParams.set("mode", "walking");
+  url.searchParams.set("language", language);
+  return url.href;
+}
