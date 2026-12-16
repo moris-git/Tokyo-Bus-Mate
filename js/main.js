@@ -422,6 +422,10 @@ function populateBoardingStops(selectedStopId = "") {
   );
   boardingStopOptions = stopsInRouteOrder;
   for (const stop of stopsInRouteOrder) {
+    const isUenoZooStationPhoto = destination.id === "ueno-zoo" && stop.stopId === "0131-05";
+    const imagePath = isUenoZooStationPhoto
+      ? "03_ueno-station/A_horizontal_01.jpg"
+      : stopImageById[stop.stopId];
     const card = document.createElement("div");
     card.className = "boarding-stop-card";
     const isNearestStop = stop.stopId === nearestStop?.stopId;
@@ -434,16 +438,15 @@ function populateBoardingStops(selectedStopId = "") {
     option.dataset.stopId = stop.stopId;
     option.setAttribute("aria-pressed", String(stop.stopId === selectedStopId));
     option.addEventListener("click", () => {
-      currentBoardingStopId = stop.stopId;
+      currentBoardingStopId = currentBoardingStopId === stop.stopId ? "" : stop.stopId;
       currentGuide = null;
       renderBoardingStops();
-      updateActionState();
     });
 
-    if (stopImageById[stop.stopId]) {
+    if (imagePath) {
       const thumbnail = document.createElement("img");
       thumbnail.className = "stop-thumbnail";
-      thumbnail.src = `./images/stops/${stopImageById[stop.stopId]}`;
+      thumbnail.src = `./images/stops/${imagePath}`;
       thumbnail.alt = "";
       thumbnail.loading = "lazy";
       thumbnail.decoding = "async";
@@ -461,12 +464,12 @@ function populateBoardingStops(selectedStopId = "") {
     const romanizedName = document.createElement("strong");
     romanizedName.textContent = `${stop.nameJa} (${getRomanizedStopName(stop)})`;
     copy.append(romanizedName);
-    if (!stopImageById[stop.stopId]) {
+    if (!imagePath) {
       const photoStatus = document.createElement("small");
       photoStatus.className = "stop-photo-status";
       photoStatus.textContent = text("photoComingSoon");
       copy.append(photoStatus);
-    } else if (unverifiedPhotoStopIds.has(stop.stopId)) {
+    } else if (destination.id !== "ueno-zoo" && unverifiedPhotoStopIds.has(stop.stopId)) {
       const photoStatus = document.createElement("small");
       photoStatus.className = "stop-photo-status";
       photoStatus.textContent = text("stopPhotoUnverifiedShort");
@@ -486,7 +489,7 @@ function populateBoardingStops(selectedStopId = "") {
 
     const locationHint = document.createElement("div");
     locationHint.className = "stop-location-hint";
-    locationHint.hidden = !stopImageById[stop.stopId];
+    locationHint.hidden = !imagePath;
     const locationToggle = document.createElement("button");
     locationToggle.type = "button";
     locationToggle.className = "stop-location-toggle";
@@ -521,15 +524,16 @@ function populateBoardingStops(selectedStopId = "") {
       heading.append(title, closeButton);
 
       const img = document.createElement("img");
-      img.src = `./images/stops/${stopImageById[stop.stopId]}`;
+      img.src = `./images/stops/${imagePath}`;
       img.alt = stop.nameJa;
-      const descriptionElement = document.createElement("p");
-      descriptionElement.className = "stop-image-description";
-      descriptionElement.textContent = [
-        unverifiedPhotoStopIds.has(stop.stopId) ? text("stopPhotoUnverified") : "",
-        getStopPhotoDescription(currentLanguage, stop.stopId)
-      ].filter(Boolean).join(" ");
-      modalContent.append(heading, img, descriptionElement);
+      modalContent.append(heading, img);
+      const description = getStopPhotoDescription(currentLanguage, stop.stopId);
+      if (description) {
+        const descriptionElement = document.createElement("p");
+        descriptionElement.className = "stop-image-description";
+        descriptionElement.textContent = description;
+        modalContent.append(descriptionElement);
+      }
 
       modal.append(modalContent);
       document.body.append(modal);

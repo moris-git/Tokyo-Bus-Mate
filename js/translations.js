@@ -65,7 +65,6 @@ const messages = {
     stopDistanceKilometers: "現在地から約{distance}km",
     stopLocationToggleLabel: "{stopName}の写真を拡大",
     stopPhotoClose: "写真を閉じる",
-    stopPhotoDescription: "写真を参考に、停留所名とバスの行き先を現地で確認してください。",
     stopPhotoUnverifiedShort: "写真の乗り場を確認中",
     stopPhotoUnverified: "写真は選択した方向の乗り場と異なる可能性があります。現地の表示を確認してください。",
     stopLocationConnections: "GTFS記載の乗り換え案内：{description}",
@@ -159,8 +158,10 @@ const messages = {
     tripHeadsignMissing: "この乗降区間に対応する行き先表示がGTFSにありません。",
     unexpectedError: "予期しないエラーが発生しました。",
     stopDescription_2000_10: "写真には、屋根のある8番のりばが写っています。",
-    stopDescription_0133_09: "写真には、6番の停留所標識が写っています。",
-    stopDescription_0131_05: "写真には、高架下にある2番のりばが写っています。",
+    stopDescription_0133_09: "写真の停留所は、京成上野駅の正面口の前にあります。",
+    stopDescription_0133_08: "写真の停留所は、京成上野駅の正面口の前にあります。",
+    stopDescription_0131_05: "写真の停留所は高架下にある、①〜③の中央の②のりばです。",
+    stopDescription_0131_02: "写真の停留所は高架下にある、①〜③の中央の②のりばです。",
     stopDescription_0601_01: "写真には、屋根付きの停留所と道路向かいの赤い鳥居が写っています。",
     stopDescription_1268_02: "写真には、屋根とベンチのある停留所が写っています。",
     stopDescription_0396_02: "写真には、緑色の柱型の停留所標識が写っています。",
@@ -233,7 +234,6 @@ const messages = {
     stopDistanceKilometers: "About {distance} km away",
     stopLocationToggleLabel: "Enlarge photo of {stopName}",
     stopPhotoClose: "Close photo",
-    stopPhotoDescription: "Use the photo as a reference, then check the stop name and bus destination at the stop.",
     stopPhotoUnverifiedShort: "Photo location unconfirmed",
     stopPhotoUnverified: "The photo may show a stop in the opposite direction. Check the signs at the stop.",
     stopLocationConnections: "Transfer information listed in the GTFS feed (Japanese): {description}",
@@ -327,8 +327,10 @@ const messages = {
     tripHeadsignMissing: "No destination display is available in GTFS for this part of the route.",
     unexpectedError: "An unexpected error occurred.",
     stopDescription_2000_10: "The photo shows the covered stop numbered 8.",
-    stopDescription_0133_09: "The photo shows the stop sign numbered 6.",
-    stopDescription_0131_05: "The photo shows stop number 2 under the elevated roadway.",
+    stopDescription_0133_09: "The stop in the photo is in front of the main entrance to Keisei-Ueno Station.",
+    stopDescription_0133_08: "The stop in the photo is in front of the main entrance to Keisei-Ueno Station.",
+    stopDescription_0131_05: "The photo shows stop 2, the middle of stops 1–3, under the elevated tracks.",
+    stopDescription_0131_02: "The photo shows stop 2, the middle of stops 1–3, under the elevated tracks.",
     stopDescription_0601_01: "The photo shows a covered stop and a red torii gate across the road.",
     stopDescription_1268_02: "The photo shows a covered stop with a bench.",
     stopDescription_0396_02: "The photo shows a green, pillar-shaped bus stop sign.",
@@ -340,10 +342,12 @@ const messages = {
 
 export function getStopPhotoDescription(language, stopId) {
   const key = `stopDescription_${stopId.replace(/-/g, "_")}`;
-  const guidance = getTranslation(language, "stopPhotoDescription");
+  if (!Object.hasOwn(messages, language)) {
+    throw new Error(`翻訳が見つかりません: ${language}.${key}`);
+  }
   return Object.hasOwn(messages[language], key)
-    ? `${getTranslation(language, key)} ${guidance}`
-    : guidance;
+    ? getTranslation(language, key)
+    : "";
 }
 
 /**
