@@ -21,7 +21,32 @@ const openFunction = source.slice(
   source.indexOf("// 画面上の戻るボタン")
 );
 
-test("運賃は時刻の下に表示し、4/6と5/6の金額とIC運賃情報を一致させる", async () => {
+test("最終画面は観光地の写真を表示し、停留所の行き先では写真を消す", () => {
+  const image = { removeAttribute(name) { if (name === "src") delete this.src; } };
+  const document = { querySelector() { return image; } };
+  const app = runInNewContext(`
+    let currentLanguage = "ja";
+    ${renderFunction}
+    ({
+      show: renderDestinationPhoto,
+      setLanguage: (language) => { currentLanguage = language; }
+    });
+  `, { document });
+  app.show({ nameJa: "上野動物園", nameEn: "Ueno Zoo", image: "zoo.jpg" });
+  assert.equal(image.hidden, false);
+  assert.equal(image.src, "./zoo.jpg");
+  assert.equal(image.alt, "上野動物園の写真");
+  app.show({ type: "stop", image: "stop.jpg" });
+  assert.equal(image.hidden, true);
+  assert.equal(image.src, undefined);
+  assert.equal(image.alt, "");
+  app.setLanguage("en");
+  app.show({ nameJa: "上野動物園", nameEn: "Ueno Zoo", image: "zoo.jpg" });
+  assert.equal(image.hidden, false);
+  assert.equal(image.alt, "Ueno Zoo photo");
+});
+
+test("運賃とIC運賃情報を4/5の時刻の下に表示する", async () => {
   const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
   assert.ok(html.indexOf('id="arrival-time-note"') < html.indexOf('id="check-fare-amount"'));
   assert.ok(html.indexOf('id="check-fare-amount"') < html.indexOf('id="next-bus-button"'));
@@ -38,14 +63,10 @@ test("運賃は時刻の下に表示し、4/6と5/6の金額とIC運賃情報を
   `, { document });
   render({ price: 210, icPrice: null });
   assert.equal(elements.get("#check-fare-amount").textContent, "￥210");
-  assert.equal(elements.get("#fare-amount").textContent, "￥210");
   assert.equal(elements.get("#check-fare-note").textContent, "fareNotSpecified");
-  assert.equal(elements.get("#fare-note").textContent, "fareNotSpecified");
   render({ price: 220, icPrice: 215 });
   assert.equal(elements.get("#check-fare-amount").textContent, "￥220");
-  assert.equal(elements.get("#fare-amount").textContent, "￥220");
   assert.equal(elements.get("#check-fare-note").textContent, "icFare:215");
-  assert.equal(elements.get("#fare-note").textContent, "icFare:215");
 });
 
 test("時刻表の乗降時刻と停留所を表示し、取得中・運行なし・エラーを区別する", () => {
@@ -96,7 +117,7 @@ test("時刻表の乗降時刻と停留所を表示し、取得中・運行な�
   assert.equal(elements.get("#arrival-time-note").textContent, "timetableLoadFailed");
 });
 
-test("4/6で初便を自動取得し、次便と前便を切り替える", async () => {
+test("4/5で初便を自動取得し、次便と前便を切り替える", async () => {
   const elements = new Map();
   const document = { querySelector(selector) {
     if (!elements.has(selector)) elements.set(selector, {});

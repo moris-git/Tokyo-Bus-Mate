@@ -46,7 +46,7 @@ function createApp() {
     querySelectorAll() { return dialog.open ? [dialog] : []; }
   };
   const app = runInNewContext(`
-    const screenNames = ["welcome", "home", "boarding", "stop-directions", "check", "aboard", "complete"];
+    const screenNames = ["welcome", "home", "boarding", "stop-directions", "check", "aboard"];
     let currentScreen = "welcome";
     let currentDestinationId = "";
     let currentBoardingStopId = "";
@@ -98,15 +98,12 @@ test("端末と画面上の戻る操作、進む操作で各画面を移動す�
   app.setScreen("stop-directions");
   app.setScreen("check");
   app.setScreen("aboard");
-  app.setScreen("complete");
 
   dialog.open = true;
   history.back();
-  assert.equal(app.getScreen(), "aboard");
+  assert.equal(app.getScreen(), "check");
   assert.equal(dialog.open, false);
   app.goBack();
-  assert.equal(app.getScreen(), "check");
-  history.back();
   assert.equal(app.getScreen(), "stop-directions");
   history.back();
   assert.equal(app.getScreen(), "boarding");
@@ -124,7 +121,6 @@ test("端末と画面上の戻る操作、進む操作で各画面を移動す�
   assert.equal(app.getScreen(), "stop-directions");
   app.setScreen("check");
   app.setScreen("aboard");
-  app.setScreen("complete");
   app.setScreen("welcome");
   history.back();
   assert.equal(app.getScreen(), "home");
