@@ -72,6 +72,9 @@ function createApp() {
       setScreen, goBack, handleHistoryNavigation, navigationState,
       getScreen: () => currentScreen,
       getPopulated: () => populated,
+      getSelection: () => [currentDestinationId, currentBoardingStopId, currentGuide],
+      setSearch: (value) => { destinationSearch.value = value; homeSearchQuery = value; },
+      getSearch: () => [destinationSearch.value, homeSearchQuery],
       select: (destination, stop, guide) => {
         currentDestinationId = destination;
         currentBoardingStopId = stop;
@@ -122,7 +125,27 @@ test("端末と画面上の戻る操作、進む操作で各画面を移動す�
   app.setScreen("complete");
   app.setScreen("welcome");
   history.back();
-  assert.equal(app.getScreen(), "complete");
+  assert.equal(app.getScreen(), "home");
+});
+
+test("説明用ホームへ戻ると検索と選択をリセットし、前の画面に戻るだけでは維持する", () => {
+  const { app, history } = createApp();
+  app.setScreen("home");
+  app.setSearch("浅草");
+  app.select("destination", "stop", {});
+  app.setScreen("boarding");
+  history.back();
+  assert.deepEqual(Array.from(app.getSearch()), ["浅草", "浅草"]);
+  assert.equal(app.getSelection()[0], "destination");
+  history.back();
+  assert.equal(app.getScreen(), "welcome");
+  assert.deepEqual(Array.from(app.getSearch()), ["", ""]);
+  assert.deepEqual(Array.from(app.getSelection()), ["", "", null]);
+  history.forward();
+  assert.equal(app.getScreen(), "home");
+  assert.deepEqual(Array.from(app.getSearch()), ["", ""]);
+  history.forward();
+  assert.equal(app.getScreen(), "home");
 });
 
 test("選択変更後の古い履歴は不整合な案内を開かない", () => {

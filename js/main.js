@@ -27,6 +27,7 @@ const homeHero = document.querySelector(".home-hero");
 const boardingSearchSlot = document.querySelector("#boarding-search-slot");
 const destinationList = document.querySelector("#destination-list");
 const destinationCount = document.querySelector("#destination-count");
+const stopDestinationSection = document.querySelector("#stop-destination-section");
 const stopDestinationList = document.querySelector("#stop-destination-list");
 const stopDestinationCount = document.querySelector("#stop-destination-count");
 const emptyDestinations = document.querySelector("#empty-destinations");
@@ -286,10 +287,9 @@ function destinationMatchesQuery(destination, query) {
 }
 
 function selectDestination(destination) {
-  if (currentDestinationId !== destination.id) {
-    currentBoardingStopId = "";
-  }
-  currentDestinationId = destination.id;
+  const isSelected = currentDestinationId === destination.id;
+  currentDestinationId = isSelected ? "" : destination.id;
+  currentBoardingStopId = "";
   currentGuide = null;
   renderDestinations();
   updateActionState();
@@ -370,7 +370,8 @@ function renderDestinations() {
     destinationMatchesQuery(destination, query)
   );
   const places = matches.filter((destination) => destination.type !== "stop");
-  const stops = matches.filter((destination) => destination.type === "stop");
+  const stops = query ? matches.filter((destination) => destination.type === "stop") : [];
+  stopDestinationSection.hidden = !query;
   destinationList.replaceChildren(...places.map(createDestinationCard));
   stopDestinationList.replaceChildren(...stops.map(createDestinationCard));
 
@@ -946,6 +947,13 @@ function setScreen(screenName, moveFocus = true, recordHistory = true) {
   }
   if (screenName === "home") {
     resetNearbyStops();
+  }
+  if (screenName === "welcome" && currentScreen !== "welcome") {
+    homeSearchQuery = "";
+    destinationSearch.value = "";
+    currentDestinationId = "";
+    currentBoardingStopId = "";
+    currentGuide = null;
   }
 
   // 降車画面を離れたら、読み上げが画面外で続かないよう音声キューを停止します。
