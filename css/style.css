@@ -1313,6 +1313,55 @@ button {
   line-height: 1.5;
 }
 
+.timetable-card {
+  padding: 14px;
+  border-color: var(--color-border);
+  background: #fff;
+}
+
+.timetable-card .timetable-heading {
+  text-align: left;
+}
+
+.timetable-times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.timetable-stop {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.timetable-stop b {
+  color: #17243b;
+  font-size: 0.88rem;
+}
+
+.timetable-card .timetable-arrow {
+  font-size: 1rem;
+}
+
+.timetable-fare {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: baseline;
+  gap: 4px 8px;
+  padding-top: 10px;
+  border-top: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.timetable-fare small {
+  grid-column: 1 / -1;
+}
+
 .next-bus-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -1522,6 +1571,54 @@ button {
 
 .aboard-screen .centered {
   text-align: center;
+}
+
+.ride-location {
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.ride-location h2 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.ride-location-intro,
+.ride-location-status {
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.ride-location-status {
+  color: #33465a;
+}
+
+.ride-location-summary {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #e8f4ed;
+  font-size: 0.9rem;
+}
+
+.ride-location-summary[hidden] {
+  display: none;
+}
+
+.route-stop.is-nearby .route-stop-marker {
+  border-color: #087c4b;
+  background: #087c4b;
+  box-shadow: 0 0 0 4px #d5efdf;
+}
+
+.route-stop-nearby {
+  color: #087044;
+  font-size: 0.76rem;
 }
 
 .alighting-primary {

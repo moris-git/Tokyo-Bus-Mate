@@ -46,11 +46,13 @@ function createApp() {
     querySelectorAll() { return dialog.open ? [dialog] : []; }
   };
   const app = runInNewContext(`
-    const screenNames = ["welcome", "home", "boarding", "stop-directions", "check", "aboard", "complete"];
+    const screenNames = ["welcome", "home", "boarding", "stop-directions", "check", "aboard"];
     let currentScreen = "welcome";
     let currentDestinationId = "";
     let currentBoardingStopId = "";
     let currentGuide = null;
+    let nextBusRequestId = 0;
+    let nextBusLoading = false;
     let busData = {};
     let nearbyStopsRequestId = 0;
     let walkingRouteRequestId = 0;
@@ -58,6 +60,7 @@ function createApp() {
     let activeWalkingRoute = null;
     let homeSearchQuery = "";
     let populated = 0;
+    let locationStops = 0;
     const nearbyStopsButton = {};
     const destinationSearch = { value: "" };
     function renderCurrentScreen() {}
@@ -65,6 +68,7 @@ function createApp() {
     function renderBoardingStops() {}
     function populateBoardingStops() { populated += 1; }
     function resetNearbyStops() {}
+    const rideLocationTracker = { stop() { locationStops += 1; } };
     function supportsSpeechSynthesis() { return false; }
     ${screenFunctions}
     ${historyFunctions}
@@ -72,6 +76,10 @@ function createApp() {
       setScreen, goBack, handleHistoryNavigation, navigationState,
       getScreen: () => currentScreen,
       getPopulated: () => populated,
+      getLocationStops: () => locationStops,
+      getSelection: () => [currentDestinationId, currentBoardingStopId, currentGuide],
+      setSearch: (value) => { destinationSearch.value = value; homeSearchQuery = value; },
+      getSearch: () => [destinationSearch.value, homeSearchQuery],
       select: (destination, stop, guide) => {
         currentDestinationId = destination;
         currentBoardingStopId = stop;
@@ -93,15 +101,13 @@ test("端末と画面上の戻る操作、進む操作で各画面を移動す�
   app.setScreen("stop-directions");
   app.setScreen("check");
   app.setScreen("aboard");
-  app.setScreen("complete");
 
   dialog.open = true;
   history.back();
-  assert.equal(app.getScreen(), "aboard");
+  assert.equal(app.getScreen(), "check");
+  assert.equal(app.getLocationStops(), 1);
   assert.equal(dialog.open, false);
   app.goBack();
-  assert.equal(app.getScreen(), "check");
-  history.back();
   assert.equal(app.getScreen(), "stop-directions");
   history.back();
   assert.equal(app.getScreen(), "boarding");
@@ -119,10 +125,29 @@ test("端末と画面上の戻る操作、進む操作で各画面を移動す�
   assert.equal(app.getScreen(), "stop-directions");
   app.setScreen("check");
   app.setScreen("aboard");
-  app.setScreen("complete");
   app.setScreen("welcome");
   history.back();
-  assert.equal(app.getScreen(), "complete");
+  assert.equal(app.getScreen(), "home");
+});
+
+test("説明用ホームへ戻ると検索と選択をリセットし、前の画面に戻るだけでは維持する", () => {
+  const { app, history } = createApp();
+  app.setScreen("home");
+  app.setSearch("浅草");
+  app.select("destination", "stop", {});
+  app.setScreen("boarding");
+  history.back();
+  assert.deepEqual(Array.from(app.getSearch()), ["浅草", "浅草"]);
+  assert.equal(app.getSelection()[0], "destination");
+  history.back();
+  assert.equal(app.getScreen(), "welcome");
+  assert.deepEqual(Array.from(app.getSearch()), ["", ""]);
+  assert.deepEqual(Array.from(app.getSelection()), ["", "", null]);
+  history.forward();
+  assert.equal(app.getScreen(), "home");
+  assert.deepEqual(Array.from(app.getSearch()), ["", ""]);
+  history.forward();
+  assert.equal(app.getScreen(), "home");
 });
 
 test("選択変更後の古い履歴は不整合な案内を開かない", () => {
@@ -160,4 +185,21 @@ test("データがない状態では古い履歴から案内画面を開かな�
   history.back();
   assert.equal(app.getScreen(), "welcome");
   assert.equal(history.state.busMateNavigation.screenName, "welcome");
+});
+
+test("最終画面のボタンは説明用ホームへ戻る", () => {
+  const handlerSource = source.slice(
+    source.indexOf('flowActionButton.addEventListener("click",'),
+    source.indexOf('backButton.addEventListener("click",')
+  );
+  const app = runInNewContext(`
+    let currentScreen = "aboard";
+    let handler;
+    const flowActionButton = { addEventListener(type, callback) { handler = callback; } };
+    function setScreen(screen) { currentScreen = screen; }
+    ${handlerSource}
+    ({ click: () => handler(), screen: () => currentScreen });
+  `);
+  app.click();
+  assert.equal(app.screen(), "welcome");
 });

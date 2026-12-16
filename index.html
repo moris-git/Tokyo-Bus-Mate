@@ -29,7 +29,7 @@
           <img class="flow-brand" src="./images/brand/title-logo.png" alt="Tokyo Bus Mate">
           <div class="flow-header-tools">
             <button class="ride-guide-open" type="button" data-ride-guide-open aria-label="バスの乗り方ガイドを開く" data-i18n-aria-label="rideGuideOpen"><span aria-hidden="true">?</span><span data-i18n="rideGuideButton">バスの乗り方</span></button>
-            <span id="step-count" class="step-count">1/6</span>
+            <span id="step-count" class="step-count">1/5</span>
           </div>
           <div id="flow-progress" class="flow-progress" aria-label="案内の進み具合" data-i18n-aria-label="progressLabel">
             <span data-progress-bar="1"></span>
@@ -37,7 +37,6 @@
             <span data-progress-bar="3"></span>
             <span data-progress-bar="4"></span>
             <span data-progress-bar="5"></span>
-            <span data-progress-bar="6"></span>
           </div>
           <div class="flow-language-switch language-switch" role="group" aria-label="表示言語" data-i18n-aria-label="languageSelection">
             <button type="button" class="language-button" data-language="ja" aria-pressed="false" lang="ja">日本語</button>
@@ -108,7 +107,7 @@
             </div>
             <div id="destination-list" class="destination-list" aria-label="目的地一覧" data-i18n-aria-label="destinationListLabel"></div>
           </div>
-          <section class="destination-section" aria-labelledby="home-stop-destination-heading">
+          <section id="stop-destination-section" class="destination-section" aria-labelledby="home-stop-destination-heading" hidden>
             <div class="section-title-row">
               <div>
                 <p class="eyebrow" data-i18n="yourDestinationStop">降車する停留所</p>
@@ -180,11 +179,29 @@
               </div>
             </div>
           </div>
-          <!-- 今すぐ乗車した場合のGTFS所要時間に基づく到着時刻目安です。 -->
-          <div class="arrival-time">
-            <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
-            <strong id="arrival-time" aria-live="polite"></strong>
-            <small id="arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
+          <div class="arrival-time timetable-card">
+            <span class="timetable-heading" data-i18n="timetableHeading">時刻表による案内</span>
+            <div class="timetable-times" aria-live="polite">
+              <div class="timetable-stop">
+                <span data-i18n="scheduledDeparture">乗車予定時刻</span>
+                <small id="departure-date" hidden></small>
+                <strong id="departure-time">--:--</strong>
+                <b id="departure-stop-name"></b>
+              </div>
+              <span class="timetable-arrow" aria-hidden="true">→</span>
+              <div class="timetable-stop">
+                <span data-i18n="scheduledArrival">降車予定時刻</span>
+                <small id="arrival-date" hidden></small>
+                <strong id="arrival-time">--:--</strong>
+                <b id="arrival-stop-name"></b>
+              </div>
+            </div>
+            <small id="arrival-time-note" aria-live="polite"></small>
+            <div class="timetable-fare">
+              <span data-i18n="fareInformation">運賃情報</span>
+              <strong id="check-fare-amount"></strong>
+              <small id="check-fare-note"></small>
+            </div>
             <div class="next-bus-controls">
               <button id="previous-bus-button" class="secondary-button" type="button" data-i18n="previousBusButton" disabled>前の時刻に戻す</button>
               <button id="next-bus-button" class="secondary-button" type="button" data-i18n="nextBusButton">次のバスを表示</button>
@@ -196,7 +213,7 @@
           </section>
         </section>
 
-        <!-- バスに乗った後、降車停留所名と運賃を確認する画面です。 -->
+        <!-- バスに乗った後、降車停留所と現在地付近を確認する画面です。 -->
         <section id="screen-aboard" class="screen flow-screen aboard-screen" aria-labelledby="aboard-heading" hidden>
           <p class="eyebrow centered" data-i18n="yourDestinationStop">降車する停留所</p>
           <h1 id="aboard-heading" class="alighting-primary screen-heading" tabindex="-1" lang="ja"></h1>
@@ -206,41 +223,20 @@
           <button id="speak-alighting-soundwave" class="soundwave" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </button>
-          <img id="aboard-destination-art" class="destination-photo" alt="">
-          <aside class="listen-note"><span class="info-icon">i</span><p><strong data-i18n="listenForName">この停留所名を目印に</strong><small data-i18n="alightingHelp">車内表示やアナウンスでこの停留所を確認してください。旅程全体は下のボタンから確認できます。</small></p></aside>
-          <div class="fare-summary"><span data-i18n="fareInformation">運賃情報</span><strong id="fare-amount"></strong><small id="fare-note"></small></div>
-          <div class="arrival-time">
-            <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
-            <strong id="aboard-arrival-time" aria-live="polite"></strong>
-            <small id="aboard-arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
-          </div>
-          <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
-        </section>
-
-        <!-- 乗車から目的地までの旅程をまとめて確認します。 -->
-        <section id="screen-complete" class="screen flow-screen complete-screen" aria-labelledby="complete-heading" hidden>
-          <h1 id="complete-heading" class="complete-heading" tabindex="-1" data-i18n="completeHeading">Your Bus Trip Is Ready!</h1>
-          <article class="trip-card">
-            <div class="trip-timeline">
-              <div class="timeline-icon boarding-icon" aria-hidden="true">⌖</div>
-              <div class="timeline-icon bus-icon" aria-hidden="true">▤</div>
-              <div class="timeline-icon destination-icon" aria-hidden="true">⚑</div>
+          <section class="ride-location" aria-labelledby="ride-location-heading">
+            <h2 id="ride-location-heading" data-i18n="rideLocationHeading">現在地と停留所</h2>
+            <p class="ride-location-intro" data-i18n="rideLocationIntro">位置情報を使い、近くの停留所から残りを推定します。</p>
+            <p class="privacy-note" data-i18n="privacyNotice">位置情報はこの画面で許可した場合のみ取得し、端末内の推定に使用します。バスの位置や停留所の通過を保証するものではありません。車内表示とアナウンスをご確認ください。</p>
+            <button id="ride-location-button" class="secondary-button" type="button">現在地の確認を開始</button>
+            <p id="ride-location-status" class="ride-location-status" role="status" aria-live="polite"></p>
+            <div id="ride-location-summary" class="ride-location-summary" hidden>
+              <strong id="ride-location-remaining"></strong>
+              <span id="ride-location-next"></span>
             </div>
-            <div class="trip-details">
-              <div><p class="small-label" data-i18n="boardingStop">乗車停留所</p><strong id="summary-boarding-stop"></strong><span id="summary-boarding-stop-en"></span></div>
-              <div class="trip-route"><p class="small-label" data-i18n="routeNumber">都営バス</p><strong id="summary-route"></strong><span id="summary-direction"></span></div>
-              <div><p class="small-label" data-i18n="yourDestinationStop">降車停留所</p><strong id="summary-alighting-stop"></strong><span id="summary-alighting-stop-secondary"></span></div>
-            </div>
-            <div class="walk-destination">
-              <div id="summary-destination-art" class="mini-art destination-art--ueno-zoo" aria-hidden="true">🐼</div>
-              <div><p class="small-label" data-i18n="thenWalkTo">その後、徒歩で</p><strong id="summary-destination"></strong><span id="summary-destination-ja"></span></div>
-              <span class="destination-flag" aria-hidden="true">⚑</span>
-            </div>
-            <details class="complete-route-details">
-              <summary data-i18n="showRouteStops">経路を表示</summary>
-              <ol id="complete-route-stop-list" class="route-stop-list" aria-label="乗車停留所から降車停留所まで" data-i18n-aria-label="routeStopsHeading"></ol>
-            </details>
-          </article>
+            <ol id="ride-location-stops" class="route-stop-list"></ol>
+          </section>
+          <img id="aboard-destination-art" class="destination-photo" alt="" hidden>
+          <aside class="listen-note"><span class="info-icon">i</span><p><strong data-i18n="listenForName">この停留所名を目印に</strong><small data-i18n="alightingHelp">車内表示やアナウンスでこの停留所を確認してください。</small></p></aside>
         </section>
       </main>
 
