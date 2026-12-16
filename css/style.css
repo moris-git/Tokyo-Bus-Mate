@@ -1313,6 +1313,41 @@ button {
   line-height: 1.5;
 }
 
+.timetable-card {
+  padding: 14px;
+  border-color: var(--color-border);
+  background: #fff;
+}
+
+.timetable-card .timetable-heading {
+  text-align: left;
+}
+
+.timetable-times {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  gap: 8px;
+  padding: 8px 0;
+}
+
+.timetable-stop {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.timetable-stop b {
+  color: #17243b;
+  font-size: 0.88rem;
+}
+
+.timetable-card .timetable-arrow {
+  font-size: 1rem;
+}
+
 .next-bus-controls {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));

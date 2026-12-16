@@ -51,6 +51,8 @@ function createApp() {
     let currentDestinationId = "";
     let currentBoardingStopId = "";
     let currentGuide = null;
+    let nextBusRequestId = 0;
+    let nextBusLoading = false;
     let busData = {};
     let nearbyStopsRequestId = 0;
     let walkingRouteRequestId = 0;

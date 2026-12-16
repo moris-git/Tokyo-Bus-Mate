@@ -180,11 +180,24 @@
               </div>
             </div>
           </div>
-          <!-- 今すぐ乗車した場合のGTFS所要時間に基づく到着時刻目安です。 -->
-          <div class="arrival-time">
-            <span data-i18n="arrivalTimeLabel">到着予定時刻の目安</span>
-            <strong id="arrival-time" aria-live="polite"></strong>
-            <small id="arrival-time-note" aria-live="polite" data-i18n="arrivalTimeNote">今すぐ乗車した場合の目安です。次の便までの待ち時間や遅延は含まれません。</small>
+          <div class="arrival-time timetable-card">
+            <span class="timetable-heading" data-i18n="timetableHeading">時刻表による案内</span>
+            <div class="timetable-times" aria-live="polite">
+              <div class="timetable-stop">
+                <span data-i18n="scheduledDeparture">乗車予定時刻</span>
+                <small id="departure-date" hidden></small>
+                <strong id="departure-time">--:--</strong>
+                <b id="departure-stop-name"></b>
+              </div>
+              <span class="timetable-arrow" aria-hidden="true">→</span>
+              <div class="timetable-stop">
+                <span data-i18n="scheduledArrival">降車予定時刻</span>
+                <small id="arrival-date" hidden></small>
+                <strong id="arrival-time">--:--</strong>
+                <b id="arrival-stop-name"></b>
+              </div>
+            </div>
+            <small id="arrival-time-note" aria-live="polite"></small>
             <div class="next-bus-controls">
               <button id="previous-bus-button" class="secondary-button" type="button" data-i18n="previousBusButton" disabled>前の時刻に戻す</button>
               <button id="next-bus-button" class="secondary-button" type="button" data-i18n="nextBusButton">次のバスを表示</button>
