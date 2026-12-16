@@ -60,6 +60,7 @@ function createApp() {
     let activeWalkingRoute = null;
     let homeSearchQuery = "";
     let populated = 0;
+    let locationStops = 0;
     const nearbyStopsButton = {};
     const destinationSearch = { value: "" };
     function renderCurrentScreen() {}
@@ -67,6 +68,7 @@ function createApp() {
     function renderBoardingStops() {}
     function populateBoardingStops() { populated += 1; }
     function resetNearbyStops() {}
+    const rideLocationTracker = { stop() { locationStops += 1; } };
     function supportsSpeechSynthesis() { return false; }
     ${screenFunctions}
     ${historyFunctions}
@@ -74,6 +76,7 @@ function createApp() {
       setScreen, goBack, handleHistoryNavigation, navigationState,
       getScreen: () => currentScreen,
       getPopulated: () => populated,
+      getLocationStops: () => locationStops,
       getSelection: () => [currentDestinationId, currentBoardingStopId, currentGuide],
       setSearch: (value) => { destinationSearch.value = value; homeSearchQuery = value; },
       getSearch: () => [destinationSearch.value, homeSearchQuery],
@@ -102,6 +105,7 @@ test("端末と画面上の戻る操作、進む操作で各画面を移動す�
   dialog.open = true;
   history.back();
   assert.equal(app.getScreen(), "check");
+  assert.equal(app.getLocationStops(), 1);
   assert.equal(dialog.open, false);
   app.goBack();
   assert.equal(app.getScreen(), "stop-directions");
@@ -181,4 +185,21 @@ test("データがない状態では古い履歴から案内画面を開かな�
   history.back();
   assert.equal(app.getScreen(), "welcome");
   assert.equal(history.state.busMateNavigation.screenName, "welcome");
+});
+
+test("最終画面のボタンは説明用ホームへ戻る", () => {
+  const handlerSource = source.slice(
+    source.indexOf('flowActionButton.addEventListener("click",'),
+    source.indexOf('backButton.addEventListener("click",')
+  );
+  const app = runInNewContext(`
+    let currentScreen = "aboard";
+    let handler;
+    const flowActionButton = { addEventListener(type, callback) { handler = callback; } };
+    function setScreen(screen) { currentScreen = screen; }
+    ${handlerSource}
+    ({ click: () => handler(), screen: () => currentScreen });
+  `);
+  app.click();
+  assert.equal(app.screen(), "welcome");
 });

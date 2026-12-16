@@ -213,7 +213,7 @@
           </section>
         </section>
 
-        <!-- バスに乗った後、降車停留所名と運賃を確認する画面です。 -->
+        <!-- バスに乗った後、降車停留所と現在地付近を確認する画面です。 -->
         <section id="screen-aboard" class="screen flow-screen aboard-screen" aria-labelledby="aboard-heading" hidden>
           <p class="eyebrow centered" data-i18n="yourDestinationStop">降車する停留所</p>
           <h1 id="aboard-heading" class="alighting-primary screen-heading" tabindex="-1" lang="ja"></h1>
@@ -223,9 +223,20 @@
           <button id="speak-alighting-soundwave" class="soundwave" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
             <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
           </button>
+          <section class="ride-location" aria-labelledby="ride-location-heading">
+            <h2 id="ride-location-heading" data-i18n="rideLocationHeading">現在地と停留所</h2>
+            <p class="ride-location-intro" data-i18n="rideLocationIntro">位置情報を使い、近くの停留所から残りを推定します。</p>
+            <p class="privacy-note" data-i18n="privacyNotice">位置情報はこの画面で許可した場合のみ取得し、端末内の推定に使用します。バスの位置や停留所の通過を保証するものではありません。車内表示とアナウンスをご確認ください。</p>
+            <button id="ride-location-button" class="secondary-button" type="button">現在地の確認を開始</button>
+            <p id="ride-location-status" class="ride-location-status" role="status" aria-live="polite"></p>
+            <div id="ride-location-summary" class="ride-location-summary" hidden>
+              <strong id="ride-location-remaining"></strong>
+              <span id="ride-location-next"></span>
+            </div>
+            <ol id="ride-location-stops" class="route-stop-list"></ol>
+          </section>
           <img id="aboard-destination-art" class="destination-photo" alt="" hidden>
           <aside class="listen-note"><span class="info-icon">i</span><p><strong data-i18n="listenForName">この停留所名を目印に</strong><small data-i18n="alightingHelp">車内表示やアナウンスでこの停留所を確認してください。</small></p></aside>
-          <p class="privacy-note" data-i18n="privacyNotice">位置情報は追跡しません。降車前に表示とアナウンスをご確認ください。</p>
         </section>
       </main>
 

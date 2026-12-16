@@ -433,11 +433,20 @@ async function main() {
               if (!stopData) {
                 throw new Error(`GTFSの停留所ID ${stop.stopId} がstops.txtにありません。`);
               }
+              const latitude = Number(stopData.stop_lat);
+              const longitude = Number(stopData.stop_lon);
+              if (!stopData.stop_lat || !stopData.stop_lon
+                || !Number.isFinite(latitude) || Math.abs(latitude) > 90
+                || !Number.isFinite(longitude) || Math.abs(longitude) > 180) {
+                throw new Error(`GTFSの停留所ID ${stop.stopId} の座標が無効です。`);
+              }
 
               return {
                 stopId: stop.stopId,
                 stopSequence: stop.stopSequence,
                 nameJa: stopData.stop_name,
+                latitude,
+                longitude,
                 nameEn: findEnglishTranslation(
                   translations,
                   "stops",

@@ -822,7 +822,7 @@ test("乗り場への案内は停留所選択とバス確認の間にあり、�
   const directionsIndex = htmlFile.indexOf('id="screen-stop-directions"');
   const checkIndex = htmlFile.indexOf('id="screen-check"');
   assert.ok(boardingIndex < directionsIndex && directionsIndex < checkIndex);
-  assert.equal([...htmlFile.matchAll(/data-progress-bar="\d+"/g)].length, 6);
+  assert.equal([...htmlFile.matchAll(/data-progress-bar="\d+"/g)].length, 5);
   assert.match(htmlFile, /id="stop-directions-unavailable"[^>]*hidden/);
   assert.match(htmlFile, /id="stop-directions-map"[^>]*title=/);
   assert.match(htmlFile, /id="stop-directions-map-unavailable"[^>]*hidden/);

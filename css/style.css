@@ -1573,6 +1573,54 @@ button {
   text-align: center;
 }
 
+.ride-location {
+  width: 100%;
+  margin: 0 0 20px;
+  padding: 16px;
+  border: 1px solid var(--color-border);
+  border-radius: 12px;
+  text-align: left;
+}
+
+.ride-location h2 {
+  margin: 0 0 6px;
+  font-size: 1.1rem;
+}
+
+.ride-location-intro,
+.ride-location-status {
+  font-size: 0.85rem;
+  line-height: 1.5;
+}
+
+.ride-location-status {
+  color: #33465a;
+}
+
+.ride-location-summary {
+  display: grid;
+  gap: 5px;
+  padding: 12px;
+  border-radius: 8px;
+  background: #e8f4ed;
+  font-size: 0.9rem;
+}
+
+.ride-location-summary[hidden] {
+  display: none;
+}
+
+.route-stop.is-nearby .route-stop-marker {
+  border-color: #087c4b;
+  background: #087c4b;
+  box-shadow: 0 0 0 4px #d5efdf;
+}
+
+.route-stop-nearby {
+  color: #087044;
+  font-size: 0.76rem;
+}
+
 .alighting-primary {
   margin: 0;
   color: #17243b;

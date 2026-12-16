@@ -12,6 +12,7 @@ import {
 } from "./busService.js";
 import { getStopPhotoDescription, getTranslation } from "./translations.js";
 import { getStopNavigation, getWalkingRouteEmbedUrl } from "./stopNavigation.js";
+import { createRideLocationTracker } from "./rideLocation.js";
 
 // HTMLに定義した要素を取得し、画面更新とユーザー操作で共有します。
 const page = document.querySelector(".page");
@@ -114,6 +115,11 @@ let nearbyStopsRequestId = 0;
 let walkingRouteRequestId = 0;
 let walkingRouteStatusKey = "";
 let activeWalkingRoute = null;
+let rideLocationState = { active: false, statusKey: "rideLocationIdle", index: null };
+const rideLocationTracker = createRideLocationTracker(navigator.geolocation, (state) => {
+  rideLocationState = state;
+  renderRideLocation();
+});
 
 // 選択中の言語で翻訳文を取得します。
 function text(key, values = {}) {
@@ -717,7 +723,8 @@ function renderGuide() {
 
   renderFare(currentGuide.fare);
 
-  renderRouteStops();
+  renderRouteStops(document.querySelector("#route-stop-list"));
+  renderRideLocation();
 }
 
 // 登録済みの乗り場だけ、写真とGoogleマップの固定地図・徒歩ルートを表示します。
@@ -774,8 +781,7 @@ function renderStopDirections(stop) {
 }
 
 // 乗車停留所から降車停留所までの経路を、停車順に一覧表示します。
-function renderRouteStops() {
-  const routeStops = document.querySelector("#route-stop-list");
+function renderRouteStops(routeStops, nearbyIndex = null) {
   routeStops.replaceChildren();
   currentGuide.boardingStop.itineraryStops.forEach((stop, index, stops) => {
     const item = document.createElement("li");
@@ -784,7 +790,8 @@ function renderRouteStops() {
     item.className = [
       "route-stop",
       isBoardingStop ? "is-boarding" : "",
-      isAlightingStop ? "is-alighting" : ""
+      isAlightingStop ? "is-alighting" : "",
+      index === nearbyIndex ? "is-nearby" : ""
     ].filter(Boolean).join(" ");
     const marker = document.createElement("span");
     marker.className = "route-stop-marker";
@@ -813,10 +820,39 @@ function renderRouteStops() {
       status.textContent = text(isBoardingStop ? "boardAt" : "getOffAt");
       copy.append(status);
     }
+    if (index === nearbyIndex) {
+      const nearby = document.createElement("strong");
+      nearby.className = "route-stop-nearby";
+      nearby.textContent = text("rideLocationNearby");
+      copy.append(nearby);
+    }
 
     item.append(marker, copy);
     routeStops.append(item);
   });
+}
+
+function renderRideLocation() {
+  const button = document.querySelector("#ride-location-button");
+  button.textContent = text(rideLocationState.active ? "rideLocationStop" : "rideLocationStart");
+  document.querySelector("#ride-location-status").textContent = text(rideLocationState.statusKey);
+  const summary = document.querySelector("#ride-location-summary");
+  const stops = currentGuide?.boardingStop?.itineraryStops;
+  const index = rideLocationState.index;
+  summary.hidden = !stops || index === null;
+  if (!summary.hidden) {
+    document.querySelector("#ride-location-remaining").textContent =
+      text("rideLocationRemaining", { count: stops.length - index - 1 });
+    document.querySelector("#ride-location-next").textContent = index + 1 < stops.length
+      ? text("rideLocationNext", { stopName: displayStopName(stops[index + 1]) })
+      : text("rideLocationDestinationNearby");
+  }
+  const list = document.querySelector("#ride-location-stops");
+  if (stops) {
+    renderRouteStops(list, index);
+  } else {
+    list.replaceChildren();
+  }
 }
 
 // 必須の選択やバス一致確認の状態に応じて、次へ進むボタンを有効化します。
@@ -961,6 +997,9 @@ function setScreen(screenName, moveFocus = true, recordHistory = true) {
     document.querySelector("#walking-route-button").disabled = false;
     document.querySelector("#stop-directions-map").removeAttribute("src");
   }
+  if (currentScreen === "aboard" && screenName !== "aboard") {
+    rideLocationTracker.stop();
+  }
   if (screenName === "home") {
     resetNearbyStops();
   }
@@ -1099,6 +1138,12 @@ async function initialize() {
 // 初期表示は英語にし、データ読み込み中は開始ボタンを無効にします。
 window.history.replaceState(navigationState("welcome"), "");
 window.addEventListener("popstate", handleHistoryNavigation);
+window.addEventListener("pagehide", () => rideLocationTracker.stop());
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && rideLocationState.active) {
+    rideLocationTracker.stop("rideLocationPaused");
+  }
+});
 updateStaticText(currentLanguage);
 renderCurrentScreen();
 
@@ -1125,6 +1170,13 @@ welcomeActionButton.addEventListener("click", () => {
   setScreen("home");
 });
 homeActionButton.addEventListener("click", openBoardingScreen);
+document.querySelector("#ride-location-button").addEventListener("click", () => {
+  if (rideLocationState.active) {
+    rideLocationTracker.stop();
+  } else if (currentGuide && currentScreen === "aboard") {
+    rideLocationTracker.start(currentGuide.boardingStop.itineraryStops);
+  }
+});
 document.querySelector("#walking-route-button").addEventListener("click", async (event) => {
   if (!navigator.geolocation) {
     walkingRouteStatusKey = "walkingRouteUnavailable";
