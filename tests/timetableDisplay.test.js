@@ -21,6 +21,33 @@ const openFunction = source.slice(
   source.indexOf("// 画面上の戻るボタン")
 );
 
+test("運賃は時刻の下に表示し、4/6と5/6の金額とIC運賃情報を一致させる", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.ok(html.indexOf('id="arrival-time-note"') < html.indexOf('id="check-fare-amount"'));
+  assert.ok(html.indexOf('id="check-fare-amount"') < html.indexOf('id="next-bus-button"'));
+  const elements = new Map();
+  const document = { querySelector(selector) {
+    if (!elements.has(selector)) elements.set(selector, {});
+    return elements.get(selector);
+  } };
+  const render = runInNewContext(`
+    const currentLanguage = "ja";
+    function text(key, values) { return values ? key + ":" + values.fare : key; }
+    ${renderFunction}
+    renderFare;
+  `, { document });
+  render({ price: 210, icPrice: null });
+  assert.equal(elements.get("#check-fare-amount").textContent, "￥210");
+  assert.equal(elements.get("#fare-amount").textContent, "￥210");
+  assert.equal(elements.get("#check-fare-note").textContent, "fareNotSpecified");
+  assert.equal(elements.get("#fare-note").textContent, "fareNotSpecified");
+  render({ price: 220, icPrice: 215 });
+  assert.equal(elements.get("#check-fare-amount").textContent, "￥220");
+  assert.equal(elements.get("#fare-amount").textContent, "￥220");
+  assert.equal(elements.get("#check-fare-note").textContent, "icFare:215");
+  assert.equal(elements.get("#fare-note").textContent, "icFare:215");
+});
+
 test("時刻表の乗降時刻と停留所を表示し、取得中・運行なし・エラーを区別する", () => {
   const elements = new Map();
   const document = { querySelector(selector) {

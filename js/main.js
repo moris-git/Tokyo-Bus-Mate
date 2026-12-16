@@ -649,6 +649,20 @@ function renderScheduledTimes(boardingStop, alightingStop) {
           : text("nextBusLoading");
 }
 
+function renderFare(fare) {
+  const locale = currentLanguage === "ja" ? "ja-JP" : "en-US";
+  const amount = `￥${fare.price.toLocaleString(locale)}`;
+  const note = fare.icPrice === null
+    ? text("fareNotSpecified")
+    : text("icFare", { fare: fare.icPrice.toLocaleString(locale) });
+  for (const selector of ["#check-fare-amount", "#fare-amount"]) {
+    document.querySelector(selector).textContent = amount;
+  }
+  for (const selector of ["#check-fare-note", "#fare-note"]) {
+    document.querySelector(selector).textContent = note;
+  }
+}
+
 // 選択内容から案内を組み立て、バス確認・降車案内・旅程画面へ反映します。
 function renderGuide() {
   if (!currentGuide) {
@@ -719,18 +733,7 @@ function renderGuide() {
   alightingNameSecondary.textContent = secondaryAlightingName;
   alightingNameSecondary.lang = currentLanguage === "en" ? "ja" : "en";
 
-  const fare = currentGuide.fare.price.toLocaleString(
-    currentLanguage === "ja" ? "ja-JP" : "en-US"
-  );
-  document.querySelector("#fare-amount").textContent = `￥${fare}`;
-  document.querySelector("#fare-note").textContent =
-    currentGuide.fare.icPrice === null
-      ? text("fareNotSpecified")
-      : text("icFare", {
-        fare: currentGuide.fare.icPrice.toLocaleString(
-          currentLanguage === "ja" ? "ja-JP" : "en-US"
-        )
-      });
+  renderFare(currentGuide.fare);
 
   document.querySelector("#summary-boarding-stop").textContent = displayStopName(boardingStop);
   document.querySelector("#summary-boarding-stop-en").textContent =
