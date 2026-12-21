@@ -84,7 +84,7 @@ const actionLabels = {
   boarding: "confirmBoardingStop",
   "stop-directions": "stopDirectionsContinue",
   check: "foundMyBus",
-  aboard: "returnHome"
+  aboard: "endGuide"
 };
 
 // 読み込み済みデータ、選択内容、現在の案内画面を保持します。

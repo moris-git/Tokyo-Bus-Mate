@@ -2,6 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { runInNewContext } from "node:vm";
+import { getTranslation } from "../js/translations.js";
 
 const source = await readFile(new URL("../js/main.js", import.meta.url), "utf8");
 const formatFunctions = source.slice(
@@ -20,6 +21,31 @@ const openFunction = source.slice(
   source.indexOf("function openBusCheck("),
   source.indexOf("// 画面上の戻るボタン")
 );
+
+test("最終画面の操作は案内終了と表示し、ホームへ戻る文言は維持する", () => {
+  const actionLabels = runInNewContext(source.slice(
+    source.indexOf("const actionLabels ="),
+    source.indexOf("// 読み込み済みデータ")
+  ) + "\nactionLabels");
+  assert.equal(getTranslation("ja", actionLabels.aboard), "案内を終了する");
+  assert.equal(getTranslation("en", actionLabels.aboard), "End guide");
+  assert.equal(getTranslation("ja", "returnHome"), "ホームに戻る");
+});
+
+test("4/5の停留所一覧だけを初期状態で閉じた折り畳みにする", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  const check = html.slice(html.indexOf('id="screen-check"'), html.indexOf('id="screen-aboard"'));
+  const aboard = html.slice(html.indexOf('id="screen-aboard"'), html.indexOf('id="screen-actions"'));
+  assert.match(check, /<details class="route-details">\s*<summary[^>]*data-i18n="routeStopsHeading"[^>]*>[\s\S]*?<\/summary>\s*<ol id="route-stop-list"[^>]*><\/ol>\s*<\/details>/);
+  assert.match(aboard, /<ol id="ride-location-stops"[^>]*><\/ol>/);
+  assert.doesNotMatch(aboard, /<details\b/);
+});
+
+test("音声案内を降車停留所の補助表記の横に配置し、状態を通知する", async () => {
+  const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
+  assert.match(html, /class="alighting-secondary-row"[\s\S]*?id="alighting-name-secondary"[\s\S]*?id="speak-alighting-soundwave"[^>]*aria-describedby="speech-status"[\s\S]*?data-i18n="audioGuide"[\s\S]*?<\/div>\s*<p id="speech-status"[^>]*aria-live="polite"/);
+  assert.doesNotMatch(html, /class="soundwave"/);
+});
 
 test("最終画面は観光地の写真を表示し、停留所の行き先では写真を消す", () => {
   const image = { removeAttribute(name) { if (name === "src") delete this.src; } };

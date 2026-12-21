@@ -221,22 +221,24 @@
               <button id="next-bus-button" class="secondary-button" type="button" data-i18n="nextBusButton">次のバスを表示</button>
             </div>
           </div>
-          <section class="route-details" aria-labelledby="route-stops-heading">
-            <h2 id="route-stops-heading" class="route-list-heading" data-i18n="routeStopsHeading">乗車停留所から降車停留所まで</h2>
+          <details class="route-details">
+            <summary class="route-list-heading" data-i18n="routeStopsHeading">乗車停留所から降車停留所まで</summary>
             <ol id="route-stop-list" class="route-stop-list"></ol>
-          </section>
+          </details>
         </section>
 
         <!-- バスに乗った後、降車停留所と現在地付近を確認する画面です。 -->
         <section id="screen-aboard" class="screen flow-screen aboard-screen" aria-labelledby="aboard-heading" hidden>
           <p class="eyebrow centered" data-i18n="yourDestinationStop">降車する停留所</p>
           <h1 id="aboard-heading" class="alighting-primary screen-heading" tabindex="-1" lang="ja"></h1>
-          <p id="alighting-name-secondary" class="alighting-secondary-name" lang="en"></p>
-          <!-- 音声マークを操作したときだけ、停留所の日本語名を読み上げます。 -->
+          <div class="alighting-secondary-row">
+            <p id="alighting-name-secondary" class="alighting-secondary-name" lang="en"></p>
+            <button id="speak-alighting-soundwave" class="audio-guide-button" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
+              <svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M3 9v6h4l5 4V5L7 9H3zm12.5-1.5a1 1 0 0 1 1.4 0 6.4 6.4 0 0 1 0 9 1 1 0 1 1-1.4-1.4 4.4 4.4 0 0 0 0-6.2 1 1 0 0 1 0-1.4zm2.8-2.8a1 1 0 0 1 1.4 0 10.4 10.4 0 0 1 0 14.6 1 1 0 0 1-1.4-1.4 8.4 8.4 0 0 0 0-11.8 1 1 0 0 1 0-1.4z"/></svg>
+              <span data-i18n="audioGuide">音声案内</span>
+            </button>
+          </div>
           <p id="speech-status" class="speech-status" role="status" aria-live="polite"></p>
-          <button id="speak-alighting-soundwave" class="soundwave" type="button" aria-label="停留所名を音声で聞く" data-i18n-aria-label="speakAlightingStop" aria-describedby="speech-status">
-            <i></i><i></i><i></i><i></i><i></i><i></i><i></i>
-          </button>
           <section class="ride-location" aria-labelledby="ride-location-heading">
             <h2 id="ride-location-heading" data-i18n="rideLocationHeading">現在地と停留所</h2>
             <p class="ride-location-intro" data-i18n="rideLocationIntro">位置情報を使い、近くの停留所から残りを推定します。</p>

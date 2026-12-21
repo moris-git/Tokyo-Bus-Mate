@@ -932,7 +932,7 @@ test("説明用ホームと5段階の案内画面はHTMLに定義する", () => 
   assert.match(htmlFile, /<img id="aboard-destination-art" class="destination-photo" alt="" hidden>/);
   assert.equal([...htmlFile.matchAll(/data-progress-bar="/g)].length, 5);
   assert.ok(routeStopListIndex > checkScreenIndex && routeStopListIndex < aboardScreenIndex);
-  assert.doesNotMatch(htmlFile, /<details class="route-details"|class="trip-endpoints"/);
+  assert.doesNotMatch(htmlFile, /class="trip-endpoints"/);
   assert.doesNotMatch(htmlFile, /id="check-ride-minutes"/);
   assert.doesNotMatch(htmlFile, /id="speak-alighting-button"/);
   assert.match(htmlFile, /id="speak-alighting-soundwave"/);
