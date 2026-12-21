@@ -80,16 +80,11 @@ const stopImageById = {
 };
 // 0131-05は写真の対応を確認中ですが、停留所の選択肢からは除外しません。
 const stopImageIds = new Set([...Object.keys(stopImageById), "0131-05"]);
-// 写真と選択した乗り場の対応を確認するまで注意を表示します。
-const unverifiedPhotoStopIds = new Set([
-  "0601-01", "0601-02", "1268-01", "1268-02", "0396-02", "0035-10", "0038-03",
-  "0032-04", "0133-09"
-]);
 const actionLabels = {
   boarding: "confirmBoardingStop",
   "stop-directions": "stopDirectionsContinue",
   check: "foundMyBus",
-  aboard: "returnHome"
+  aboard: "endGuide"
 };
 
 // 読み込み済みデータ、選択内容、現在の案内画面を保持します。
@@ -315,14 +310,15 @@ function selectDestination(destination) {
 
 function createDestinationCard(destination) {
   const isSelected = destination.id === currentDestinationId;
-  const nearestStopName = destination.type !== "stop"
+  const isStop = destination.type === "stop";
+  const nearestStopName = !isStop
     ? currentLanguage === "en"
       ? destination.alightingNameRomanized || destination.alightingNameJa
       : destination.alightingNameJa
     : "";
   const card = document.createElement("button");
   card.type = "button";
-  card.className = "destination-card";
+  card.className = isStop ? "destination-card stop-destination-card" : "destination-card";
   card.setAttribute("aria-pressed", String(isSelected));
   const ariaLabelParts = [
     destination.nameEn || destination.nameJa,
@@ -331,17 +327,29 @@ function createDestinationCard(destination) {
   if (nearestStopName) {
     ariaLabelParts.push(text("destinationNearestStop", { stopName: nearestStopName }));
   }
+  if (isStop && destination.directionNameJa) {
+    ariaLabelParts.push(text("stopDestinationDirection", { direction: destination.directionNameJa }));
+  }
   ariaLabelParts.push(isSelected ? text("selected") : text("choose"));
   card.setAttribute("aria-label", ariaLabelParts.join(", "));
   card.addEventListener("click", () => selectDestination(destination));
 
-  const image = document.createElement("img");
-  image.className = "destination-image";
-  image.src = `./${destination.image}`;
-  image.alt = "";
-  image.loading = "lazy";
-  image.decoding = "async";
-  image.setAttribute("aria-hidden", "true");
+  if (isStop) {
+    const icon = document.createElement("span");
+    icon.className = "stop-destination-icon";
+    icon.textContent = "🚏";
+    icon.setAttribute("aria-hidden", "true");
+    card.append(icon);
+  } else {
+    const image = document.createElement("img");
+    image.className = "destination-image";
+    image.src = `./${destination.image}`;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.setAttribute("aria-hidden", "true");
+    card.append(image);
+  }
 
   const content = document.createElement("span");
   content.className = "destination-card-content";
@@ -358,15 +366,7 @@ function createDestinationCard(destination) {
     nearestStop.textContent = text("destinationNearestStop", { stopName: nearestStopName });
     content.append(nearestStop);
   }
-  if (destination.type === "stop" && destination.directionNameJa) {
-    const direction = document.createElement("span");
-    direction.className = "destination-direction";
-    direction.textContent = text("stopDestinationDirection", {
-      direction: destination.directionNameJa
-    });
-    content.append(direction);
-  }
-  card.append(image, content, createSelectionIndicator(isSelected));
+  card.append(content, createSelectionIndicator(isSelected));
   return card;
 }
 
@@ -486,11 +486,6 @@ function populateBoardingStops(selectedStopId = "") {
       const photoStatus = document.createElement("small");
       photoStatus.className = "stop-photo-status";
       photoStatus.textContent = text("photoComingSoon");
-      copy.append(photoStatus);
-    } else if (destination.id !== "ueno-zoo" && unverifiedPhotoStopIds.has(stop.stopId)) {
-      const photoStatus = document.createElement("small");
-      photoStatus.className = "stop-photo-status";
-      photoStatus.textContent = text("stopPhotoUnverifiedShort");
       copy.append(photoStatus);
     }
     if (isNearestStop && currentLocation) {
@@ -727,18 +722,15 @@ function renderGuide() {
   renderRideLocation();
 }
 
-// 登録済みの乗り場だけ、写真とGoogleマップの固定地図・徒歩ルートを表示します。
+// 登録済みの乗り場のGoogleマップと徒歩ルートを表示します。
 function renderStopDirections(stop) {
   const navigation = getStopNavigation(stop.stopId);
   const available = document.querySelector("#stop-directions-available");
   const unavailable = document.querySelector("#stop-directions-unavailable");
   const map = document.querySelector("#stop-directions-map");
   const mapUnavailable = document.querySelector("#stop-directions-map-unavailable");
-  const photo = document.querySelector("#stop-directions-photo");
-  const photoUnavailable = document.querySelector("#stop-directions-photo-unavailable");
-  const photoWarning = document.querySelector("#stop-directions-photo-warning");
   const link = document.querySelector("#stop-directions-link");
-  const walkingRouteButton = document.querySelector("#walking-route-button");
+  const walkingRouteLabel = document.querySelector("#walking-route-label");
   document.querySelector("#walking-route-status").textContent =
     walkingRouteStatusKey ? text(walkingRouteStatusKey) : "";
   document.querySelector("#stop-directions-name").textContent =
@@ -747,25 +739,14 @@ function renderStopDirections(stop) {
   unavailable.hidden = Boolean(navigation);
   if (!navigation) {
     map.removeAttribute("src");
-    photo.removeAttribute("src");
     link.removeAttribute("href");
     return;
   }
-  walkingRouteButton.textContent = text(
+  walkingRouteLabel.textContent = text(
     activeWalkingRoute?.stopId === stop.stopId
       ? "refreshWalkingRoute"
       : "showWalkingRoute"
   );
-  const photoPath = stopImageById[stop.stopId];
-  photo.hidden = !photoPath;
-  photoUnavailable.hidden = Boolean(photoPath);
-  if (photoPath) {
-    photo.src = `./images/stops/${photoPath}`;
-  } else {
-    photo.removeAttribute("src");
-  }
-  photo.alt = text("stopDirectionsPhotoAlt", { stopName: stop.nameJa });
-  photoWarning.hidden = !photoPath || !unverifiedPhotoStopIds.has(stop.stopId);
   map.title = text("stopDirectionsMapTitle", { stopName: stop.nameJa });
   const mapUrl = activeWalkingRoute?.stopId === stop.stopId
     ? activeWalkingRoute.url

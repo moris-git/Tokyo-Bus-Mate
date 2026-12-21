@@ -12,6 +12,10 @@ const renderFunction = source.slice(
   source.indexOf("function renderDestinations("),
   source.indexOf("// 選択中の目的地と、それに対応する検証済み路線情報")
 );
+const cardFunction = source.slice(
+  source.indexOf("function createDestinationCard("),
+  source.indexOf("// 検索結果を観光地と降車停留所")
+);
 
 function createApp() {
   return runInNewContext(`
@@ -77,4 +81,49 @@ test("停留所の一覧は検索時だけ表示し、検索結果なしも判�
   assert.equal(app.results().emptyHidden, false);
   app.search("");
   assert.equal(app.results().stopSectionHidden, true);
+});
+
+test("降車停留所は写真と行先表示なしで名前を表示し、観光地の写真は維持する", () => {
+  class Element {
+    constructor(tag) {
+      this.tag = tag;
+      this.children = [];
+      this.attributes = {};
+      this.listeners = {};
+    }
+    setAttribute(name, value) { this.attributes[name] = value; }
+    addEventListener(name, handler) { this.listeners[name] = handler; }
+    append(...children) { this.children.push(...children); }
+  }
+  const app = runInNewContext(`
+    let currentDestinationId = "";
+    let selected = null;
+    const currentLanguage = "ja";
+    function selectDestination(destination) { selected = destination.id; }
+    function text(key, values = {}) { return key + (values.direction || values.stopName || ""); }
+    function createSelectionIndicator(isSelected) { return { isSelected }; }
+    ${cardFunction}
+    ({ createDestinationCard, setSelected: (id) => { currentDestinationId = id; }, selected: () => selected });
+  `, { document: { createElement: (tag) => new Element(tag) } });
+
+  const stop = { id: "stop", type: "stop", nameJa: "浅草一丁目", nameEn: "Asakusa-Itchome", directionNameJa: "平井駅前", image: "unused.jpg" };
+  const card = app.createDestinationCard(stop);
+  assert.match(card.className, /stop-destination-card/);
+  assert.equal(card.children.some((child) => child.tag === "img"), false);
+  const content = card.children.find((child) => child.className === "destination-card-content");
+  assert.deepEqual(content.children.map((child) => child.textContent), [
+    "浅草一丁目", "Asakusa-Itchome"
+  ]);
+  assert.match(card.attributes["aria-label"], /stopDestinationDirection平井駅前/);
+  card.listeners.click();
+  assert.equal(app.selected(), "stop");
+  app.setSelected("stop");
+  assert.equal(app.createDestinationCard(stop).attributes["aria-pressed"], "true");
+
+  const place = app.createDestinationCard({
+    id: "place", type: "place", nameJa: "雷門", nameEn: "Kaminarimon",
+    image: "images/spots/photo.jpg", alightingNameJa: "浅草雷門"
+  });
+  assert.equal(place.children.find((child) => child.tag === "img").src, "./images/spots/photo.jpg");
+  assert.doesNotMatch(place.className, /stop-destination-card/);
 });

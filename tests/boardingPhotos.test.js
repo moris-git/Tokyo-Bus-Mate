@@ -91,13 +91,24 @@ test("上野動物園の乗車候補は上野駅前の仮写真を表示し、�
   cards[2].children[1].children[0].listeners.click();
   assert.equal(body.children[1].children[0].children[2].textContent, getStopPhotoDescription("ja", "0133-08"));
   cards[3].children[1].children[0].listeners.click();
-  assert.equal(body.children[2].children[0].children.length, 2);
+  assert.equal(body.children[2].children[0].children[2].textContent, getStopPhotoDescription("ja", "0032-01"));
 });
 
-test("他の行き先では写真未準備・写真確認中の表示を維持する", () => {
+test("拡大できる全停留所の写真に日英の説明がある", () => {
+  const stopIds = runInNewContext(`${photoSettings} [...Object.keys(stopImageById), "0131-05"]`);
+  for (const stopId of stopIds) {
+    for (const language of ["ja", "en"]) {
+      const description = getStopPhotoDescription(language, stopId);
+      assert.ok(description, `${stopId} (${language}) の写真説明が必要です`);
+      assert.doesNotMatch(description, /写真には、/);
+    }
+  }
+});
+
+test("他の行き先では写真未準備を表示し、写真確認中は表示しない", () => {
   const { cards, body } = createApp("another-destination");
   assert.equal(cards[0].children[0].children[0].children[1].textContent, "photoComingSoon");
-  assert.equal(cards[1].children[0].children[1].children[1].textContent, "stopPhotoUnverifiedShort");
+  assert.equal(cards[1].children[0].children[1].children.some((item) => item.className === "stop-photo-status"), false);
   cards[1].children[1].children[0].listeners.click();
   assert.equal(body.children[0].children[0].children[2].textContent, getStopPhotoDescription("ja", "0601-01"));
 });
