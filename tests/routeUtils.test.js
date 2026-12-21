@@ -881,6 +881,14 @@ test("写真がない乗り場でも地図と徒歩ルートを表示し、写�
   assert.equal(elements.get("#stop-directions-photo-unavailable").hidden, true);
 });
 
+test("両方の言語切り替えはENを左、日本語を右に配置し、ENを初期選択する", () => {
+  const switches = [...htmlFile.matchAll(/<div class="[^"]*\blanguage-switch\b[^"]*"[^>]*>([\s\S]*?)<\/div>/g)];
+  assert.equal(switches.length, 2);
+  for (const [, buttons] of switches) {
+    assert.match(buttons, /data-language="en" aria-pressed="true"[\s\S]*data-language="ja" aria-pressed="false"/);
+  }
+});
+
 test("説明用ホームと5段階の案内画面はHTMLに定義する", () => {
   for (const screenName of ["welcome", "home", "boarding", "stop-directions", "check", "aboard"]) {
     assert.ok(
