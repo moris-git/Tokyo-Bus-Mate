@@ -564,8 +564,8 @@ test("画面文言を日本語と英語で取得できる", () => {
   assert.equal(getTranslation("en", "arrivalTimeLabel"), "Estimated arrival time");
   assert.equal(getTranslation("ja", "nearestStop"), "最寄りの停留所");
   assert.equal(getTranslation("en", "nearestStop"), "Nearest stop");
-  assert.equal(getTranslation("ja", "previousBusButton"), "前の時刻に戻す");
-  assert.equal(getTranslation("en", "previousBusButton"), "Show previous time");
+  assert.equal(getTranslation("ja", "previousBusButton"), "前のバスを表示");
+  assert.equal(getTranslation("en", "previousBusButton"), "Show previous bus");
   assert.equal(getTranslation("ja", "speakAlightingStop"), "停留所名を音声で聞く");
   assert.equal(
     getTranslation("ja", "speechStopUnavailable"),
