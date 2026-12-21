@@ -494,7 +494,7 @@ test("停留所の写真説明は写真固有の案内だけを表示する", ()
         getTranslation(language, `stopDescription_${stopId.replace("-", "_")}`)
       );
     }
-    assert.equal(getStopPhotoDescription(language, "0032-01"), "");
+    assert.equal(getStopPhotoDescription(language, "unknown"), "");
   }
   assert.match(getStopPhotoDescription("ja", "0133-08"), /京成上野駅.*正面口/);
   assert.match(getStopPhotoDescription("ja", "0131-05"), /高架下.*①〜③.*中央.*②/);

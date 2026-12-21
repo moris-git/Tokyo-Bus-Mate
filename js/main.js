@@ -492,11 +492,6 @@ function populateBoardingStops(selectedStopId = "") {
       photoStatus.className = "stop-photo-status";
       photoStatus.textContent = text("photoComingSoon");
       copy.append(photoStatus);
-    } else if (destination.id !== "ueno-zoo" && unverifiedPhotoStopIds.has(stop.stopId)) {
-      const photoStatus = document.createElement("small");
-      photoStatus.className = "stop-photo-status";
-      photoStatus.textContent = text("stopPhotoUnverifiedShort");
-      copy.append(photoStatus);
     }
     if (isNearestStop && currentLocation) {
       const distance = getDistanceToStop(currentLocation, stop);
