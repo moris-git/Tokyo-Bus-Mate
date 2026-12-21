@@ -826,11 +826,14 @@ test("乗り場への案内は停留所選択とバス確認の間にあり、�
   assert.match(htmlFile, /id="stop-directions-unavailable"[^>]*hidden/);
   assert.match(htmlFile, /id="stop-directions-map"[^>]*title=/);
   assert.match(htmlFile, /id="stop-directions-map-unavailable"[^>]*hidden/);
-  assert.match(htmlFile, /id="stop-directions-photo-unavailable"[^>]*hidden/);
+  const directionsMarkup = htmlFile.slice(directionsIndex, checkIndex);
+  assert.doesNotMatch(directionsMarkup, /id="stop-directions-photo/);
+  assert.match(directionsMarkup, /id="walking-route-button"/);
+  assert.match(directionsMarkup, /data-i18n="stopDirectionsPrivacy"/);
   assert.match(htmlFile, /id="stop-directions-link"[^>]*target="_blank"[^>]*rel="noopener noreferrer"/);
 });
 
-test("写真がない乗り場でも地図と徒歩ルートを表示し、写真の表示状態を切り替える", async () => {
+test("乗り場に応じて地図と徒歩ルートを表示し、未登録時は表示しない", async () => {
   const source = await readFile(new URL("../js/main.js", import.meta.url), "utf8");
   const functionSource = source.slice(
     source.indexOf("function renderStopDirections(stop) {"),
@@ -853,32 +856,28 @@ test("写真がない乗り場でも地図と徒歩ルートを表示し、写�
   const render = runInNewContext(`${functionSource}\nrenderStopDirections`, {
     document,
     getStopNavigation,
-    stopImageById: { "0133-09": "photo.jpg" },
-    unverifiedPhotoStopIds: new Set(["0133-09"]),
     walkingRouteStatusKey: "",
     get activeWalkingRoute() { return state.activeWalkingRoute; },
     currentLanguage: "ja",
     text: (key) => key
   });
   render({ stopId: "0133-09", nameJa: "上野公園山下" });
-  assert.equal(elements.get("#walking-route-button").textContent, "showWalkingRoute");
-  assert.equal(elements.get("#stop-directions-photo").hidden, false);
-  assert.equal(elements.get("#stop-directions-photo-warning").hidden, false);
+  assert.equal(elements.get("#walking-route-label").textContent, "showWalkingRoute");
+  assert.equal(elements.get("#stop-directions-map").src, getStopNavigation("0133-09").embedUrl);
   state.activeWalkingRoute = { stopId: "0133-09", url: "walking-route-url" };
   render({ stopId: "0133-09", nameJa: "上野公園山下" });
-  assert.equal(elements.get("#walking-route-button").textContent, "refreshWalkingRoute");
+  assert.equal(elements.get("#walking-route-label").textContent, "refreshWalkingRoute");
+  assert.equal(elements.get("#stop-directions-map").src, "walking-route-url");
   render({ stopId: "0131-05", nameJa: "上野駅前" });
-  assert.equal(elements.get("#walking-route-button").textContent, "showWalkingRoute");
+  assert.equal(elements.get("#walking-route-label").textContent, "showWalkingRoute");
   assert.equal(elements.get("#stop-directions-available").hidden, false);
-  assert.equal(elements.get("#stop-directions-photo").hidden, true);
-  assert.equal(elements.get("#stop-directions-photo").src, undefined);
-  assert.equal(elements.get("#stop-directions-photo-unavailable").hidden, false);
-  assert.equal(elements.get("#stop-directions-photo-warning").hidden, true);
   assert.equal(elements.get("#stop-directions-map").src, getStopNavigation("0131-05").embedUrl);
   assert.equal(elements.get("#stop-directions-link").href, getStopNavigation("0131-05").directionsUrl);
-  render({ stopId: "0133-09", nameJa: "上野公園山下" });
-  assert.equal(elements.get("#stop-directions-photo").hidden, false);
-  assert.equal(elements.get("#stop-directions-photo-unavailable").hidden, true);
+  render({ stopId: "unknown", nameJa: "未登録" });
+  assert.equal(elements.get("#stop-directions-available").hidden, true);
+  assert.equal(elements.get("#stop-directions-unavailable").hidden, false);
+  assert.equal(elements.get("#stop-directions-map").src, undefined);
+  assert.equal(elements.get("#stop-directions-link").href, undefined);
 });
 
 test("両方の言語切り替えはENを左、日本語を右に配置し、ENを初期選択する", () => {

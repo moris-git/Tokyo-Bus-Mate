@@ -147,19 +147,33 @@
         <section id="screen-stop-directions" class="screen flow-screen stop-directions-screen" aria-labelledby="stop-directions-heading" hidden>
           <p class="eyebrow" data-i18n="stopDirectionsEyebrow">乗車停留所への案内</p>
           <h1 id="stop-directions-heading" class="screen-heading" tabindex="-1" data-i18n="stopDirectionsHeading">乗車停留所へ向かう</h1>
-          <p id="stop-directions-name" class="stop-directions-name"></p>
+          <p class="screen-intro" data-i18n="stopDirectionsIntro">選択した乗車停留所の場所と、そこまでの行き方を案内します。</p>
+          <div class="stop-directions-summary">
+            <span class="stop-directions-summary-icon" aria-hidden="true">🚏</span>
+            <div>
+              <span class="small-label" data-i18n="boardingStop">乗車停留所</span>
+              <strong id="stop-directions-name" class="stop-directions-name"></strong>
+            </div>
+          </div>
           <div id="stop-directions-available" hidden>
-            <img id="stop-directions-photo" class="stop-directions-photo" alt="" hidden>
-            <p id="stop-directions-photo-unavailable" class="info-note" role="status" hidden data-i18n="photoComingSoon">写真準備中</p>
-            <p id="stop-directions-photo-warning" class="info-note" hidden data-i18n="stopPhotoUnverified">写真は選択した方向の乗り場と異なる可能性があります。現地の表示を確認してください。</p>
-            <p class="stop-directions-note" data-i18n="stopDirectionsCheck">地図の位置は目安です。写真がある場合は参考にし、停留所の表示で乗り場とバスの行き先を確認してください。</p>
             <iframe id="stop-directions-map" class="stop-directions-map" title="乗車停留所の地図" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allowfullscreen hidden></iframe>
             <p id="stop-directions-map-unavailable" class="info-note" role="status" hidden data-i18n="stopDirectionsMapUnavailable">地図は準備中です。徒歩ルートはGoogleマップで確認できます。</p>
-            <p class="stop-directions-note" data-i18n="walkingRoutePrivacy">経路表示では、現在地と乗り場の位置をGoogleに送信します。位置情報の許可が必要です。</p>
-            <button id="walking-route-button" class="secondary-button" type="button" data-i18n="showWalkingRoute">現在地からの徒歩経路を表示</button>
+            <p class="stop-directions-note" data-i18n="stopDirectionsCheck">地図の位置は目安です。現地の停留所表示とバスの行き先を確認してください。</p>
+            <h2 class="stop-route-heading" data-i18n="stopRouteHeading">経路の表示方法を選ぶ</h2>
+            <div class="stop-route-options">
+              <button id="walking-route-button" class="stop-route-option stop-route-option-primary" type="button">
+                <span class="stop-route-icon" aria-hidden="true">📱</span>
+                <span class="stop-route-copy"><strong id="walking-route-label" data-i18n="showWalkingRoute">このサイトで経路を見る</strong><small data-i18n="walkingRouteOptionHelp">現在地からの徒歩経路をこの画面に表示します。</small></span>
+                <span class="stop-route-arrow" aria-hidden="true">›</span>
+              </button>
+              <a id="stop-directions-link" class="stop-route-option" target="_blank" rel="noopener noreferrer">
+                <span class="stop-route-icon" aria-hidden="true">🗺️</span>
+                <span class="stop-route-copy"><strong data-i18n="stopDirectionsOpenMap">Googleマップで開く</strong><small data-i18n="stopDirectionsOpenMapHelp">Googleマップで徒歩経路を確認します。</small></span>
+                <span class="stop-route-arrow" aria-hidden="true">›</span>
+              </a>
+            </div>
             <p id="walking-route-status" class="stop-directions-note" role="status" aria-live="polite"></p>
-            <p class="stop-directions-note" data-i18n="stopDirectionsPrivacy">地図を表示する場合はGoogleから読み込まれます。徒歩ルートを開くとGoogleマップに移動し、Google側で位置情報の許可を求められる場合があります。</p>
-            <a id="stop-directions-link" class="secondary-button stop-directions-link" target="_blank" rel="noopener noreferrer" data-i18n="stopDirectionsOpenMap">Googleマップで徒歩ルートを見る</a>
+            <p class="stop-directions-privacy" data-i18n="stopDirectionsPrivacy">地図はGoogleから読み込まれます。サイト内の経路表示では、現在地と乗り場の位置をGoogleに送信します。位置情報の許可が必要です。Googleマップでも許可を求められる場合があります。</p>
           </div>
           <p id="stop-directions-unavailable" class="info-note" role="status" hidden data-i18n="stopDirectionsUnavailable">この乗り場の地図は準備中です。停留所の表示を確認し、次の画面へ進んでください。</p>
         </section>

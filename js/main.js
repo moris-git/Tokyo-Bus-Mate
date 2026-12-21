@@ -80,11 +80,6 @@ const stopImageById = {
 };
 // 0131-05は写真の対応を確認中ですが、停留所の選択肢からは除外しません。
 const stopImageIds = new Set([...Object.keys(stopImageById), "0131-05"]);
-// 写真と選択した乗り場の対応を確認するまで注意を表示します。
-const unverifiedPhotoStopIds = new Set([
-  "0601-01", "0601-02", "1268-01", "1268-02", "0396-02", "0035-10", "0038-03",
-  "0032-04", "0133-09"
-]);
 const actionLabels = {
   boarding: "confirmBoardingStop",
   "stop-directions": "stopDirectionsContinue",
@@ -727,18 +722,15 @@ function renderGuide() {
   renderRideLocation();
 }
 
-// 登録済みの乗り場だけ、写真とGoogleマップの固定地図・徒歩ルートを表示します。
+// 登録済みの乗り場のGoogleマップと徒歩ルートを表示します。
 function renderStopDirections(stop) {
   const navigation = getStopNavigation(stop.stopId);
   const available = document.querySelector("#stop-directions-available");
   const unavailable = document.querySelector("#stop-directions-unavailable");
   const map = document.querySelector("#stop-directions-map");
   const mapUnavailable = document.querySelector("#stop-directions-map-unavailable");
-  const photo = document.querySelector("#stop-directions-photo");
-  const photoUnavailable = document.querySelector("#stop-directions-photo-unavailable");
-  const photoWarning = document.querySelector("#stop-directions-photo-warning");
   const link = document.querySelector("#stop-directions-link");
-  const walkingRouteButton = document.querySelector("#walking-route-button");
+  const walkingRouteLabel = document.querySelector("#walking-route-label");
   document.querySelector("#walking-route-status").textContent =
     walkingRouteStatusKey ? text(walkingRouteStatusKey) : "";
   document.querySelector("#stop-directions-name").textContent =
@@ -747,25 +739,14 @@ function renderStopDirections(stop) {
   unavailable.hidden = Boolean(navigation);
   if (!navigation) {
     map.removeAttribute("src");
-    photo.removeAttribute("src");
     link.removeAttribute("href");
     return;
   }
-  walkingRouteButton.textContent = text(
+  walkingRouteLabel.textContent = text(
     activeWalkingRoute?.stopId === stop.stopId
       ? "refreshWalkingRoute"
       : "showWalkingRoute"
   );
-  const photoPath = stopImageById[stop.stopId];
-  photo.hidden = !photoPath;
-  photoUnavailable.hidden = Boolean(photoPath);
-  if (photoPath) {
-    photo.src = `./images/stops/${photoPath}`;
-  } else {
-    photo.removeAttribute("src");
-  }
-  photo.alt = text("stopDirectionsPhotoAlt", { stopName: stop.nameJa });
-  photoWarning.hidden = !photoPath || !unverifiedPhotoStopIds.has(stop.stopId);
   map.title = text("stopDirectionsMapTitle", { stopName: stop.nameJa });
   const mapUrl = activeWalkingRoute?.stopId === stop.stopId
     ? activeWalkingRoute.url
