@@ -315,14 +315,15 @@ function selectDestination(destination) {
 
 function createDestinationCard(destination) {
   const isSelected = destination.id === currentDestinationId;
-  const nearestStopName = destination.type !== "stop"
+  const isStop = destination.type === "stop";
+  const nearestStopName = !isStop
     ? currentLanguage === "en"
       ? destination.alightingNameRomanized || destination.alightingNameJa
       : destination.alightingNameJa
     : "";
   const card = document.createElement("button");
   card.type = "button";
-  card.className = "destination-card";
+  card.className = isStop ? "destination-card stop-destination-card" : "destination-card";
   card.setAttribute("aria-pressed", String(isSelected));
   const ariaLabelParts = [
     destination.nameEn || destination.nameJa,
@@ -331,17 +332,29 @@ function createDestinationCard(destination) {
   if (nearestStopName) {
     ariaLabelParts.push(text("destinationNearestStop", { stopName: nearestStopName }));
   }
+  if (isStop && destination.directionNameJa) {
+    ariaLabelParts.push(text("stopDestinationDirection", { direction: destination.directionNameJa }));
+  }
   ariaLabelParts.push(isSelected ? text("selected") : text("choose"));
   card.setAttribute("aria-label", ariaLabelParts.join(", "));
   card.addEventListener("click", () => selectDestination(destination));
 
-  const image = document.createElement("img");
-  image.className = "destination-image";
-  image.src = `./${destination.image}`;
-  image.alt = "";
-  image.loading = "lazy";
-  image.decoding = "async";
-  image.setAttribute("aria-hidden", "true");
+  if (isStop) {
+    const icon = document.createElement("span");
+    icon.className = "stop-destination-icon";
+    icon.textContent = "🚏";
+    icon.setAttribute("aria-hidden", "true");
+    card.append(icon);
+  } else {
+    const image = document.createElement("img");
+    image.className = "destination-image";
+    image.src = `./${destination.image}`;
+    image.alt = "";
+    image.loading = "lazy";
+    image.decoding = "async";
+    image.setAttribute("aria-hidden", "true");
+    card.append(image);
+  }
 
   const content = document.createElement("span");
   content.className = "destination-card-content";
@@ -358,7 +371,7 @@ function createDestinationCard(destination) {
     nearestStop.textContent = text("destinationNearestStop", { stopName: nearestStopName });
     content.append(nearestStop);
   }
-  if (destination.type === "stop" && destination.directionNameJa) {
+  if (isStop && destination.directionNameJa) {
     const direction = document.createElement("span");
     direction.className = "destination-direction";
     direction.textContent = text("stopDestinationDirection", {
@@ -366,7 +379,7 @@ function createDestinationCard(destination) {
     });
     content.append(direction);
   }
-  card.append(image, content, createSelectionIndicator(isSelected));
+  card.append(content, createSelectionIndicator(isSelected));
   return card;
 }
 
