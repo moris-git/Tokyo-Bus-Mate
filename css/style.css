@@ -1253,6 +1253,7 @@ button {
 
 .stop-route-options {
   display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -1301,6 +1302,7 @@ button {
   color: var(--color-muted);
   font-size: 0.8rem;
   line-height: 1.45;
+  overflow-wrap: anywhere;
 }
 
 .stop-route-arrow {
@@ -1323,9 +1325,22 @@ button {
   display: none;
 }
 
-@media (min-width: 600px) {
-  .stop-route-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+@media (max-width: 599px) {
+  .stop-route-option {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-content: start;
+    gap: 4px;
+    padding: 10px;
+  }
+
+  .stop-route-copy {
+    grid-column: 1 / -1;
+  }
+
+  .stop-route-arrow {
+    grid-column: 2;
+    grid-row: 1;
   }
 }
 
