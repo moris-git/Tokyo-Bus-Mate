@@ -371,14 +371,6 @@ function createDestinationCard(destination) {
     nearestStop.textContent = text("destinationNearestStop", { stopName: nearestStopName });
     content.append(nearestStop);
   }
-  if (isStop && destination.directionNameJa) {
-    const direction = document.createElement("span");
-    direction.className = "destination-direction";
-    direction.textContent = text("stopDestinationDirection", {
-      direction: destination.directionNameJa
-    });
-    content.append(direction);
-  }
   card.append(content, createSelectionIndicator(isSelected));
   return card;
 }

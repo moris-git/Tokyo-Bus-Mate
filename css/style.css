@@ -687,29 +687,21 @@ button {
   line-height: 1.35;
 }
 
-.destination-direction {
-  display: block;
-  color: #e8f3fb;
-  font-size: 0.7rem;
-  font-weight: 650;
-  line-height: 1.35;
-}
-
 .destination-card.stop-destination-card {
-  min-height: 116px;
+  min-height: 0;
   aspect-ratio: auto;
   flex-direction: row;
   align-items: flex-start;
   justify-content: flex-start;
   gap: 8px;
-  padding: 38px 10px 12px;
+  padding: 32px 10px 8px;
   color: #17243b;
   background: #fff;
   box-shadow: 0 2px 5px rgba(23, 36, 59, 0.08);
 }
 
 .destination-card.stop-destination-card[aria-pressed="true"] {
-  padding: 37px 9px 11px;
+  padding: 31px 9px 7px;
 }
 
 .stop-destination-card::before {
@@ -737,10 +729,9 @@ button {
   overflow-wrap: anywhere;
 }
 
-.stop-destination-card .destination-direction {
-  color: #3e5368;
-  font-weight: 500;
-  overflow-wrap: anywhere;
+.stop-destination-card .selection-indicator {
+  top: 5px;
+  right: 6px;
 }
 
 .stop-destination-card .selection-indicator:not(.is-selected) {

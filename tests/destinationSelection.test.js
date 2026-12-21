@@ -83,7 +83,7 @@ test("停留所の一覧は検索時だけ表示し、検索結果なしも判�
   assert.equal(app.results().stopSectionHidden, true);
 });
 
-test("降車停留所は写真なしで名前と方向を表示し、観光地の写真は維持する", () => {
+test("降車停留所は写真と行先表示なしで名前を表示し、観光地の写真は維持する", () => {
   class Element {
     constructor(tag) {
       this.tag = tag;
@@ -112,7 +112,7 @@ test("降車停留所は写真なしで名前と方向を表示し、観光地�
   assert.equal(card.children.some((child) => child.tag === "img"), false);
   const content = card.children.find((child) => child.className === "destination-card-content");
   assert.deepEqual(content.children.map((child) => child.textContent), [
-    "浅草一丁目", "Asakusa-Itchome", "stopDestinationDirection平井駅前"
+    "浅草一丁目", "Asakusa-Itchome"
   ]);
   assert.match(card.attributes["aria-label"], /stopDestinationDirection平井駅前/);
   card.listeners.click();
